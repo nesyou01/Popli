@@ -17,6 +17,8 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.data.core)
+
+                api(projects.ui.core)
             }
         }
     }
