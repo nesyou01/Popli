@@ -1,6 +1,8 @@
 rootProject.name = "Popli"
 
 pluginManagement {
+    includeBuild("gradle/build-logic")
+
     repositories {
         google {
             mavenContent {
