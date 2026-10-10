@@ -1,7 +1,11 @@
+import com.nesyou.popli.gradle.conventions.addKspDependencyForAllTargets
+
 plugins {
     id("com.nesyou.kmp")
     id("com.nesyou.kmp.library")
     id("com.nesyou.compose")
+
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -10,18 +14,17 @@ kotlin {
     }
     
     sourceSets {
-        androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.compose.uiTooling)
-        }
-        commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.ui)
-            implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
+        commonMain {
+            dependencies {
+                api(projects.data.core)
+            }
         }
     }
+}
+
+addKspDependencyForAllTargets(libs.kotlininject.compiler)
+
+
+ksp {
+    arg("me.tatarka.inject.generateCompanionExtensions", "true")
 }

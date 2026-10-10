@@ -1,5 +1,7 @@
 rootProject.name = "Popli"
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 pluginManagement {
     includeBuild("gradle/build-logic")
 
@@ -31,3 +33,4 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+include(":data:core")

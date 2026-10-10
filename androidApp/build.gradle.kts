@@ -1,6 +1,8 @@
 plugins {
     id("com.nesyou.android.app")
     id("com.nesyou.compose")
+
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -30,10 +32,14 @@ android {
 }
 
 dependencies {
-    implementation(project(":shared"))
+    implementation(projects.shared)
 
     implementation(libs.androidx.activity.compose)
 
-    implementation(libs.compose.uiToolingPreview)
-    debugImplementation(libs.compose.uiTooling)
+    ksp(libs.kotlininject.compiler)
 }
+
+ksp {
+    arg("me.tatarka.inject.generateCompanionExtensions", "true")
+}
+
