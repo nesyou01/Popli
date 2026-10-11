@@ -13,7 +13,6 @@ abstract class AndroidApplicationComponent(
     @get:Provides val application: Application,
 ) : SharedAppComponent {
 
-
     @Provides
     @Singleton
     fun provideContext(app: Application): Context = app.applicationContext
