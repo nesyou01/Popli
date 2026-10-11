@@ -1,0 +1,10 @@
+package com.nesyou.popli.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+//
+// Created by Youness Lagmah on 10/11/26.
+//
+
+@Serializable
+data object WelcomeScreen : AppScreen

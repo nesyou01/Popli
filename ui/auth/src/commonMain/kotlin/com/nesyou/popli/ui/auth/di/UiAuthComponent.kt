@@ -1,0 +1,29 @@
+package com.nesyou.popli.ui.auth.di
+
+import com.nesyou.popli.data.core.scopes.ActivityScope
+import com.nesyou.popli.ui.auth.welcome.WelcomePresenterFactory
+import com.nesyou.popli.ui.auth.welcome.WelcomeUiFactory
+import com.slack.circuit.runtime.presenter.Presenter
+import com.slack.circuit.runtime.ui.Ui
+import me.tatarka.inject.annotations.IntoSet
+import me.tatarka.inject.annotations.Provides
+
+//
+// Created by Youness Lagmah on 9/9/26.
+//
+
+interface UiAuthComponent {
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesWelcomeUiFactory(impl: WelcomeUiFactory): Ui.Factory = impl
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesWelcomePresenterFactory(impl: WelcomePresenterFactory): Presenter.Factory = impl
+
+}

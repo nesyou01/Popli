@@ -16,9 +16,15 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(libs.circuitx.gestureNavigation)
+                implementation(libs.circuit.serialization)
+
+                implementation(kotlin("reflect"))
+
                 api(projects.data.core)
 
                 api(projects.ui.core)
+                api(projects.ui.auth)
             }
         }
     }
