@@ -16,5 +16,9 @@ data class WelcomeState(
 
 @Immutable
 sealed interface WelcomeEvent : CircuitUiEvent {
-
+    data object ContinueWithApple : WelcomeEvent
+    data object ContinueWithGoogle : WelcomeEvent
+    data object ContinueWithFacebook : WelcomeEvent
+    data object ContinueWithEmail : WelcomeEvent
+    data object LogIn : WelcomeEvent
 }

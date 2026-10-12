@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Popli</string>
+    <string name="welcome_create_account">Create your account</string>
+    <string name="welcome_continue_apple">Continue with Apple</string>
+    <string name="welcome_continue_google">Continue with Google</string>
+    <string name="welcome_continue_facebook">Continue with Facebook</string>
+    <string name="welcome_continue_email">Continue with Email</string>
+    <string name="welcome_or">or</string>
+    <string name="welcome_already_have_account">Already have an account?</string>
+    <string name="welcome_log_in">Log in</string>
+</resources>

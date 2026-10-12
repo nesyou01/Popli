@@ -422,6 +422,7 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 12. **Theme**: Always use MaterialTheme colors, shapes and typography  
 13. **Best Practice**: Best to use Surface/Card instead of Box for cards and always use Material3 best practices. Never pass Painter to components pass DrawableResource instead
 14. **Resources**: For the UI always extract resources and strings to ui:resources and access them using com.nesyou.popli.resources.Res
+15. **Comments**: No need for comments
 
 --------------------------------------------------------------------------------
 

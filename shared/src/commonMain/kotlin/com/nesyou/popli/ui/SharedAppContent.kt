@@ -2,6 +2,7 @@ package com.nesyou.popli.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.nesyou.popli.ui.core.theme.AppTheme
 import com.nesyou.popli.ui.navigation.WelcomeScreen
 import com.nesyou.popli.utils.rememberCircuitNavigator
 import com.slack.circuit.foundation.Circuit
@@ -25,12 +26,14 @@ class SharedAppContent(
         val navigator = rememberCircuitNavigator(navStack)
         val decoratorFactory = remember { GestureNavigationDecorationFactory() }
 
-        CircuitCompositionLocals(circuit) {
-            NavigableCircuitContent(
-                navigator = navigator,
-                navStack = navStack,
-                decoratorFactory = decoratorFactory,
-            )
+        AppTheme {
+            CircuitCompositionLocals(circuit) {
+                NavigableCircuitContent(
+                    navigator = navigator,
+                    navStack = navStack,
+                    decoratorFactory = decoratorFactory,
+                )
+            }
         }
     }
 

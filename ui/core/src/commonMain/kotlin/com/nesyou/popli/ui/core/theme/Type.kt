@@ -1,0 +1,34 @@
+package com.nesyou.popli.ui.core.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import org.jetbrains.compose.resources.Font
+import popli.ui.core.generated.resources.Res
+import popli.ui.core.generated.resources.inter_bold
+import popli.ui.core.generated.resources.inter_medium
+import popli.ui.core.generated.resources.inter_normal
+import popli.ui.core.generated.resources.inter_semi_bold
+
+
+private val InterFontFamily
+    @Composable
+    get() =
+        FontFamily(
+            Font(Res.font.inter_normal, FontWeight.Normal),
+            Font(Res.font.inter_medium, FontWeight.Medium),
+            Font(Res.font.inter_semi_bold, FontWeight.SemiBold),
+            Font(Res.font.inter_bold, FontWeight.Bold),
+        )
+
+val Typography: Typography
+    @Composable
+    get() =
+        Typography(
+            fontFamily = InterFontFamily
+        ).run {
+            copy(
+
+            )
+        }
