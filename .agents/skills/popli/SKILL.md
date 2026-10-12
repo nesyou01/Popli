@@ -36,6 +36,7 @@ Popli/
 │   ├── navigation/      # Screen definitions (AppScreen sealed hierarchy)
 │   ├── core/            # Shared UI foundation — Compose, Circuit, resources
 │   └── auth/            # Auth feature module
+│   └── resources/       # Contain all app resources
 └── gradle/
     ├── build-logic/     # Convention plugins (com.nesyou.kmp, com.nesyou.compose, etc.)
     └── libs.versions.toml
@@ -417,7 +418,10 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 8. **No hardcoded versions**: Always use `libs.versions.toml` references
 9. **Java 17**: Required for both Kotlin JVM target and Android compile options
 10. **Compose stability**: Configure in `compose-stability.conf` at project root
-11. **Usability**: Always separate the screen/components to multi usable components/composables and put them in components directory mark them as internal if they will be used only within the current feature module or put them in core if they gonna be used within multiple features/modules 
+11. **Usability**: Always separate the screen/components to multi usable components/composables and put them in components directory in parent directory and mark them as internal if they will be used only within the current feature module or put them in ui:core if they gonna be used within multiple features/modules 
+12. **Theme**: Always use MaterialTheme colors, shapes and typography  
+13. **Best Practice**: Best to use Surface/Card instead of Box for cards and always use Material3 best practices. Never pass Painter to components pass DrawableResource instead
+14. **Resources**: For the UI always extract resources and strings to ui:resources and access them using com.nesyou.popli.resources.Res
 
 --------------------------------------------------------------------------------
 

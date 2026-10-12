@@ -28,6 +28,7 @@ kotlin {
                 api(libs.circuit.overlay)
 
                 api(projects.ui.navigation)
+                api(projects.ui.resources)
 
                 implementation(libs.compose.components.resources)
             }
