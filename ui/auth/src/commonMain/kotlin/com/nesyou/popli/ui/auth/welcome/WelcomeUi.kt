@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_apple
 import com.nesyou.popli.resources.ic_email
@@ -83,20 +82,20 @@ fun WelcomeUi(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
 
             OrDivider(
                 text = stringResource(Res.string.welcome_or),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 40.dp),
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
 
             LogInSection(
                 onLogIn = { state.eventSink(WelcomeEvent.LogIn) },
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
@@ -111,16 +110,16 @@ private fun BrandHeader(
     ) {
         Text(
             text = "Popli",
-            style = MaterialTheme.typography.displayMedium.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-1).sp,
-            ),
+            style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Bold
         )
+
         Spacer(modifier = Modifier.height(8.dp))
+
         Text(
             text = stringResource(Res.string.welcome_create_account),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -154,6 +153,7 @@ private fun SocialAuthButtons(
             icon = Res.drawable.ic_email,
             text = stringResource(Res.string.welcome_continue_email),
             onClick = { onEvent(WelcomeEvent.ContinueWithEmail) },
+            iconTint = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -169,16 +169,13 @@ private fun LogInSection(
     ) {
         Text(
             text = stringResource(Res.string.welcome_already_have_account),
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium
         )
 
         TextButton(onClick = onLogIn) {
             Text(
                 text = stringResource(Res.string.welcome_log_in),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
                 color = MaterialTheme.colorScheme.primary,
             )
         }
