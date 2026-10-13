@@ -17,16 +17,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.continue_apple
+import com.nesyou.popli.resources.continue_email
+import com.nesyou.popli.resources.continue_facebook
+import com.nesyou.popli.resources.continue_google
+import com.nesyou.popli.resources.create_account
 import com.nesyou.popli.resources.ic_apple
 import com.nesyou.popli.resources.ic_email
 import com.nesyou.popli.resources.ic_facebook
 import com.nesyou.popli.resources.ic_google
 import com.nesyou.popli.resources.welcome_already_have_account
-import com.nesyou.popli.resources.welcome_continue_apple
-import com.nesyou.popli.resources.welcome_continue_email
-import com.nesyou.popli.resources.welcome_continue_facebook
-import com.nesyou.popli.resources.welcome_continue_google
-import com.nesyou.popli.resources.welcome_create_account
 import com.nesyou.popli.resources.welcome_log_in
 import com.nesyou.popli.resources.welcome_or
 import com.nesyou.popli.ui.auth.components.OrDivider
@@ -118,7 +118,7 @@ private fun BrandHeader(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(Res.string.welcome_create_account),
+            text = stringResource(Res.string.create_account),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -136,22 +136,22 @@ private fun SocialAuthButtons(
     ) {
         SocialAuthButton(
             icon = Res.drawable.ic_apple,
-            text = stringResource(Res.string.welcome_continue_apple),
+            text = stringResource(Res.string.continue_apple),
             onClick = { onEvent(WelcomeEvent.ContinueWithApple) },
         )
         SocialAuthButton(
             icon = Res.drawable.ic_google,
-            text = stringResource(Res.string.welcome_continue_google),
+            text = stringResource(Res.string.continue_google),
             onClick = { onEvent(WelcomeEvent.ContinueWithGoogle) },
         )
         SocialAuthButton(
             icon = Res.drawable.ic_facebook,
-            text = stringResource(Res.string.welcome_continue_facebook),
+            text = stringResource(Res.string.continue_facebook),
             onClick = { onEvent(WelcomeEvent.ContinueWithFacebook) },
         )
         SocialAuthButton(
             icon = Res.drawable.ic_email,
-            text = stringResource(Res.string.welcome_continue_email),
+            text = stringResource(Res.string.continue_email),
             onClick = { onEvent(WelcomeEvent.ContinueWithEmail) },
             iconTint = MaterialTheme.colorScheme.onSurface
         )

@@ -15,3 +15,5 @@ data object RegisterScreen : AppScreen
 
 @Serializable
 data object OTPScreen : AppScreen
+@Serializable
+data object LoginScreen : AppScreen
