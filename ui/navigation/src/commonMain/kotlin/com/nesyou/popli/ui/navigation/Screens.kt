@@ -8,3 +8,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object WelcomeScreen : AppScreen
+
+
+@Serializable
+data object RegisterScreen : AppScreen

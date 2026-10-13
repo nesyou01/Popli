@@ -1,6 +1,8 @@
 package com.nesyou.popli.ui.auth.di
 
 import com.nesyou.popli.data.core.scopes.ActivityScope
+import com.nesyou.popli.ui.auth.register.RegisterPresenterFactory
+import com.nesyou.popli.ui.auth.register.RegisterUiFactory
 import com.nesyou.popli.ui.auth.welcome.WelcomePresenterFactory
 import com.nesyou.popli.ui.auth.welcome.WelcomeUiFactory
 import com.slack.circuit.runtime.presenter.Presenter
@@ -25,5 +27,17 @@ interface UiAuthComponent {
     @IntoSet
     @ActivityScope
     fun providesWelcomePresenterFactory(impl: WelcomePresenterFactory): Presenter.Factory = impl
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesRegisterUiFactory(impl: RegisterUiFactory): Ui.Factory = impl
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesRegisterPresenterFactory(impl: RegisterPresenterFactory): Presenter.Factory = impl
 
 }

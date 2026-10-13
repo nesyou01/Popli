@@ -8,4 +8,21 @@
     <string name="welcome_or">or</string>
     <string name="welcome_already_have_account">Already have an account?</string>
     <string name="welcome_log_in">Log in</string>
+
+    <string name="title">Create your account</string>
+    <string name="subtitle">Tell us a bit about yourself.</string>
+    <string name="email_label">Email address</string>
+    <string name="email_placeholder">you@example.com</string>
+    <string name="fullname_label">Full name</string>
+    <string name="fullname_placeholder">Youness Lagmah</string>
+    <string name="password_label">Password</string>
+    <string name="password_placeholder">••••••••••••</string>
+    <string name="validation_min_length">At least 8 characters</string>
+    <string name="validation_special">Include a number or special character</string>
+    <string name="continue_">Continue</string>
+    <string name="back">Back</string>
+    <string name="and">and</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms_of_service">Terms of Service</string>
+    <string name="by_creating">By creating an account, you agree to our </string>
 </resources>
