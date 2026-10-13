@@ -1,6 +1,8 @@
 package com.nesyou.popli.ui.auth.di
 
 import com.nesyou.popli.data.core.scopes.ActivityScope
+import com.nesyou.popli.ui.auth.otp.OTPPresenterFactory
+import com.nesyou.popli.ui.auth.otp.OTPUiFactory
 import com.nesyou.popli.ui.auth.register.RegisterPresenterFactory
 import com.nesyou.popli.ui.auth.register.RegisterUiFactory
 import com.nesyou.popli.ui.auth.welcome.WelcomePresenterFactory
@@ -27,6 +29,20 @@ interface UiAuthComponent {
     @IntoSet
     @ActivityScope
     fun providesWelcomePresenterFactory(impl: WelcomePresenterFactory): Presenter.Factory = impl
+
+
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesOTPUiFactory(impl: OTPUiFactory): Ui.Factory = impl
+
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesOTPPresenterFactory(impl: OTPPresenterFactory): Presenter.Factory = impl
 
 
     @Provides

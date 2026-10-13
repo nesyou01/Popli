@@ -8,7 +8,12 @@
     <string name="welcome_or">or</string>
     <string name="welcome_already_have_account">Already have an account?</string>
     <string name="welcome_log_in">Log in</string>
-
+    <string name="verify_title">Verify your email</string>
+    <string name="code_sent_to">We've sent a 6-digit code to %1$s</string>
+    <string name="resend_timer">Resend code in 00:%1$s</string>
+    <string name="resend_action">Resend code</string>
+    <string name="change_email">Change email</string>
+    <string name="email_icon_desc">Email sent</string>
     <string name="title">Create your account</string>
     <string name="subtitle">Tell us a bit about yourself.</string>
     <string name="email_label">Email address</string>

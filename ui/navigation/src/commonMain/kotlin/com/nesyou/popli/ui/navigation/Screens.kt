@@ -12,3 +12,6 @@ data object WelcomeScreen : AppScreen
 
 @Serializable
 data object RegisterScreen : AppScreen
+
+@Serializable
+data object OTPScreen : AppScreen
