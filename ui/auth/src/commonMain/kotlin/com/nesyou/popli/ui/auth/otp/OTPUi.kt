@@ -73,11 +73,17 @@ class OTPUiFactory : Ui.Factory {
 fun OTPUi(state: OTPState, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
-        topBar = { BackTopBar(onBack = { state.eventSink(OTPEvent.BackClicked) }) },
+        topBar = {
+            BackTopBar(
+                onBack = { state.eventSink(OTPEvent.BackClicked) }
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
-            modifier = Modifier.padding(paddingValues).verticalScroll(rememberScrollState())
+            modifier = Modifier
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(SCREEN_CONTENT_PADDING),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

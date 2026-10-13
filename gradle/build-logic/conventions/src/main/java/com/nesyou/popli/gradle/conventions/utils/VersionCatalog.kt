@@ -15,3 +15,4 @@ internal fun VersionCatalog.getVersion(name: String): String =
 internal fun VersionCatalog.getVersionAsInt(name: String): Int =
     getVersion(name).toInt()
 
+

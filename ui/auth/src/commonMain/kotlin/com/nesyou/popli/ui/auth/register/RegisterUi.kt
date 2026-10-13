@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -127,7 +128,7 @@ private fun RegisterForm(
         label = stringResource(Res.string.email_label),
         value = state.email,
         placeholder = stringResource(Res.string.email_placeholder),
-        keyboardType = KeyboardType.Email,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         onValueChange = { state.eventSink(RegisterEvent.EmailChanged(it)) }
     )
 
@@ -137,7 +138,6 @@ private fun RegisterForm(
         label = stringResource(Res.string.fullname_label),
         value = state.fullName,
         placeholder = stringResource(Res.string.fullname_placeholder),
-        keyboardType = KeyboardType.Text,
         onValueChange = { state.eventSink(RegisterEvent.FullNameChanged(it)) }
     )
 
@@ -147,7 +147,7 @@ private fun RegisterForm(
         label = stringResource(Res.string.password_label),
         value = state.password,
         placeholder = stringResource(Res.string.password_placeholder),
-        keyboardType = KeyboardType.Password,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         isPassword = true,
         isVisible = state.isPasswordVisible,
         onToggleVisibility = { state.eventSink(RegisterEvent.TogglePasswordVisibility) },
