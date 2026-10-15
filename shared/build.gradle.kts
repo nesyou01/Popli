@@ -14,6 +14,12 @@ kotlin {
     }
     
     sourceSets {
+        androidMain {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+            }
+        }
+
         commonMain {
             dependencies {
                 implementation(libs.circuitx.gestureNavigation)
@@ -25,6 +31,16 @@ kotlin {
 
                 api(projects.ui.core)
                 api(projects.ui.auth)
+
+
+                api(libs.ktor.client.core)
+                implementation(libs.bundles.ktor)
+            }
+        }
+
+        iosMain {
+            dependencies {
+                implementation(libs.ktor.client.darwin)
             }
         }
     }

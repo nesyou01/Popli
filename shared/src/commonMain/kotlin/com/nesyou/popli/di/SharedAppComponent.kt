@@ -1,9 +1,50 @@
 package com.nesyou.popli.di
 
+import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
+import com.nesyou.popli.data.core.scopes.Singleton
+import com.nesyou.popli.utils.NetworkEngineFactory
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.request.accept
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import me.tatarka.inject.annotations.Provides
+
 //
 // Created by Youness Lagmah on 9/7/26.
 //
 
 interface SharedAppComponent {
+
+    @Provides
+    @Singleton
+    fun providesHttpClient(json: Json): HttpClient =
+        HttpClient(NetworkEngineFactory) {
+            defaultRequest {
+                contentType(ContentType.Application.Json)
+                accept(ContentType.Application.Json)
+                url(BASE_API_URL)
+            }
+
+            install(ContentNegotiation) {
+                json(json)
+            }
+
+            install(Logging) {
+                level = LogLevel.ALL
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        // TODO: add a custom logger
+                        println("HTTP $message")
+                    }
+                }
+            }
+        }
 
 }
