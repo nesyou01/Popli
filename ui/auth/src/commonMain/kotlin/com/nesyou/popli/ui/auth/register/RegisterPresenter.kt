@@ -1,6 +1,10 @@
 package com.nesyou.popli.ui.auth.register
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -21,11 +25,46 @@ class RegisterPresenter(
 
     @Composable
     override fun present(): RegisterState {
+        var email by remember { mutableStateOf("") }
+        var name by remember { mutableStateOf("") }
+        var password by remember { mutableStateOf("") }
+        var passwordConfirmation by remember { mutableStateOf("") }
+        var isPasswordConfirmationVisible by remember { mutableStateOf(false) }
+        var isPasswordVisible by remember { mutableStateOf(false) }
 
         return RegisterState(
+            password = password,
+            email = email,
+            fullName = name,
+            passwordConfirmation = passwordConfirmation,
+            isPasswordVisible = isPasswordVisible,
+            isPasswordConfirmationVisible = isPasswordConfirmationVisible
         ) { event ->
             when (event) {
-                else -> {}
+                RegisterEvent.BackClicked -> navigator.pop()
+
+                RegisterEvent.ContinueClicked -> TODO()
+
+                is RegisterEvent.EmailChanged ->
+                    email = event.value
+
+                is RegisterEvent.FullNameChanged ->
+                    name = event.value
+
+                is RegisterEvent.PasswordChanged ->
+                    password = event.value
+
+                is RegisterEvent.PasswordConfirmationChanged ->
+                    passwordConfirmation = event.value
+
+                RegisterEvent.PrivacyClicked -> TODO()
+                RegisterEvent.TermsClicked -> TODO()
+
+                RegisterEvent.TogglePasswordVisibility ->
+                    isPasswordVisible = !isPasswordVisible
+
+                RegisterEvent.TogglePasswordConfirmationVisibility ->
+                    isPasswordConfirmationVisible = !isPasswordConfirmationVisible
             }
         }
     }
