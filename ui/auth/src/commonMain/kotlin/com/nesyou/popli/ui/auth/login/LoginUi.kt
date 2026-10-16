@@ -16,6 +16,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +46,8 @@ import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
 import com.nesyou.popli.ui.auth.components.OrDivider
 import com.nesyou.popli.ui.auth.components.SocialButton
+import com.nesyou.popli.ui.auth.utils.ValidationResult
+import com.nesyou.popli.ui.auth.utils.Validator
 import com.nesyou.popli.ui.core.components.AppButton
 import com.nesyou.popli.ui.core.components.LargeLayout
 import com.nesyou.popli.ui.core.components.MediumLayout
@@ -100,17 +106,7 @@ fun LoginUi(
             )
 
             LargeLayout {
-                Column {
-                    LoginForm(state = state)
-
-                    Spacer(Modifier.height(24.dp))
-
-                    AppButton(
-                        onClick = { state.eventSink(LoginEvent.LoginClicked) }
-                    ) {
-                        Text(stringResource(Res.string.log_in))
-                    }
-                }
+                LoginForm(state = state)
             }
 
             Spacer(Modifier.height(32.dp))
@@ -145,40 +141,67 @@ fun LoginUi(
 private fun LoginForm(
     state: LoginState
 ) {
-    FormField(
-        label = stringResource(Res.string.email_label),
-        value = state.email,
-        placeholder = stringResource(Res.string.email_placeholder),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-        onValueChange = { state.eventSink(LoginEvent.EmailChanged(it)) }
-    )
+    var emailValidator by remember { mutableStateOf<ValidationResult?>(null) }
+    var passwordValidator by remember { mutableStateOf<ValidationResult?>(null) }
 
-    Spacer(Modifier.height(16.dp))
+    Column {
+        FormField(
+            label = stringResource(Res.string.email_label),
+            value = state.email,
+            placeholder = stringResource(Res.string.email_placeholder),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            onValueChange = {
+                emailValidator = null
+                state.eventSink(LoginEvent.EmailChanged(it))
+            },
+            error = emailValidator?.errorMsg()
+        )
 
-    FormField(
-        label = stringResource(Res.string.password_label),
-        value = state.password,
-        placeholder = stringResource(Res.string.password_placeholder),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        isPassword = true,
-        isVisible = state.isPasswordVisible,
-        onToggleVisibility = { state.eventSink(LoginEvent.TogglePasswordVisibility) },
-        onValueChange = { state.eventSink(LoginEvent.PasswordChanged(it)) }
-    )
+        Spacer(Modifier.height(16.dp))
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End
-    ) {
-        TextButton(
-            onClick = { state.eventSink(LoginEvent.ForgotPasswordClicked) },
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
+        FormField(
+            label = stringResource(Res.string.password_label),
+            value = state.password,
+            placeholder = stringResource(Res.string.password_placeholder),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            isPassword = true,
+            isVisible = state.isPasswordVisible,
+            onToggleVisibility = { state.eventSink(LoginEvent.TogglePasswordVisibility) },
+            onValueChange = {
+                passwordValidator = null
+                state.eventSink(LoginEvent.PasswordChanged(it))
+            },
+            error = passwordValidator?.errorMsg()
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
         ) {
-            Text(
-                text = stringResource(Res.string.forgot_password),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            TextButton(
+                onClick = { state.eventSink(LoginEvent.ForgotPasswordClicked) },
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.forgot_password),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        AppButton(
+            onClick = {
+                emailValidator = Validator.validateEmailForLogin(state.email)
+                passwordValidator = Validator.validatePasswordForLogin(state.password)
+
+                if (Validator.allValid(emailValidator, passwordValidator))
+                    state.eventSink(LoginEvent.LoginClicked)
+            }
+        ) {
+            Text(stringResource(Res.string.log_in))
         }
     }
 }

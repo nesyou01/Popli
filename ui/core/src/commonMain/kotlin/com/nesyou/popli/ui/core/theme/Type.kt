@@ -37,6 +37,10 @@ val Typography: Typography
                     fontSize = 16.5.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
+                labelMedium = labelMedium.copy(
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
                 headlineMedium = headlineMedium.copy(
                     fontWeight = FontWeight.Bold
                 )

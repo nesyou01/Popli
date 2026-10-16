@@ -55,6 +55,13 @@ object Validator {
             else -> ValidationResult.Valid
         }
 
+    fun validateEmailForLogin(email: String): ValidationResult =
+        when {
+            email.isEmpty() -> ValidationResult.Invalid(Res.string.email_cannot_be_empty)
+            email.length > 254 -> ValidationResult.Invalid(Res.string.email_is_too_long)
+            else -> ValidationResult.Valid
+        }
+
     fun fullNameValidator(name: String): ValidationResult =
         when {
             name.isEmpty() -> ValidationResult.Invalid(Res.string.name_cannot_be_empty)
@@ -63,6 +70,15 @@ object Validator {
             else -> ValidationResult.Valid
         }
 
+    fun validatePasswordForLogin(password: String): ValidationResult = when {
+        password.isEmpty() ->
+            ValidationResult.Invalid(Res.string.password_cannot_be_empty)
+
+        password.length > PASSWORD_MAX_LENGTH ->
+            ValidationResult.Invalid(Res.string.password_length_must_be)
+
+        else -> ValidationResult.Valid
+    }
 
     fun validatePassword(password: String): ValidationResult = when {
         password.isEmpty() ->
