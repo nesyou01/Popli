@@ -34,6 +34,7 @@ import com.nesyou.popli.ui.auth.components.AuthHeader
 import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
 import com.nesyou.popli.ui.auth.components.PasswordValidation
+import com.nesyou.popli.ui.auth.components.SocialButtonsRow
 import com.nesyou.popli.ui.auth.components.TermsAndPrivacyText
 import com.nesyou.popli.ui.auth.utils.ValidationResult
 import com.nesyou.popli.ui.auth.utils.Validator
@@ -97,14 +98,24 @@ fun RegisterUi(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(30.dp))
 
             MediumLayout {
-                TermsAndPrivacyText(
-                    modifier = Modifier.fillMaxWidth(),
-                    onTermsClicked = {},
-                    onPrivacyClicked = {}
-                )
+                Column {
+                    SocialButtonsRow(
+                        onAppleClicked = { },
+                        onGoogleClicked = { },
+                        onFacebookClicked = { }
+                    )
+
+                    Spacer(Modifier.height(32.dp))
+
+                    TermsAndPrivacyText(
+                        modifier = Modifier.fillMaxWidth(),
+                        onTermsClicked = {},
+                        onPrivacyClicked = {}
+                    )
+                }
             }
         }
     }

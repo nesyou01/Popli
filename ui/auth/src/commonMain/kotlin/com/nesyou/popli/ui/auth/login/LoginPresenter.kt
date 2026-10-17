@@ -5,11 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.navigation.LoginScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.internal.rememberStableCoroutineScope
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
@@ -25,9 +29,11 @@ class LoginPresenter(
 
     @Composable
     override fun present(): LoginState {
+        val scope = rememberStableCoroutineScope()
         var email by remember { mutableStateOf("") }
         var password by remember { mutableStateOf("") }
         var isPasswordVisible by remember { mutableStateOf(false) }
+        val loadingManager = currentLoadingManager
 
         return LoginState(
             email = email,
@@ -51,7 +57,13 @@ class LoginPresenter(
 
                 LoginEvent.GoogleClicked -> TODO()
 
-                LoginEvent.LoginClicked -> TODO()
+                LoginEvent.LoginClicked -> {
+                    scope.launch {
+                        loadingManager.withLoading {
+                            delay(20000L)
+                        }
+                    }
+                }
 
                 LoginEvent.SignUpClicked -> TODO()
 

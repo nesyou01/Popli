@@ -1,9 +1,14 @@
 package com.nesyou.popli.ui
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.nesyou.popli.ui.core.theme.AppTheme
-import com.nesyou.popli.ui.navigation.LoginScreen
+import com.nesyou.popli.ui.core.utils.LoadingOverlay
+import com.nesyou.popli.ui.core.utils.LocalLoadingManager
+import com.nesyou.popli.ui.core.utils.rememberLoadingManger
+import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.nesyou.popli.utils.rememberCircuitNavigator
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
@@ -20,19 +25,26 @@ class SharedAppContent(
     @Composable
     override operator fun invoke() {
         val navStack = rememberSaveableNavStack(
-            root = LoginScreen,
+            root = RegisterScreen,
             circuitSaver = requireNotNull(circuit.circuitSaver)
         )
         val navigator = rememberCircuitNavigator(navStack)
+        val loadingManager = rememberLoadingManger()
         val decoratorFactory = remember { GestureNavigationDecorationFactory() }
 
-        AppTheme {
-            CircuitCompositionLocals(circuit) {
-                NavigableCircuitContent(
-                    navigator = navigator,
-                    navStack = navStack,
-                    decoratorFactory = decoratorFactory,
-                )
+        CompositionLocalProvider(LocalLoadingManager provides loadingManager) {
+            AppTheme {
+                Surface {
+                    CircuitCompositionLocals(circuit) {
+                        NavigableCircuitContent(
+                            navigator = navigator,
+                            navStack = navStack,
+                            decoratorFactory = decoratorFactory,
+                        )
+                    }
+                }
+
+                LoadingOverlay(loadingManager)
             }
         }
     }

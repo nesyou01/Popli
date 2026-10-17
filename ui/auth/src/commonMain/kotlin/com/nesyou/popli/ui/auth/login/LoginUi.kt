@@ -31,11 +31,7 @@ import com.nesyou.popli.resources.dont_have_account
 import com.nesyou.popli.resources.email_label
 import com.nesyou.popli.resources.email_placeholder
 import com.nesyou.popli.resources.forgot_password
-import com.nesyou.popli.resources.ic_apple
-import com.nesyou.popli.resources.ic_facebook
-import com.nesyou.popli.resources.ic_google
 import com.nesyou.popli.resources.log_in
-import com.nesyou.popli.resources.or_continue_with
 import com.nesyou.popli.resources.password_label
 import com.nesyou.popli.resources.password_placeholder
 import com.nesyou.popli.resources.sign_up
@@ -44,8 +40,7 @@ import com.nesyou.popli.resources.welcome_back_title
 import com.nesyou.popli.ui.auth.components.AuthHeader
 import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
-import com.nesyou.popli.ui.auth.components.OrDivider
-import com.nesyou.popli.ui.auth.components.SocialButton
+import com.nesyou.popli.ui.auth.components.SocialButtonsRow
 import com.nesyou.popli.ui.auth.utils.ValidationResult
 import com.nesyou.popli.ui.auth.utils.Validator
 import com.nesyou.popli.ui.core.components.AppButton
@@ -113,12 +108,6 @@ fun LoginUi(
 
             MediumLayout {
                 Column {
-                    OrDivider(
-                        text = stringResource(Res.string.or_continue_with)
-                    )
-
-                    Spacer(Modifier.height(30.dp))
-
                     SocialButtonsRow(
                         onAppleClicked = { state.eventSink(LoginEvent.AppleClicked) },
                         onGoogleClicked = { state.eventSink(LoginEvent.GoogleClicked) },
@@ -203,41 +192,6 @@ private fun LoginForm(
         ) {
             Text(stringResource(Res.string.log_in))
         }
-    }
-}
-
-
-@Composable
-private fun SocialButtonsRow(
-    onAppleClicked: () -> Unit,
-    onGoogleClicked: () -> Unit,
-    onFacebookClicked: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        SocialButton(
-            modifier = Modifier.weight(1f),
-            icon = Res.drawable.ic_apple,
-            contentDescription = "Apple",
-            tint = MaterialTheme.colorScheme.onSurface,
-            onClick = onAppleClicked
-        )
-
-        SocialButton(
-            modifier = Modifier.weight(1f),
-            icon = Res.drawable.ic_google,
-            contentDescription = "Google",
-            onClick = onGoogleClicked
-        )
-
-        SocialButton(
-            modifier = Modifier.weight(1f),
-            icon = Res.drawable.ic_facebook,
-            contentDescription = "Facebook",
-            onClick = onFacebookClicked
-        )
     }
 }
 
