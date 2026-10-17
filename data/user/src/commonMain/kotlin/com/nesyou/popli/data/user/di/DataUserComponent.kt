@@ -1,0 +1,31 @@
+package com.nesyou.popli.data.user.di
+
+
+import com.nesyou.popli.data.core.scopes.Singleton
+import com.nesyou.popli.data.core.utils.DataStoreFactory
+import com.nesyou.popli.data.user.local.UserSessionDataSource
+import com.nesyou.popli.data.user.local.UserSettingsSerializer
+import com.nesyou.popli.data.user.repositories.AuthRepository
+import com.nesyou.popli.data.user.repositories.impl.AuthRepositoryImpl
+import me.tatarka.inject.annotations.Provides
+
+//
+// Created by Youness Lagmah on 9/11/26.
+//
+
+interface DataUserComponent {
+
+
+    @Singleton
+    @Provides
+    fun provideAuthRepository(impl: AuthRepositoryImpl): AuthRepository = impl
+
+
+    @Singleton
+    @Provides
+    fun provideUserSessionDataStore(
+        dataStoreFactory: DataStoreFactory,
+        serializer: UserSettingsSerializer
+    ): UserSessionDataSource =
+        dataStoreFactory.create(serializer, "session")
+}

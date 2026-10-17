@@ -1,7 +1,9 @@
 package com.nesyou.popli.di
 
+import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
 import com.nesyou.popli.data.core.scopes.Singleton
+import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.utils.NetworkEngineFactory
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -20,7 +22,18 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedAppComponent {
+interface SharedAppComponent : DataUserComponent, PlatformSharedAppComponent {
+
+
+    @Singleton
+    @Provides
+    fun provideAppDispatchers(): AppDispatchers = AppDispatchers()
+
+
+    @Singleton
+    @Provides
+    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
+
 
     @Provides
     @Singleton

@@ -13,7 +13,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.ui.core)
-                implementation(projects.data.core)
+                api(projects.data.user)
             }
         }
     }

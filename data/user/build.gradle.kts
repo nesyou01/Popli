@@ -12,6 +12,12 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.data.core)
+
+                implementation(libs.ktor.client.core)
+
+                implementation(libs.datastore)
+
+                implementation(libs.kotlinx.serialization)
             }
         }
     }

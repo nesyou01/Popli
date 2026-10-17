@@ -12,6 +12,12 @@ kotlin {
         commonMain {
             dependencies {
                 api(libs.kotlininject.runtime)
+
+                api(libs.coroutines.core)
+
+                implementation(libs.ktor.client.core)
+
+                implementation(libs.datastore)
             }
         }
     }

@@ -1,0 +1,10 @@
+package com.nesyou.popli.data.user.local.models
+
+import com.nesyou.popli.data.user.responses.UserResponse
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class UserSession(
+    val token: String? = null,
+    val user: UserResponse? = null
+)

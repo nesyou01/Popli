@@ -32,6 +32,8 @@ kotlin {
                 api(projects.ui.core)
                 api(projects.ui.auth)
 
+                api(libs.datastore)
+
 
                 api(libs.ktor.client.core)
                 implementation(libs.bundles.ktor)
