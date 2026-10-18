@@ -30,6 +30,7 @@ kotlin {
 
                 api(projects.ui.core)
                 api(projects.ui.auth)
+                api(projects.ui.home)
 
                 api(libs.datastore)
 

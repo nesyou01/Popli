@@ -59,4 +59,12 @@
     <string name="registration_failed">Unable to create your account. Please try again.</string>
     <string name="network_issue">Unable to connect. Please check your internet connection and try again.</string>
     <string name="unknown_issue">An unknown issue occurred. Please try again.</string>
+    <string name="main_home">Home</string>
+    <string name="main_explore">Explore</string>
+    <string name="main_sell">Sell</string>
+    <string name="main_activity">Activity</string>
+    <string name="main_profile">Profile</string>
+    <string name="main_search">Search</string>
+    <string name="main_notifications">Notifications</string>
+    <string name="main_cart">Cart</string>
 </resources>

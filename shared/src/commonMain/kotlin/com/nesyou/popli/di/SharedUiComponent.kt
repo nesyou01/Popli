@@ -24,7 +24,7 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedUiComponent : UiAuthComponent {
+interface SharedUiComponent : UiAuthComponent, com.nesyou.popli.ui.home.di.UiHomeComponent {
 
     @Provides
     @ActivityScope
