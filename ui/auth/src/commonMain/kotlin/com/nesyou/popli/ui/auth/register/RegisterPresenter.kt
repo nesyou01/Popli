@@ -111,7 +111,7 @@ class RegisterPresenter(
                         passwordConfirmation = passwordConfirmation
                     )
                 ) {
-                    navigator.goTo(OTPScreen)
+                    navigator.resetRoot(OTPScreen)
                 } else
                     error("Could not register")
             }

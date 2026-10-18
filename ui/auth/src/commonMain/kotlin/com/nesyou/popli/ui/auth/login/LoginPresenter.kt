@@ -1,18 +1,23 @@
 package com.nesyou.popli.ui.auth.login
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.data.user.repositories.AuthRepository
+import com.nesyou.popli.ui.common.utils.localizedMessage
+import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
+import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.navigation.LoginScreen
+import com.nesyou.popli.ui.navigation.OTPScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
-import com.slack.circuit.runtime.internal.rememberStableCoroutineScope
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
@@ -25,15 +30,17 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class LoginPresenter(
     @Assisted val navigator: Navigator,
+    private val authRepository: AuthRepository,
 ) : Presenter<LoginState> {
 
     @Composable
     override fun present(): LoginState {
-        val scope = rememberStableCoroutineScope()
+        val scope = rememberCoroutineScope()
         var email by remember { mutableStateOf("") }
         var password by remember { mutableStateOf("") }
         var isPasswordVisible by remember { mutableStateOf(false) }
         val loadingManager = currentLoadingManager
+        val snackbarHostState = LocalSnackbarHostState.current
 
         return LoginState(
             email = email,
@@ -59,9 +66,12 @@ class LoginPresenter(
 
                 LoginEvent.LoginClicked -> {
                     scope.launch {
-                        loadingManager.withLoading {
-                            delay(20000L)
-                        }
+                        login(
+                            email = email,
+                            password = password,
+                            loadingManager = loadingManager,
+                            snackbarHostState = snackbarHostState
+                        )
                     }
                 }
 
@@ -70,6 +80,24 @@ class LoginPresenter(
                 LoginEvent.TogglePasswordVisibility ->
                     isPasswordVisible = !isPasswordVisible
             }
+        }
+    }
+
+    private suspend fun login(
+        email: String,
+        password: String,
+        loadingManager: LoadingManager,
+        snackbarHostState: SnackbarHostState,
+    ) {
+        try {
+            loadingManager.withLoading {
+                if (authRepository.login(id = email, password = password))
+                    navigator.resetRoot(OTPScreen)
+                else
+                    error("Could not log in")
+            }
+        } catch (e: Exception) {
+            snackbarHostState.showSnackbar(e.localizedMessage())
         }
     }
 
