@@ -25,9 +25,7 @@ class WelcomePresenter(
         return WelcomeState(
         ) { event ->
             when (event) {
-                is WelcomeEvent.ContinueWithApple -> {}
-                is WelcomeEvent.ContinueWithGoogle -> {}
-                is WelcomeEvent.ContinueWithFacebook -> {}
+                is WelcomeEvent.OnOAuthEvent -> {}
                 is WelcomeEvent.ContinueWithEmail -> {}
                 is WelcomeEvent.LogIn -> {}
             }

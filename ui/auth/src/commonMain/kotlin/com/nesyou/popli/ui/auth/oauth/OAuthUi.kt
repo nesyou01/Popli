@@ -16,11 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.continue_apple
+import com.nesyou.popli.resources.continue_facebook
+import com.nesyou.popli.resources.continue_google
 import com.nesyou.popli.resources.ic_apple
 import com.nesyou.popli.resources.ic_facebook
 import com.nesyou.popli.resources.ic_google
 import com.nesyou.popli.resources.or_continue_with
 import com.nesyou.popli.ui.auth.components.OrDivider
+import com.nesyou.popli.ui.auth.components.SocialAuthButton
 import com.slack.circuit.subcircuit.SubScreen
 import com.slack.circuit.subcircuit.SubUi
 import com.slack.circuit.subcircuit.SubUiFactory
@@ -36,8 +40,11 @@ import org.jetbrains.compose.resources.stringResource
 @Inject
 class OAuthUiFactory : SubUiFactory {
     override fun create(screen: SubScreen<*>): SubUi<*>? = when (screen) {
-        OAuthSubScreen -> SubUi<OAuthState> { state, modifier ->
-            OAuthUi(state = state, modifier = modifier)
+        is OAuthSubScreen -> SubUi<OAuthState> { state, modifier ->
+            when (screen.layout) {
+                OAuthLayout.Row -> OAuthUi(state = state, modifier = modifier)
+                OAuthLayout.Column -> OAuthColumn(state = state, modifier = modifier)
+            }
         }
 
         else -> null
@@ -103,6 +110,35 @@ private fun SocialButton(
             contentDescription = contentDescription,
             modifier = Modifier.size(22.dp),
             tint = tint
+        )
+    }
+}
+
+@Composable
+private fun OAuthColumn(
+    state: OAuthState,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SocialAuthButton(
+            icon = Res.drawable.ic_apple,
+            text = stringResource(Res.string.continue_apple),
+            onClick = { state.eventSink(OAuthUiEvent.AppleClicked) },
+        )
+
+        SocialAuthButton(
+            icon = Res.drawable.ic_google,
+            text = stringResource(Res.string.continue_google),
+            onClick = { state.eventSink(OAuthUiEvent.GoogleClicked) },
+        )
+
+        SocialAuthButton(
+            icon = Res.drawable.ic_facebook,
+            text = stringResource(Res.string.continue_facebook),
+            onClick = { state.eventSink(OAuthUiEvent.FacebookClicked) },
         )
     }
 }

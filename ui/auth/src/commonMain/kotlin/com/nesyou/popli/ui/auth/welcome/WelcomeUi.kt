@@ -1,6 +1,5 @@
 package com.nesyou.popli.ui.auth.welcome
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,25 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.continue_apple
 import com.nesyou.popli.resources.continue_email
-import com.nesyou.popli.resources.continue_facebook
-import com.nesyou.popli.resources.continue_google
 import com.nesyou.popli.resources.create_account
-import com.nesyou.popli.resources.ic_apple
 import com.nesyou.popli.resources.ic_email
-import com.nesyou.popli.resources.ic_facebook
-import com.nesyou.popli.resources.ic_google
 import com.nesyou.popli.resources.welcome_already_have_account
 import com.nesyou.popli.resources.welcome_log_in
 import com.nesyou.popli.resources.welcome_or
 import com.nesyou.popli.ui.auth.components.OrDivider
 import com.nesyou.popli.ui.auth.components.SocialAuthButton
+import com.nesyou.popli.ui.auth.oauth.OAuthLayout
+import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
 import com.nesyou.popli.ui.navigation.WelcomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import com.slack.circuit.subcircuit.SubCircuitContent
 import me.tatarka.inject.annotations.Inject
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,24 +127,16 @@ private fun SocialAuthButtons(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
     ) {
-        SocialAuthButton(
-            icon = Res.drawable.ic_apple,
-            text = stringResource(Res.string.continue_apple),
-            onClick = { onEvent(WelcomeEvent.ContinueWithApple) },
+        SubCircuitContent(
+            screen = OAuthSubScreen(layout = OAuthLayout.Column),
+            outerEventSink = { onEvent(WelcomeEvent.OnOAuthEvent(it)) },
+            modifier = Modifier.fillMaxWidth(),
         )
-        SocialAuthButton(
-            icon = Res.drawable.ic_google,
-            text = stringResource(Res.string.continue_google),
-            onClick = { onEvent(WelcomeEvent.ContinueWithGoogle) },
-        )
-        SocialAuthButton(
-            icon = Res.drawable.ic_facebook,
-            text = stringResource(Res.string.continue_facebook),
-            onClick = { onEvent(WelcomeEvent.ContinueWithFacebook) },
-        )
+
+        Spacer(Modifier.height(12.dp))
+
         SocialAuthButton(
             icon = Res.drawable.ic_email,
             text = stringResource(Res.string.continue_email),

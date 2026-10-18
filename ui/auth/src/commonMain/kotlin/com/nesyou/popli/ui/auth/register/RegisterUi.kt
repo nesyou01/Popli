@@ -104,7 +104,7 @@ fun RegisterUi(
             MediumLayout {
                 Column {
                     SubCircuitContent(
-                        screen = OAuthSubScreen,
+                        screen = OAuthSubScreen(),
                         outerEventSink = { state.eventSink(RegisterEvent.OnOAuthEvent(it)) }
                     )
 

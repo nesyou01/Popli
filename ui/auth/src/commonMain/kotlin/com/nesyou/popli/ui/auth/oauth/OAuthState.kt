@@ -7,7 +7,14 @@ import com.slack.circuit.subcircuit.SubCircuitUiEvent
 import com.slack.circuit.subcircuit.SubCircuitUiState
 import com.slack.circuit.subcircuit.SubScreen
 
-internal data object OAuthSubScreen : SubScreen<OAuthEvent>
+internal data class OAuthSubScreen(
+    val layout: OAuthLayout = OAuthLayout.Row,
+) : SubScreen<OAuthEvent>
+
+internal enum class OAuthLayout {
+    Row,
+    Column,
+}
 
 @Stable
 data class OAuthState(

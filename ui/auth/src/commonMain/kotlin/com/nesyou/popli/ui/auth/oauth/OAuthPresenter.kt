@@ -24,7 +24,7 @@ class OAuthPresenterFactory(
     private val presenter: () -> OAuthPresenter,
 ) : SubPresenterFactory {
     override fun create(screen: SubScreen<*>): SubPresenter<*, *>? = when (screen) {
-        OAuthSubScreen -> presenter()
+        is OAuthSubScreen -> presenter()
         else -> null
     }
 }

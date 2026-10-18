@@ -110,7 +110,7 @@ fun LoginUi(
             MediumLayout {
                 Column {
                     SubCircuitContent(
-                        screen = OAuthSubScreen,
+                        screen = OAuthSubScreen(),
                         outerEventSink = { state.eventSink(LoginEvent.OnOAuthEvent(it)) }
                     )
 
