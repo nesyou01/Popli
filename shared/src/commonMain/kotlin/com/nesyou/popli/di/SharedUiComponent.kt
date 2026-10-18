@@ -11,6 +11,9 @@ import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.CircuitSaveable
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.serialization.SerializableCircuitSaver
+import com.slack.circuit.subcircuit.SubCircuit
+import com.slack.circuit.subcircuit.SubPresenterFactory
+import com.slack.circuit.subcircuit.SubUiFactory
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -22,6 +25,17 @@ import me.tatarka.inject.annotations.Provides
 //
 
 interface SharedUiComponent : UiAuthComponent {
+
+    @Provides
+    @ActivityScope
+    fun provideSubCircuit(
+        presenterFactories: Set<SubPresenterFactory>,
+        uiFactories: Set<SubUiFactory>,
+    ): SubCircuit = SubCircuit.builder()
+        .addPresenterFactories(presenterFactories)
+        .addUiFactories(uiFactories)
+        .build()
+
 
     @OptIn(ExperimentalSerializationApi::class)
     @Provides

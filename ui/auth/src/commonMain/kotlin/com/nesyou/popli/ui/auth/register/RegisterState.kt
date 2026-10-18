@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.auth.register
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.nesyou.popli.ui.auth.oauth.OAuthEvent
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 
@@ -23,6 +24,8 @@ data class RegisterState(
 
 @Immutable
 sealed interface RegisterEvent : CircuitUiEvent {
+
+    data class OnOAuthEvent(val event: OAuthEvent) : RegisterEvent
 
     data class EmailChanged(val value: String) : RegisterEvent
     data class FullNameChanged(val value: String) : RegisterEvent

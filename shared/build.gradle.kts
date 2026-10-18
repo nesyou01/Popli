@@ -24,8 +24,7 @@ kotlin {
             dependencies {
                 implementation(libs.circuitx.gestureNavigation)
                 implementation(libs.circuit.serialization)
-
-                implementation(kotlin("reflect"))
+                api(libs.circuitx.subcircuit)
 
                 api(projects.data.core)
 

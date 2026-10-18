@@ -34,8 +34,8 @@ import com.nesyou.popli.ui.auth.components.AuthHeader
 import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
 import com.nesyou.popli.ui.auth.components.PasswordValidation
-import com.nesyou.popli.ui.auth.components.SocialButtonsRow
 import com.nesyou.popli.ui.auth.components.TermsAndPrivacyText
+import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
 import com.nesyou.popli.ui.auth.utils.ValidationResult
 import com.nesyou.popli.ui.auth.utils.Validator
 import com.nesyou.popli.ui.core.components.AppButton
@@ -47,6 +47,7 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import com.slack.circuit.subcircuit.SubCircuitContent
 import me.tatarka.inject.annotations.Inject
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,10 +103,9 @@ fun RegisterUi(
 
             MediumLayout {
                 Column {
-                    SocialButtonsRow(
-                        onAppleClicked = { },
-                        onGoogleClicked = { },
-                        onFacebookClicked = { }
+                    SubCircuitContent(
+                        screen = OAuthSubScreen,
+                        outerEventSink = { state.eventSink(RegisterEvent.OnOAuthEvent(it)) }
                     )
 
                     Spacer(Modifier.height(32.dp))

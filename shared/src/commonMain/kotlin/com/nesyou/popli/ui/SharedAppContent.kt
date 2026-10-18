@@ -17,12 +17,15 @@ import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
+import com.slack.circuit.subcircuit.LocalSubCircuit
+import com.slack.circuit.subcircuit.SubCircuit
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import me.tatarka.inject.annotations.Inject
 
 @Inject
 class SharedAppContent(
-    private val circuit: Circuit
+    private val circuit: Circuit,
+    private val subCircuit: SubCircuit,
 ) : AppContent {
 
     @Composable
@@ -37,6 +40,7 @@ class SharedAppContent(
         val snackbarHostState = remember { SnackbarHostState() }
 
         CompositionLocalProvider(
+            LocalSubCircuit provides subCircuit,
             LocalLoadingManager provides loadingManager,
             LocalSnackbarHostState provides snackbarHostState
         ) {

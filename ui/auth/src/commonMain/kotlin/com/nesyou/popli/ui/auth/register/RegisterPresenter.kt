@@ -54,6 +54,8 @@ class RegisterPresenter(
             isPasswordConfirmationVisible = isPasswordConfirmationVisible
         ) { event ->
             when (event) {
+                is RegisterEvent.OnOAuthEvent -> {}
+
                 RegisterEvent.BackClicked -> navigator.pop()
 
                 RegisterEvent.ContinueClicked -> {

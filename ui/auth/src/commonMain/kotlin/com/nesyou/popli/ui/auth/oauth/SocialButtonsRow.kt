@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.auth.components
+package com.nesyou.popli.ui.auth.oauth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +20,11 @@ import com.nesyou.popli.resources.ic_apple
 import com.nesyou.popli.resources.ic_facebook
 import com.nesyou.popli.resources.ic_google
 import com.nesyou.popli.resources.or_continue_with
+import com.nesyou.popli.ui.auth.components.OrDivider
+import com.slack.circuit.subcircuit.SubScreen
+import com.slack.circuit.subcircuit.SubUi
+import com.slack.circuit.subcircuit.SubUiFactory
+import me.tatarka.inject.annotations.Inject
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -28,13 +33,24 @@ import org.jetbrains.compose.resources.stringResource
 // Created by Youness Lagmah on 10/17/26.
 //
 
+@Inject
+class OAuthUiFactory : SubUiFactory {
+    override fun create(screen: SubScreen<*>): SubUi<*>? = when (screen) {
+        OAuthSubScreen -> SubUi<OAuthState> { state, modifier ->
+            OAuthUi(state = state, modifier = modifier)
+        }
+
+        else -> null
+    }
+}
+
+
 @Composable
-internal fun SocialButtonsRow(
-    onAppleClicked: () -> Unit,
-    onGoogleClicked: () -> Unit,
-    onFacebookClicked: () -> Unit
+private fun OAuthUi(
+    state: OAuthState,
+    modifier: Modifier = Modifier,
 ) {
-    Column {
+    Column(modifier = modifier) {
         OrDivider(stringResource(Res.string.or_continue_with))
 
         Spacer(Modifier.height(30.dp))
@@ -48,21 +64,21 @@ internal fun SocialButtonsRow(
                 icon = Res.drawable.ic_apple,
                 contentDescription = "Apple",
                 tint = MaterialTheme.colorScheme.onSurface,
-                onClick = onAppleClicked
+                onClick = { state.eventSink(OAuthUiEvent.AppleClicked) }
             )
 
             SocialButton(
                 modifier = Modifier.weight(1f),
                 icon = Res.drawable.ic_google,
                 contentDescription = "Google",
-                onClick = onGoogleClicked
+                onClick = { state.eventSink(OAuthUiEvent.GoogleClicked) }
             )
 
             SocialButton(
                 modifier = Modifier.weight(1f),
                 icon = Res.drawable.ic_facebook,
                 contentDescription = "Facebook",
-                onClick = onFacebookClicked
+                onClick = { state.eventSink(OAuthUiEvent.FacebookClicked) }
             )
         }
     }
@@ -90,4 +106,3 @@ private fun SocialButton(
         )
     }
 }
-

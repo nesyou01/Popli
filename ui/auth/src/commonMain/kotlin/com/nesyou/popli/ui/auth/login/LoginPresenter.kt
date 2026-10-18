@@ -48,7 +48,7 @@ class LoginPresenter(
             isPasswordVisible = isPasswordVisible
         ) { event ->
             when (event) {
-                LoginEvent.AppleClicked -> TODO()
+                is LoginEvent.OnOAuthEvent -> TODO()
 
                 LoginEvent.BackClicked -> TODO()
 
@@ -58,11 +58,7 @@ class LoginPresenter(
                 is LoginEvent.PasswordChanged ->
                     password = event.value
 
-                LoginEvent.FacebookClicked -> TODO()
-
                 LoginEvent.ForgotPasswordClicked -> TODO()
-
-                LoginEvent.GoogleClicked -> TODO()
 
                 LoginEvent.LoginClicked -> {
                     scope.launch {

@@ -3,6 +3,8 @@ package com.nesyou.popli.ui.auth.di
 import com.nesyou.popli.data.core.scopes.ActivityScope
 import com.nesyou.popli.ui.auth.login.LoginPresenterFactory
 import com.nesyou.popli.ui.auth.login.LoginUiFactory
+import com.nesyou.popli.ui.auth.oauth.OAuthPresenterFactory
+import com.nesyou.popli.ui.auth.oauth.OAuthUiFactory
 import com.nesyou.popli.ui.auth.otp.OTPPresenterFactory
 import com.nesyou.popli.ui.auth.otp.OTPUiFactory
 import com.nesyou.popli.ui.auth.register.RegisterPresenterFactory
@@ -11,6 +13,8 @@ import com.nesyou.popli.ui.auth.welcome.WelcomePresenterFactory
 import com.nesyou.popli.ui.auth.welcome.WelcomeUiFactory
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.ui.Ui
+import com.slack.circuit.subcircuit.SubPresenterFactory
+import com.slack.circuit.subcircuit.SubUiFactory
 import me.tatarka.inject.annotations.IntoSet
 import me.tatarka.inject.annotations.Provides
 
@@ -19,6 +23,17 @@ import me.tatarka.inject.annotations.Provides
 //
 
 interface UiAuthComponent {
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesOAuthPresenterFactory(impl: OAuthPresenterFactory): SubPresenterFactory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesOAuthUiFactory(impl: OAuthUiFactory): SubUiFactory = impl
+
 
 
     @Provides
