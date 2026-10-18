@@ -17,39 +17,10 @@ and **kotlin-inject** for compile-time dependency injection.
 - **Application ID**: `com.nesyou.popli`
 - **Min SDK**: 24 · **Target/Compile SDK**: 37
 - **Kotlin**: 2.4.21 · **Compose Multiplatform**: 1.12.1 · **AGP**: 9.4.1
+- **Icons**: use Lucide icons https://lucide.dev
 
 --------------------------------------------------------------------------------
 
-## Module Structure
-
-```
-Popli/
-├── androidApp/          # Android application entry point (Activity, Application, Android DI)
-├── iosApp/              # iOS application entry point (SwiftUI wrapper)
-├── shared/              # Shared KMP module — app wiring, DI graph, Circuit setup
-│   ├── commonMain/      #   Shared DI components, AppContent, navigation utils
-│   ├── androidMain/     #   Android-specific expect/actual implementations
-│   └── iosMain/         #   iOS-specific expect/actual implementations & DI
-├── data/
-│   └── core/            # Data layer core — DI scopes (Singleton, ActivityScope)
-├── ui/
-│   ├── navigation/      # Screen definitions (AppScreen sealed hierarchy)
-│   ├── core/            # Shared UI foundation — Compose, Circuit, resources
-│   └── auth/            # Auth feature module
-│   └── resources/       # Contain all app resources
-└── gradle/
-    ├── build-logic/     # Convention plugins (com.nesyou.kmp, com.nesyou.compose, etc.)
-    └── libs.versions.toml
-```
-
-### Module Dependency Graph
-
-```
-androidApp → shared
-shared     → data:core, ui:core, ui:auth
-ui:auth    → ui:core, data:core
-ui:core    → ui:navigation
-```
 
 > **Rule**: Feature UI modules (`ui:auth`, `ui:home`, etc.) depend on `ui:core` and `data:core`.
 > They NEVER depend on `shared` or `androidApp`. The `shared` module aggregates all feature modules.
@@ -423,6 +394,7 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 13. **Best Practice**: Best to use Surface/Card instead of Box for cards and always use Material3 best practices. Never pass Painter to components pass DrawableResource instead
 14. **Resources**: For the UI always extract resources and strings to ui:resources and access them using com.nesyou.popli.resources.Res
 15. **Comments**: No need for comments
+16. **Naming**: don't name strings icons... per module keep a global naming so the same icon/string will be used in multiple modules
 
 --------------------------------------------------------------------------------
 
