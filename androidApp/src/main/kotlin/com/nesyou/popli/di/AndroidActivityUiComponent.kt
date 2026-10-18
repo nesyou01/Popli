@@ -15,7 +15,6 @@ abstract class AndroidActivityUiComponent(
 
     abstract val appContent: AppContent
 
-
     companion object {
 
         fun create(activity: Activity) =

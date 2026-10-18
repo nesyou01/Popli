@@ -1,6 +1,8 @@
 plugins {
     id("com.nesyou.kmp")
     id("com.nesyou.kmp.library")
+
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {

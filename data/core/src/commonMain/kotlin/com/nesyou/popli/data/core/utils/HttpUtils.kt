@@ -16,5 +16,5 @@ suspend fun HttpResponse.throwOnError(): Boolean {
 
     val responseError = body<ErrorResponse>()
 
-    throw ApiException(message = responseError.detail)
+    throw ApiException(message = responseError.message)
 }

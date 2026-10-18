@@ -34,6 +34,8 @@ kotlin {
 
                 api(libs.datastore)
 
+                api(libs.kotlinx.serialization)
+
 
                 api(libs.ktor.client.core)
                 implementation(libs.bundles.ktor)

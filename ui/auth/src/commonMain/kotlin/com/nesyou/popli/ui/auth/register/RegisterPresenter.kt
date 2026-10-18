@@ -1,15 +1,24 @@
 package com.nesyou.popli.ui.auth.register
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.data.user.repositories.AuthRepository
+import com.nesyou.popli.ui.common.utils.localizedMessage
+import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
+import com.nesyou.popli.ui.core.utils.LoadingManager
+import com.nesyou.popli.ui.core.utils.currentLoadingManager
+import com.nesyou.popli.ui.navigation.OTPScreen
 import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
@@ -21,14 +30,18 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class RegisterPresenter(
     @Assisted val navigator: Navigator,
+    private val authRepository: AuthRepository,
 ) : Presenter<RegisterState> {
 
     @Composable
     override fun present(): RegisterState {
-        var email by remember { mutableStateOf("") }
-        var name by remember { mutableStateOf("") }
-        var password by remember { mutableStateOf("") }
-        var passwordConfirmation by remember { mutableStateOf("") }
+        val scope = rememberCoroutineScope()
+        val loadingManager = currentLoadingManager
+        val snackbarHostState = LocalSnackbarHostState.current
+        var email by remember { mutableStateOf("test@gmail.com") }
+        var name by remember { mutableStateOf("Youness Lagmah") }
+        var password by remember { mutableStateOf("unessuness1") }
+        var passwordConfirmation by remember { mutableStateOf("unessuness1") }
         var isPasswordConfirmationVisible by remember { mutableStateOf(false) }
         var isPasswordVisible by remember { mutableStateOf(false) }
 
@@ -43,7 +56,18 @@ class RegisterPresenter(
             when (event) {
                 RegisterEvent.BackClicked -> navigator.pop()
 
-                RegisterEvent.ContinueClicked -> TODO()
+                RegisterEvent.ContinueClicked -> {
+                    scope.launch {
+                        register(
+                            email = email,
+                            name = name,
+                            password = password,
+                            passwordConfirmation = passwordConfirmation,
+                            loadingManager = loadingManager,
+                            snackbarHostState = snackbarHostState
+                        )
+                    }
+                }
 
                 is RegisterEvent.EmailChanged ->
                     email = event.value
@@ -58,6 +82,7 @@ class RegisterPresenter(
                     passwordConfirmation = event.value
 
                 RegisterEvent.PrivacyClicked -> TODO()
+
                 RegisterEvent.TermsClicked -> TODO()
 
                 RegisterEvent.TogglePasswordVisibility ->
@@ -66,6 +91,32 @@ class RegisterPresenter(
                 RegisterEvent.TogglePasswordConfirmationVisibility ->
                     isPasswordConfirmationVisible = !isPasswordConfirmationVisible
             }
+        }
+    }
+
+    private suspend fun register(
+        email: String,
+        name: String,
+        password: String,
+        passwordConfirmation: String,
+        loadingManager: LoadingManager,
+        snackbarHostState: SnackbarHostState,
+    ) {
+        try {
+            loadingManager.withLoading {
+                if (authRepository.register(
+                        email = email,
+                        name = name,
+                        password = password,
+                        passwordConfirmation = passwordConfirmation
+                    )
+                ) {
+                    navigator.goTo(OTPScreen)
+                } else
+                    error("Could not register")
+            }
+        } catch (e: Exception) {
+            snackbarHostState.showSnackbar(e.localizedMessage())
         }
     }
 

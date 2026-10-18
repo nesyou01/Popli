@@ -27,6 +27,9 @@ kotlin {
                 api(libs.circuit.foundation)
                 api(libs.circuit.overlay)
 
+                implementation(projects.data.core)
+                implementation(libs.ktor.client.core)
+
                 api(projects.ui.navigation)
                 api(projects.ui.resources)
 

@@ -191,7 +191,7 @@ private fun RegisterForm(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             isPassword = true,
             isVisible = state.isPasswordConfirmationVisible,
-            onToggleVisibility = { state.eventSink(RegisterEvent.TogglePasswordVisibility) },
+            onToggleVisibility = { state.eventSink(RegisterEvent.TogglePasswordConfirmationVisibility) },
             onValueChange = {
                 passwordConfirmationValidator = null
                 state.eventSink(RegisterEvent.PasswordConfirmationChanged(it))

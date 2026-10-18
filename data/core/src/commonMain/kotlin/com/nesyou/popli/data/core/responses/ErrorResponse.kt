@@ -1,5 +1,6 @@
 package com.nesyou.popli.data.core.responses
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 //
@@ -8,6 +9,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ErrorResponse(
-    val detail: String,
-    val title: String
+    @SerialName("message")
+    val message: String
 )

@@ -12,6 +12,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.ui.common)
                 implementation(projects.ui.core)
                 api(projects.data.user)
             }
