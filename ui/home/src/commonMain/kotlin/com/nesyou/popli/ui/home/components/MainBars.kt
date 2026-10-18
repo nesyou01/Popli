@@ -48,7 +48,10 @@ import com.nesyou.popli.resources.main_home
 import com.nesyou.popli.resources.main_profile
 import com.nesyou.popli.resources.main_sell
 import com.nesyou.popli.ui.core.components.AppIcon
-import com.nesyou.popli.ui.navigation.OTPScreen
+import com.nesyou.popli.ui.navigation.ActivityScreen
+import com.nesyou.popli.ui.navigation.ExploreScreen
+import com.nesyou.popli.ui.navigation.HomeScreen
+import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
@@ -77,7 +80,7 @@ internal fun MainBottomBar(
 
                 if (tab.isPrimary) {
                     FloatingAction(
-                        onClick = { onTabClicked(tab.screen) },
+                        onClick = { tab.screen?.let(onTabClicked) },
                         icon = icon,
                         label = tab.label,
                         active = active,
@@ -85,7 +88,7 @@ internal fun MainBottomBar(
                     )
                 } else {
                     BottomBarItem(
-                        onClick = { onTabClicked(tab.screen) },
+                        onClick = { tab.screen?.let(onTabClicked) },
                         icon = icon,
                         label = tab.label,
                         active = active,
@@ -178,7 +181,7 @@ private fun RowScope.FloatingAction(
 
 @Immutable
 private data class MainBottomBarItem(
-    val screen: Screen,
+    val screen: Screen?,
     val icon: DrawableResource,
     val selectedIcon: DrawableResource,
     val label: StringResource,
@@ -187,32 +190,32 @@ private data class MainBottomBarItem(
 
 private val mainBottomBarItems = persistentListOf(
     MainBottomBarItem(
-        screen = OTPScreen,
+        screen = HomeScreen,
         icon = Res.drawable.ic_home,
         selectedIcon = Res.drawable.ic_home_filled,
         label = Res.string.main_home,
     ),
     MainBottomBarItem(
-        screen = OTPScreen,
+        screen = ExploreScreen,
         icon = Res.drawable.ic_search,
         selectedIcon = Res.drawable.ic_search_filled,
         label = Res.string.main_explore,
     ),
     MainBottomBarItem(
-        screen = OTPScreen,
+        screen = null,
         icon = Res.drawable.ic_add,
         selectedIcon = Res.drawable.ic_add_filled,
         label = Res.string.main_sell,
         isPrimary = true
     ),
     MainBottomBarItem(
-        screen = OTPScreen,
+        screen = ActivityScreen,
         icon = Res.drawable.ic_notification,
         selectedIcon = Res.drawable.ic_notification_filled,
         label = Res.string.main_activity,
     ),
     MainBottomBarItem(
-        screen = OTPScreen,
+        screen = ProfileScreen,
         icon = Res.drawable.ic_profile,
         selectedIcon = Res.drawable.ic_profile_filled,
         label = Res.string.main_profile,

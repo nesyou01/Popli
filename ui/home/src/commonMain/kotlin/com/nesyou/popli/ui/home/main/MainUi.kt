@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.home.main
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,6 +20,7 @@ import com.nesyou.popli.ui.core.components.AppIcon
 import com.nesyou.popli.ui.core.components.AppLogo
 import com.nesyou.popli.ui.home.components.MainBottomBar
 import com.nesyou.popli.ui.navigation.MainScreen
+import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -47,8 +49,12 @@ fun MainUi(
                 onTabClicked = { state.eventSink(MainEvent.ChangeMainScreen(it)) }
             )
         },
-        containerColor = MaterialTheme.colorScheme.primary
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
+        CircuitContent(
+            screen = state.mainScreen,
+            modifier = Modifier.padding(padding).fillMaxSize(),
+        )
     }
 }
 

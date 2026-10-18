@@ -21,3 +21,19 @@ data object LoginScreen : AppScreen
 
 @Serializable
 data object MainScreen : AppScreen
+
+
+@Serializable
+data object HomeScreen : AppScreen
+
+
+@Serializable
+data object ExploreScreen : AppScreen
+
+
+@Serializable
+data object ActivityScreen : AppScreen
+
+
+@Serializable
+data object ProfileScreen : AppScreen

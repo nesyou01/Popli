@@ -31,6 +31,9 @@ kotlin {
                 api(projects.ui.core)
                 api(projects.ui.auth)
                 api(projects.ui.home)
+                api(projects.ui.explore)
+                api(projects.ui.activity)
+                api(projects.ui.profile)
 
                 api(libs.datastore)
 

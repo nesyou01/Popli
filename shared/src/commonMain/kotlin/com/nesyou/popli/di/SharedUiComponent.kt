@@ -4,8 +4,12 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.nesyou.popli.data.core.scopes.ActivityScope
 import com.nesyou.popli.ui.AppContent
 import com.nesyou.popli.ui.SharedAppContent
+import com.nesyou.popli.ui.activity.di.UiActivityComponent
 import com.nesyou.popli.ui.auth.di.UiAuthComponent
+import com.nesyou.popli.ui.explore.di.UiExploreComponent
+import com.nesyou.popli.ui.home.di.UiHomeComponent
 import com.nesyou.popli.ui.navigation.AppScreen
+import com.nesyou.popli.ui.profile.di.UiProfileComponent
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.CircuitSaveable
@@ -24,7 +28,8 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedUiComponent : UiAuthComponent, com.nesyou.popli.ui.home.di.UiHomeComponent {
+interface SharedUiComponent : UiAuthComponent, UiHomeComponent, UiExploreComponent,
+    UiActivityComponent, UiProfileComponent {
 
     @Provides
     @ActivityScope

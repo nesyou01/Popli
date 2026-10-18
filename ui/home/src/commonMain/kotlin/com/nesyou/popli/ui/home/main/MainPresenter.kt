@@ -5,8 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.ui.navigation.ActivityScreen
+import com.nesyou.popli.ui.navigation.ExploreScreen
+import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
-import com.nesyou.popli.ui.navigation.OTPScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -17,20 +19,20 @@ import me.tatarka.inject.annotations.Inject
 class MainPresenter : Presenter<MainState> {
     @Composable
     override fun present(): MainState {
-        var mainScreen by remember { mutableStateOf<Screen>(OTPScreen) }
+        var mainScreen by remember { mutableStateOf<Screen>(HomeScreen) }
 
         return MainState(
             mainScreen = mainScreen
         ) { event ->
             when (event) {
-                MainEvent.Cart -> TODO()
+                MainEvent.Cart -> Unit
 
                 is MainEvent.ChangeMainScreen ->
                     mainScreen = event.screen
 
-                MainEvent.Notifications -> TODO()
+                MainEvent.Notifications -> mainScreen = ActivityScreen
 
-                MainEvent.Search -> TODO()
+                MainEvent.Search -> mainScreen = ExploreScreen
             }
         }
     }
