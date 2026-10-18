@@ -77,7 +77,7 @@ internal fun FormField(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 cursorColor = MaterialTheme.colorScheme.primary,
-                errorContainerColor = MaterialTheme.colorScheme.surface
+                errorContainerColor = MaterialTheme.colorScheme.surface,
             ),
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = FontWeight.Medium

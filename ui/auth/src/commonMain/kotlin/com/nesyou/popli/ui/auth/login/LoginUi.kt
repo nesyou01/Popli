@@ -208,7 +208,7 @@ private fun SignUpPrompt(
     ) {
         Text(
             text = stringResource(Res.string.dont_have_account),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -218,7 +218,7 @@ private fun SignUpPrompt(
         ) {
             Text(
                 text = stringResource(Res.string.sign_up),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )

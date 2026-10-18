@@ -1,11 +1,14 @@
 package com.nesyou.popli.ui.auth.welcome
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +29,7 @@ import com.nesyou.popli.ui.auth.components.OrDivider
 import com.nesyou.popli.ui.auth.components.SocialAuthButton
 import com.nesyou.popli.ui.auth.oauth.OAuthLayout
 import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
+import com.nesyou.popli.ui.core.components.LargeLayout
 import com.nesyou.popli.ui.navigation.WelcomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -60,38 +64,46 @@ fun WelcomeUi(
     Scaffold(
         modifier = modifier
     ) { paddingValues ->
-        Column(
+        LargeLayout(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
         ) {
-            Spacer(modifier = Modifier.weight(1f))
+            Column(
+                modifier = Modifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
 
-            BrandHeader()
+                BrandHeader(
+                    modifier = Modifier.padding(bottom = 15.dp)
+                )
 
-            Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.weight(1f))
 
-            SocialAuthButtons(
-                onEvent = state.eventSink,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-
-            OrDivider(
-                text = stringResource(Res.string.welcome_or),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 40.dp),
-            )
+                SocialAuthButtons(
+                    onEvent = state.eventSink,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
 
-            LogInSection(
-                onLogIn = { state.eventSink(WelcomeEvent.LogIn) },
-            )
+                OrDivider(
+                    text = stringResource(Res.string.welcome_or),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 40.dp),
+                )
 
-            Spacer(modifier = Modifier.weight(1f))
+
+                LogInSection(
+                    onLogIn = { state.eventSink(WelcomeEvent.LogIn) },
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+            }
         }
     }
 }

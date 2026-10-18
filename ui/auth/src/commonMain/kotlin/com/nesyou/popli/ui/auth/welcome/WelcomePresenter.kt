@@ -1,6 +1,8 @@
 package com.nesyou.popli.ui.auth.welcome
 
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.ui.navigation.LoginScreen
+import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.nesyou.popli.ui.navigation.WelcomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -26,8 +28,12 @@ class WelcomePresenter(
         ) { event ->
             when (event) {
                 is WelcomeEvent.OnOAuthEvent -> {}
-                is WelcomeEvent.ContinueWithEmail -> {}
-                is WelcomeEvent.LogIn -> {}
+
+                is WelcomeEvent.ContinueWithEmail ->
+                    navigator.goTo(RegisterScreen)
+
+                is WelcomeEvent.LogIn ->
+                    navigator.goTo(LoginScreen)
             }
         }
     }

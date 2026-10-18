@@ -30,7 +30,7 @@ internal fun SocialAuthButton(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(vertical = 18.dp, horizontal = 24.dp),
-        border = BorderStroke(width = 2.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
     ) {
         Icon(
             painter = painterResource(icon),

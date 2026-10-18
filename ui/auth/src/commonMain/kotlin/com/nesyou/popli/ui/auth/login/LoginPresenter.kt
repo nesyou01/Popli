@@ -14,6 +14,7 @@ import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.navigation.LoginScreen
 import com.nesyou.popli.ui.navigation.OTPScreen
+import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -50,7 +51,8 @@ class LoginPresenter(
             when (event) {
                 is LoginEvent.OnOAuthEvent -> TODO()
 
-                LoginEvent.BackClicked -> TODO()
+                LoginEvent.BackClicked ->
+                    navigator.pop()
 
                 is LoginEvent.EmailChanged ->
                     email = event.value
@@ -71,7 +73,11 @@ class LoginPresenter(
                     }
                 }
 
-                LoginEvent.SignUpClicked -> TODO()
+                LoginEvent.SignUpClicked ->
+                    navigator.apply {
+                        pop()
+                        goTo(RegisterScreen)
+                    }
 
                 LoginEvent.TogglePasswordVisibility ->
                     isPasswordVisible = !isPasswordVisible
