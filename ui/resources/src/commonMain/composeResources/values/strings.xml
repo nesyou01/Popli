@@ -5,9 +5,8 @@
     <string name="continue_google">Continue with Google</string>
     <string name="continue_facebook">Continue with Facebook</string>
     <string name="continue_email">Continue with Email</string>
-    <string name="welcome_or">or</string>
-    <string name="welcome_already_have_account">Already have an account?</string>
-    <string name="welcome_log_in">Log in</string>
+    <string name="or">or</string>
+    <string name="already_have_account">Already have an account?</string>
     <string name="verify_title">Verify your email</string>
     <string name="code_sent_to">We've sent a 6-digit code to %1$s</string>
     <string name="resend_timer">Resend code in 00:%1$s</string>
@@ -50,8 +49,8 @@
     <string name="privacy_policy">Privacy Policy</string>
     <string name="terms_of_service">Terms of Service</string>
     <string name="by_creating">By creating an account, you agree to our </string>
-    <string name="welcome_back_title">Welcome back</string>
-    <string name="welcome_back_subtitle">Sign in to your %1$s account.</string>
+    <string name="back_title">Welcome back</string>
+    <string name="back_subtitle">Sign in to your %1$s account.</string>
     <string name="log_in">Log in</string>
     <string name="forgot_password">Forgot password?</string>
     <string name="or_continue_with">Or continue with</string>

@@ -12,20 +12,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.already_have_account
 import com.nesyou.popli.resources.continue_email
 import com.nesyou.popli.resources.create_account
 import com.nesyou.popli.resources.ic_email
-import com.nesyou.popli.resources.welcome_already_have_account
-import com.nesyou.popli.resources.welcome_log_in
-import com.nesyou.popli.resources.welcome_or
+import com.nesyou.popli.resources.log_in
+import com.nesyou.popli.resources.or
 import com.nesyou.popli.ui.auth.components.OrDivider
+import com.nesyou.popli.ui.auth.components.Prompt
 import com.nesyou.popli.ui.auth.components.SocialAuthButton
 import com.nesyou.popli.ui.auth.oauth.OAuthLayout
 import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
@@ -91,15 +91,17 @@ fun WelcomeUi(
 
 
                 OrDivider(
-                    text = stringResource(Res.string.welcome_or),
+                    text = stringResource(Res.string.or),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 40.dp),
+                        .padding(top = 40.dp, bottom = 35.dp),
                 )
 
-
-                LogInSection(
-                    onLogIn = { state.eventSink(WelcomeEvent.LogIn) },
+                Prompt(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { state.eventSink(WelcomeEvent.LogIn) },
+                    text = stringResource(Res.string.already_have_account),
+                    buttonLabel = stringResource(Res.string.log_in)
                 )
 
                 Spacer(modifier = Modifier.weight(1f))
@@ -155,29 +157,5 @@ private fun SocialAuthButtons(
             onClick = { onEvent(WelcomeEvent.ContinueWithEmail) },
             iconTint = MaterialTheme.colorScheme.onSurface
         )
-    }
-}
-
-@Composable
-private fun LogInSection(
-    onLogIn: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(Res.string.welcome_already_have_account),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Medium
-        )
-
-        TextButton(onClick = onLogIn) {
-            Text(
-                text = stringResource(Res.string.welcome_log_in),
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
     }
 }

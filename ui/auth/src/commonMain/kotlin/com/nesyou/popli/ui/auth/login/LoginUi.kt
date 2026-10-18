@@ -20,13 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.app_name
+import com.nesyou.popli.resources.back_subtitle
+import com.nesyou.popli.resources.back_title
 import com.nesyou.popli.resources.dont_have_account
 import com.nesyou.popli.resources.email_label
 import com.nesyou.popli.resources.email_placeholder
@@ -35,11 +35,10 @@ import com.nesyou.popli.resources.log_in
 import com.nesyou.popli.resources.password_label
 import com.nesyou.popli.resources.password_placeholder
 import com.nesyou.popli.resources.sign_up
-import com.nesyou.popli.resources.welcome_back_subtitle
-import com.nesyou.popli.resources.welcome_back_title
 import com.nesyou.popli.ui.auth.components.AuthHeader
 import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
+import com.nesyou.popli.ui.auth.components.Prompt
 import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
 import com.nesyou.popli.ui.auth.utils.ValidationResult
 import com.nesyou.popli.ui.auth.utils.Validator
@@ -94,9 +93,9 @@ fun LoginUi(
                 .padding(SCREEN_CONTENT_PADDING)
         ) {
             AuthHeader(
-                title = stringResource(Res.string.welcome_back_title),
+                title = stringResource(Res.string.back_title),
                 subTitle = stringResource(
-                    Res.string.welcome_back_subtitle,
+                    Res.string.back_subtitle,
                     stringResource(Res.string.app_name)
                 )
             )
@@ -116,9 +115,11 @@ fun LoginUi(
 
                     Spacer(Modifier.height(32.dp))
 
-                    SignUpPrompt(
+                    Prompt(
                         modifier = Modifier.fillMaxWidth(),
-                        onSignUpClicked = { state.eventSink(LoginEvent.SignUpClicked) }
+                        onClick = { state.eventSink(LoginEvent.SignUpClicked) },
+                        text = stringResource(Res.string.dont_have_account),
+                        buttonLabel = stringResource(Res.string.sign_up)
                     )
                 }
             }
@@ -196,32 +197,4 @@ private fun LoginForm(
 }
 
 
-@Composable
-private fun SignUpPrompt(
-    onSignUpClicked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(Res.string.dont_have_account),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
 
-        TextButton(
-            onClick = onSignUpClicked,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-        ) {
-            Text(
-                text = stringResource(Res.string.sign_up),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium
-            )
-        }
-    }
-}
