@@ -1,8 +1,6 @@
 package com.nesyou.popli.ui.home.main
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,15 +37,18 @@ class MainUiFactory : Ui.Factory {
 fun MainUi(
     state: MainState,
     modifier: Modifier = Modifier,
-    content: @Composable (MainDestination) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { MainTopBar(state.eventSink) },
-        bottomBar = { MainBottomBar(state.destination, state.eventSink) },
+        bottomBar = {
+            MainBottomBar(
+                selectedTabScreen = state.mainScreen,
+                onTabClicked = { state.eventSink(MainEvent.ChangeMainScreen(it)) }
+            )
+        },
         containerColor = MaterialTheme.colorScheme.primary
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) { content(state.destination) }
     }
 }
 

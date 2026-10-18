@@ -1,5 +1,6 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,16 +48,17 @@ import com.nesyou.popli.resources.main_home
 import com.nesyou.popli.resources.main_profile
 import com.nesyou.popli.resources.main_sell
 import com.nesyou.popli.ui.core.components.AppIcon
-import com.nesyou.popli.ui.home.main.MainDestination
-import com.nesyou.popli.ui.home.main.MainEvent
+import com.nesyou.popli.ui.navigation.OTPScreen
+import com.slack.circuit.runtime.screen.Screen
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MainBottomBar(
-    selected: MainDestination,
-    eventSink: (MainEvent) -> Unit
+    selectedTabScreen: Screen,
+    onTabClicked: (Screen) -> Unit
 ) {
     Box(
         modifier = Modifier.background(MaterialTheme.colorScheme.surface)
@@ -66,35 +70,24 @@ internal fun MainBottomBar(
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MainDestination.entries.forEach { destination ->
-                val active = selected == destination
-                val (icon, label) = when (destination) {
-                    MainDestination.Home -> (if (active) Res.drawable.ic_home_filled else Res.drawable.ic_home) to Res.string.main_home
-                    MainDestination.Explore -> (if (active) Res.drawable.ic_search_filled else Res.drawable.ic_search) to Res.string.main_explore
-                    MainDestination.Sell -> (if (active) Res.drawable.ic_add_filled else Res.drawable.ic_add) to Res.string.main_sell
-                    MainDestination.Activity -> (if (active) Res.drawable.ic_notification_filled else Res.drawable.ic_notification) to Res.string.main_activity
-                    MainDestination.Profile -> (if (active) Res.drawable.ic_profile_filled else Res.drawable.ic_profile) to Res.string.main_profile
-                }
+            mainBottomBarItems.forEach { tab ->
+                val active = selectedTabScreen == tab.screen
+                val icon = if (active) tab.selectedIcon else tab.icon
+                val color by animateColorAsState(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
 
-                val color =
-                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-
-                val isFloatingAction = destination == MainDestination.Sell
-
-
-                if (isFloatingAction) {
+                if (tab.isPrimary) {
                     FloatingAction(
-                        onClick = {},
+                        onClick = { onTabClicked(tab.screen) },
                         icon = icon,
-                        label = label,
+                        label = tab.label,
                         active = active,
                         color = color
                     )
                 } else {
                     BottomBarItem(
-                        onClick = {},
+                        onClick = { onTabClicked(tab.screen) },
                         icon = icon,
-                        label = label,
+                        label = tab.label,
                         active = active,
                         color = color
                     )
@@ -131,7 +124,7 @@ private fun RowScope.BottomBarItem(
             label = label,
             tint = color,
             modifier = Modifier.indication(
-               interactionSource =  interactionSource,
+                interactionSource = interactionSource,
                 indication = ripple(false, radius = 20.dp)
             )
         )
@@ -183,3 +176,45 @@ private fun RowScope.FloatingAction(
     }
 }
 
+@Immutable
+private data class MainBottomBarItem(
+    val screen: Screen,
+    val icon: DrawableResource,
+    val selectedIcon: DrawableResource,
+    val label: StringResource,
+    val isPrimary: Boolean = false
+)
+
+private val mainBottomBarItems = persistentListOf(
+    MainBottomBarItem(
+        screen = OTPScreen,
+        icon = Res.drawable.ic_home,
+        selectedIcon = Res.drawable.ic_home_filled,
+        label = Res.string.main_home,
+    ),
+    MainBottomBarItem(
+        screen = OTPScreen,
+        icon = Res.drawable.ic_search,
+        selectedIcon = Res.drawable.ic_search_filled,
+        label = Res.string.main_explore,
+    ),
+    MainBottomBarItem(
+        screen = OTPScreen,
+        icon = Res.drawable.ic_add,
+        selectedIcon = Res.drawable.ic_add_filled,
+        label = Res.string.main_sell,
+        isPrimary = true
+    ),
+    MainBottomBarItem(
+        screen = OTPScreen,
+        icon = Res.drawable.ic_notification,
+        selectedIcon = Res.drawable.ic_notification_filled,
+        label = Res.string.main_activity,
+    ),
+    MainBottomBarItem(
+        screen = OTPScreen,
+        icon = Res.drawable.ic_profile,
+        selectedIcon = Res.drawable.ic_profile_filled,
+        label = Res.string.main_profile,
+    ),
+)

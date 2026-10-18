@@ -4,19 +4,18 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
-
-@Immutable
-enum class MainDestination { Home, Explore, Sell, Activity, Profile }
+import com.slack.circuit.runtime.screen.Screen
 
 @Stable
 data class MainState(
-    val destination: MainDestination = MainDestination.Home,
+    val mainScreen: Screen,
     val eventSink: (MainEvent) -> Unit,
 ) : CircuitUiState
 
 @Immutable
 sealed interface MainEvent : CircuitUiEvent {
-    data class SelectDestination(val destination: MainDestination) : MainEvent
+
+    data class ChangeMainScreen(val screen: Screen) : MainEvent
     data object Search : MainEvent
     data object Notifications : MainEvent
     data object Cart : MainEvent
