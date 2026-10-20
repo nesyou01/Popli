@@ -61,7 +61,10 @@ internal fun AuctionCard(
             }
             if (compact) Badge(time, Modifier.padding(6.dp))
         }
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(
+            Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             if (compact) Text(
                 stringResource(Res.string.bid_amount, price),
                 style = MaterialTheme.typography.labelLarge,
@@ -80,11 +83,13 @@ internal fun AuctionCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (!compact) Text(
-                    stringResource(Res.string.ends_in, time),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
+                if (!compact) {
+                    Text(
+                        stringResource(Res.string.ends_in, time),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
             }
             Seller(seller, compact)
         }
