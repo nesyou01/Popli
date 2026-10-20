@@ -2,11 +2,10 @@ package com.nesyou.popli.ui.home.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.ui.home.components.AuctionGrid
@@ -31,12 +30,12 @@ class HomeUiFactory : Ui.Factory {
 @Composable
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        modifier = modifier,
     ) {
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 24.dp),
+            contentPadding = PaddingValues(bottom = 24.dp, top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             item { CategoryStrip() }
             item { LiveShowsSection() }

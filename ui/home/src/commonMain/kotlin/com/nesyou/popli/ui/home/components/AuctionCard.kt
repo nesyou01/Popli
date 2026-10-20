@@ -28,6 +28,7 @@ import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.ends_in
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.ic_heart
+import com.nesyou.popli.ui.core.components.Badge
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -72,7 +73,7 @@ internal fun AuctionCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!compact) Price(price)
+            if (!compact) CurrentBid(price)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(Res.string.bid_count, bids),

@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.core.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun Badge(text: String, modifier: Modifier = Modifier) {
+fun Badge(text: String, modifier: Modifier = Modifier) {
     Surface(
         modifier,
         shape = MaterialTheme.shapes.extraSmall,

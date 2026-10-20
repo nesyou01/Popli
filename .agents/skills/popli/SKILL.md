@@ -395,6 +395,7 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 14. **Resources**: For the UI always extract resources and strings to ui:resources and access them using com.nesyou.popli.resources.Res
 15. **Comments**: No need for comments
 16. **Naming**: don't name strings icons... per module keep a global naming so the same icon/string will be used in multiple modules
+17. **Other**: Always specify parameters names
 
 --------------------------------------------------------------------------------
 

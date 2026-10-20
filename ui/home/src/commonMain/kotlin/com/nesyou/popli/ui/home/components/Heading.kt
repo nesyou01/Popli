@@ -26,36 +26,45 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun Heading(title: StringResource, live: Boolean = false, clock: Boolean = false) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (clock) Icon(
-            painterResource(Res.drawable.ic_clock),
-            null,
-            Modifier.size(22.dp),
-            tint = MaterialTheme.colorScheme.tertiary
-        )
+        if (clock) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_clock),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.tertiary
+            )
+        }
+
         Text(
             stringResource(title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
-        if (live) Text(
-            stringResource(Res.string.live_badge),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.tertiary
-        )
+
+        if (live) {
+            Text(
+                stringResource(Res.string.live_badge),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
         Spacer(Modifier.weight(1f))
+
         Text(
             stringResource(Res.string.see_all),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
         Icon(
-            painterResource(Res.drawable.ic_chevron_right),
-            null,
-            Modifier.size(16.dp),
+            painter = painterResource(Res.drawable.ic_chevron_right),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.primary
         )
     }
