@@ -1,8 +1,8 @@
 package com.nesyou.popli.data.home.di
 
 import com.nesyou.popli.data.core.scopes.Singleton
-import com.nesyou.popli.data.home.repositories.HomeRepository
-import com.nesyou.popli.data.home.repositories.impl.HomeRepositoryImpl
+import com.nesyou.popli.data.home.repositories.HomeRepositoryImpl
+import com.nesyou.popli.domain.home.repositories.HomeRepository
 import me.tatarka.inject.annotations.Provides
 
 interface DataHomeComponent {

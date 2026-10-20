@@ -28,6 +28,7 @@ kotlin {
 
                 api(projects.data.core)
                 api(projects.data.home)
+                api(projects.data.user)
 
                 api(projects.ui.core)
                 api(projects.ui.auth)

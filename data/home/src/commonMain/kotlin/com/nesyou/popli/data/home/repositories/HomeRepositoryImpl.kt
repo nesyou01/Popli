@@ -1,10 +1,12 @@
-package com.nesyou.popli.data.home.repositories.impl
+package com.nesyou.popli.data.home.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.responses.Api
-import com.nesyou.popli.data.home.repositories.HomeRepository
+import com.nesyou.popli.data.home.mappers.toDomain
 import com.nesyou.popli.data.home.responses.HomeResponse
+import com.nesyou.popli.domain.home.models.Home
+import com.nesyou.popli.domain.home.repositories.HomeRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -19,7 +21,7 @@ class HomeRepositoryImpl(
     private val authDataSource: AuthDataSource
 ) : HomeRepository {
 
-    override suspend fun getHome(categoryId: Long?): HomeResponse =
+    override suspend fun getHome(categoryId: Long?): Home =
         withContext(appDispatchers.io) {
             val body = httpClient.get("home") {
                 authDataSource.addAuthorization(this)
@@ -28,6 +30,6 @@ class HomeRepositoryImpl(
                     parameter(key = "category_id", value = categoryId)
             }.body<Api<HomeResponse>>()
 
-            body.data ?: error("Missing home data")
+            (body.data ?: error("Missing home data")).toDomain()
         }
 }

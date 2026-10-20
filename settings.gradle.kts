@@ -46,3 +46,5 @@ include(":ui:activity")
 include(":ui:profile")
 
 include(":data:home")
+
+include(":domain")

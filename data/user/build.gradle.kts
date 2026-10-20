@@ -14,6 +14,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.data.core)
+                api(projects.domain)
 
                 implementation(libs.ktor.client.core)
 

@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.nesyou.popli.data.user.repositories.AuthRepository
+import com.nesyou.popli.domain.user.repositories.AuthRepository
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.utils.LoadingManager

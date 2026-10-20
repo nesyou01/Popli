@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.data.home.responses.LiveShowCardResponse
+import com.nesyou.popli.domain.home.models.LiveShowCard
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_eye
 import com.nesyou.popli.resources.live_badge
@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LiveShowsSection(
-    shows: List<LiveShowCardResponse>,
+    shows: List<LiveShowCard>,
     recommended: Boolean = false
 ) {
     Column(
@@ -63,7 +63,7 @@ internal fun LiveShowsSection(
 
 
 @Composable
-private fun LiveCard(modifier: Modifier = Modifier, show: LiveShowCardResponse) {
+private fun LiveCard(modifier: Modifier = Modifier, show: LiveShowCard) {
     ListingFrame(
         modifier = modifier.width(160.dp)
     ) {

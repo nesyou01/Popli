@@ -4,10 +4,10 @@ package com.nesyou.popli.data.user.repositories.impl
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.user.local.UserSessionDataSource
-import com.nesyou.popli.data.user.repositories.AuthRepository
 import com.nesyou.popli.data.user.requests.LoginRequest
 import com.nesyou.popli.data.user.requests.RegisterRequest
 import com.nesyou.popli.data.user.responses.AuthResponse
+import com.nesyou.popli.domain.user.repositories.AuthRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post

@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.data.home.responses.AuctionCardResponse
+import com.nesyou.popli.domain.home.models.AuctionCard
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.auctions_for_you
 
 @Composable
-internal fun AuctionGrid(auctions: List<AuctionCardResponse>) {
+internal fun AuctionGrid(auctions: List<AuctionCard>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(Res.string.auctions_for_you)
         auctions.chunked(2).forEach { row ->

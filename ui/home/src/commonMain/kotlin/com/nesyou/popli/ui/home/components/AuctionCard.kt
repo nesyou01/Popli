@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.data.home.responses.AuctionCardResponse
+import com.nesyou.popli.domain.home.models.AuctionCard
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.ends_in
@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AuctionCard(
-    auction: AuctionCardResponse,
+    auction: AuctionCard,
     modifier: Modifier,
     compact: Boolean = false
 ) {

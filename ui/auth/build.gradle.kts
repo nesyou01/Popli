@@ -16,7 +16,8 @@ kotlin {
 
                 implementation(projects.ui.common)
                 implementation(projects.ui.core)
-                api(projects.data.user)
+                implementation(projects.domain)
+                implementation(projects.data.core)
             }
         }
     }

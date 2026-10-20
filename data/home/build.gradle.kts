@@ -15,6 +15,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.data.core)
+                api(projects.domain)
 
                 implementation(projects.data.user)
 

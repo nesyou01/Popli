@@ -12,10 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.data.home.responses.SellerResponse
+import com.nesyou.popli.domain.home.models.Seller
 
 @Composable
-internal fun Seller(seller: SellerResponse, compact: Boolean = false) {
+internal fun Seller(seller: Seller, compact: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
