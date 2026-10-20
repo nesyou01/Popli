@@ -3,7 +3,6 @@ package com.nesyou.popli.data.user.repositories.impl
 
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
-import com.nesyou.popli.data.core.utils.throwOnError
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.repositories.AuthRepository
 import com.nesyou.popli.data.user.requests.LoginRequest
@@ -86,8 +85,6 @@ class AuthRepositoryImpl(
 //    }
 
     private suspend fun HttpResponse.handleAuth(): Boolean {
-        throwOnError()
-
         val response = requireNotNull(body<Api<AuthResponse>>().data)
 
         userSessionDataSource.updateData {

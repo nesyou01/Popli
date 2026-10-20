@@ -27,6 +27,7 @@ kotlin {
                 api(libs.circuitx.subcircuit)
 
                 api(projects.data.core)
+                api(projects.data.home)
 
                 api(projects.ui.core)
                 api(projects.ui.auth)

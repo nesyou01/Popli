@@ -1,8 +1,10 @@
 package com.nesyou.popli.data.user.di
 
 
+import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.scopes.Singleton
 import com.nesyou.popli.data.core.utils.DataStoreFactory
+import com.nesyou.popli.data.user.datasources.AuthDataSourceImpl
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.local.UserSettingsSerializer
 import com.nesyou.popli.data.user.repositories.AuthRepository
@@ -19,6 +21,12 @@ interface DataUserComponent {
     @Singleton
     @Provides
     fun provideAuthRepository(impl: AuthRepositoryImpl): AuthRepository = impl
+
+
+
+    @Singleton
+    @Provides
+    fun provideAuthDataSource(impl: AuthDataSourceImpl): AuthDataSource = impl
 
 
     @Singleton

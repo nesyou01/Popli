@@ -44,3 +44,5 @@ include(":ui:home")
 include(":ui:explore")
 include(":ui:activity")
 include(":ui:profile")
+
+include(":data:home")
