@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 internal fun formatBid(minor: Long?, currency: String?): String {
@@ -21,12 +22,14 @@ internal fun formatBid(minor: Long?, currency: String?): String {
 @Composable
 internal fun remainingTime(endsAt: String): String {
     var now by remember(endsAt) { mutableStateOf(Clock.System.now()) }
+
     LaunchedEffect(endsAt) {
         while (true) {
             now = Clock.System.now()
-            delay(1_000)
+            delay(1_000.milliseconds)
         }
     }
+
     val end = runCatching { Instant.parse(endsAt) }.getOrNull() ?: return endsAt
     val seconds = (end - now).inWholeSeconds.coerceAtLeast(0)
     return "${seconds / 3600}:${

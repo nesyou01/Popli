@@ -18,9 +18,19 @@ import com.nesyou.popli.resources.ending_soon
 internal fun EndingSoonSection(auctions: ImmutableList<AuctionCard>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(title = Res.string.ending_soon, clock = true)
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(items = auctions, key = { it.id }) { auction ->
-                AuctionCard(auction = auction, modifier = Modifier.width(132.dp), compact = true)
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(
+                items = auctions,
+                key = { it.id }
+            ) { auction ->
+                AuctionCard(
+                    auction = auction,
+                    modifier = Modifier.width(150.dp),
+                    compact = true
+                )
             }
         }
     }

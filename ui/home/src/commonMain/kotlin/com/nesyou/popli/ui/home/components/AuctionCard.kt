@@ -40,10 +40,20 @@ internal fun AuctionCard(
 ) {
     val price = formatBid(auction.currentBidMinor, auction.currency)
     val time = remainingTime(auction.endsAt)
+
     ListingFrame(modifier) {
         Box {
-            ListingMedia(url = auction.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
-            var favorite by remember(auction.id, auction.isFavorited) { mutableStateOf(auction.isFavorited) }
+            ListingMedia(
+                url = auction.imageUrl,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+            )
+
+            var favorite by remember(
+                auction.id,
+                auction.isFavorited
+            ) { mutableStateOf(auction.isFavorited) }
             IconToggleButton(
                 checked = favorite,
                 onCheckedChange = { favorite = it },
