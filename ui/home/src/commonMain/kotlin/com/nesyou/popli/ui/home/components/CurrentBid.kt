@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.bid_amount
 import com.nesyou.popli.resources.current_bid
 import org.jetbrains.compose.resources.stringResource
 
@@ -28,7 +27,7 @@ internal fun CurrentBid(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            stringResource(Res.string.bid_amount, price),
+            price,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold
         )

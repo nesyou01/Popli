@@ -1,6 +1,9 @@
 package com.nesyou.popli.di
 
 import androidx.savedstate.serialization.SavedStateConfiguration
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.nesyou.popli.data.core.scopes.ActivityScope
 import com.nesyou.popli.ui.AppContent
 import com.nesyou.popli.ui.SharedAppContent
@@ -28,8 +31,21 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedUiComponent : UiAuthComponent, UiHomeComponent, UiExploreComponent,
-    UiActivityComponent, UiProfileComponent {
+interface SharedUiComponent : UiAuthComponent,
+    UiHomeComponent,
+    UiExploreComponent,
+    UiActivityComponent,
+    UiProfileComponent {
+
+    @Provides
+    @ActivityScope
+    fun provideImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader
+            .Builder(context)
+            .components {
+                add(KtorNetworkFetcherFactory())
+            }
+            .build()
 
     @Provides
     @ActivityScope

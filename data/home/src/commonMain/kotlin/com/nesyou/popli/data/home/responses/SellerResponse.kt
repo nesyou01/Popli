@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SellerResponse(
     @SerialName("id")
-    val id: String,
+    val id: Long,
     @SerialName("username")
     val username: String,
     @SerialName("avatar_url")

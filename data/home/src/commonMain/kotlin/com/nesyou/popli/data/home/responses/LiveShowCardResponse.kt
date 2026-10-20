@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LiveShowCardResponse(
     @SerialName("id")
-    val id: String,
+    val id: Long,
     @SerialName("title")
     val title: String,
     @SerialName("thumbnail_url")
@@ -18,5 +18,5 @@ data class LiveShowCardResponse(
     @SerialName("seller")
     val seller: SellerResponse,
     @SerialName("active_auction")
-    val activeAuction: AuctionCardResponse,
+    val activeAuction: AuctionCardResponse? = null,
 )

@@ -14,6 +14,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlinx.collections)
                 implementation(projects.data.core)
+                implementation(projects.data.home)
                 implementation(projects.ui.core)
             }
         }

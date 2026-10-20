@@ -3,11 +3,14 @@ package com.nesyou.popli.ui.home.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.no_listings
 import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.EndingSoonSection
@@ -18,6 +21,7 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
 import me.tatarka.inject.annotations.Inject
+import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class HomeUiFactory : Ui.Factory {
@@ -34,14 +38,32 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
     ) {
         LazyColumn(
             contentPadding = PaddingValues(bottom = 24.dp, top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            item { CategoryStrip() }
-            item { LiveShowsSection() }
-            item { AuctionGrid() }
-            item { EndingSoonSection() }
-            item { LiveShowsSection(recommended = true) }
+            item {
+                CategoryStrip(
+                    categories = state.categories, selectedCategoryId = state.selectedCategoryId,
+                    onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) })
+            }
+
+            when {
+                state.isLoading -> item { CircularProgressIndicator() }
+
+                else -> state.data?.let { data ->
+                    if (data.liveNow.isNotEmpty()) item { LiveShowsSection(shows = data.liveNow) }
+                    if (data.auctionsForYou.isNotEmpty()) item { AuctionGrid(auctions = data.auctionsForYou) }
+                    if (data.endingSoon.isNotEmpty()) item { EndingSoonSection(auctions = data.endingSoon) }
+                    if (data.recommendedLiveShows.isNotEmpty()) item {
+                        LiveShowsSection(
+                            shows = data.recommendedLiveShows,
+                            recommended = true
+                        )
+                    }
+                    if (data.liveNow.isEmpty() && data.auctionsForYou.isEmpty() && data.endingSoon.isEmpty() && data.recommendedLiveShows.isEmpty()) {
+                        item { Text(stringResource(Res.string.no_listings)) }
+                    }
+                }
+            }
         }
     }
 }

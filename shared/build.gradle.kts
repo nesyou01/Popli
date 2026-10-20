@@ -40,6 +40,8 @@ kotlin {
 
                 api(libs.kotlinx.serialization)
 
+                api(libs.coil.compose)
+                implementation(libs.coil.network)
 
                 api(libs.ktor.client.core)
                 implementation(libs.bundles.ktor)

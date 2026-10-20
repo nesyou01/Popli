@@ -12,11 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import com.nesyou.popli.data.home.responses.SellerResponse
 
 @Composable
-internal fun Seller(name: StringResource, compact: Boolean = false) {
+internal fun Seller(seller: SellerResponse, compact: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -25,9 +24,9 @@ internal fun Seller(name: StringResource, compact: Boolean = false) {
             Modifier.size(if (compact) 18.dp else 24.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHighest
-        ) {}
+        ) { ListingMedia(url = seller.avatarUrl, modifier = Modifier.size(if (compact) 18.dp else 24.dp)) }
         Text(
-            stringResource(name),
+            seller.username,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

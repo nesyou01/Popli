@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AuctionCardResponse(
     @SerialName("id")
-    val id: String,
+    val id: Long,
     @SerialName("title")
     val title: String,
     @SerialName("image_url")

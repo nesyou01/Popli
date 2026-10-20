@@ -30,6 +30,8 @@ kotlin {
                 implementation(projects.data.core)
                 implementation(libs.ktor.client.core)
 
+                implementation(libs.coil.compose)
+
                 api(projects.ui.navigation)
                 api(projects.ui.resources)
 

@@ -24,24 +24,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.data.home.responses.LiveShowCardResponse
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.designer_bags_more
 import com.nesyou.popli.resources.ic_eye
-import com.nesyou.popli.resources.iphone_more
 import com.nesyou.popli.resources.live_badge
 import com.nesyou.popli.resources.live_now
 import com.nesyou.popli.resources.recommended_live_shows
-import com.nesyou.popli.resources.seller_kickz
-import com.nesyou.popli.resources.seller_luxe
-import com.nesyou.popli.resources.seller_techvault
 import com.nesyou.popli.resources.viewer_count
-import com.nesyou.popli.resources.vintage_sneaker_auction
 import com.nesyou.popli.ui.core.components.Badge
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun LiveShowsSection(recommended: Boolean = false) {
+internal fun LiveShowsSection(
+    shows: List<LiveShowCardResponse>,
+    recommended: Boolean = false
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -54,9 +52,9 @@ internal fun LiveShowsSection(recommended: Boolean = false) {
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(3) { index ->
+            items(shows.size) { index ->
                 LiveCard(
-                    index = index
+                    show = shows[index]
                 )
             }
         }
@@ -65,18 +63,22 @@ internal fun LiveShowsSection(recommended: Boolean = false) {
 
 
 @Composable
-private fun LiveCard(modifier: Modifier = Modifier, index: Int) {
+private fun LiveCard(modifier: Modifier = Modifier, show: LiveShowCardResponse) {
     ListingFrame(
         modifier = modifier.width(160.dp)
     ) {
         Box {
-            EmptyMedia(modifier = Modifier.fillMaxWidth().height(176.dp))
+            ListingMedia(url = show.thumbnailUrl, modifier = Modifier.fillMaxWidth().height(176.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Badge(stringResource(Res.string.live_badge))
+                if (show.status.equals(
+                        "live",
+                        ignoreCase = true
+                    )
+                ) Badge(stringResource(Res.string.live_badge))
 
                 Surface(
                     color = MaterialTheme.colorScheme.inverseSurface,
@@ -95,7 +97,7 @@ private fun LiveCard(modifier: Modifier = Modifier, index: Int) {
                         Text(
                             stringResource(
                                 Res.string.viewer_count,
-                                listOf(248, 162, 98)[index]
+                                show.viewerCount
                             ),
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -120,16 +122,10 @@ private fun LiveCard(modifier: Modifier = Modifier, index: Int) {
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface)
-                ) {}
+                ) { ListingMedia(url = show.seller.avatarUrl, modifier = Modifier.size(50.dp)) }
 
                 Text(
-                    stringResource(
-                        listOf(
-                            Res.string.seller_kickz,
-                            Res.string.seller_luxe,
-                            Res.string.seller_techvault
-                        )[index]
-                    ),
+                    show.seller.username,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -138,13 +134,7 @@ private fun LiveCard(modifier: Modifier = Modifier, index: Int) {
             }
 
             Text(
-                stringResource(
-                    listOf(
-                        Res.string.vintage_sneaker_auction,
-                        Res.string.designer_bags_more,
-                        Res.string.iphone_more
-                    )[index]
-                ),
+                show.title,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -152,7 +142,10 @@ private fun LiveCard(modifier: Modifier = Modifier, index: Int) {
             )
 
             CurrentBid(
-                price = listOf("450", "1,200", "3,500")[index],
+                price = formatBid(
+                    show.activeAuction?.currentBidMinor,
+                    show.activeAuction?.currency
+                ),
             )
         }
     }

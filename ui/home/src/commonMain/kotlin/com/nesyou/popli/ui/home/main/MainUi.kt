@@ -53,7 +53,9 @@ fun MainUi(
     ) { padding ->
         CircuitContent(
             screen = state.mainScreen,
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
         )
     }
 }

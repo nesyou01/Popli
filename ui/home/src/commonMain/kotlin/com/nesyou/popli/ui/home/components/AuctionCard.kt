@@ -22,31 +22,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.data.home.responses.AuctionCardResponse
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.bid_amount
 import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.ends_in
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.ic_heart
 import com.nesyou.popli.ui.core.components.Badge
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AuctionCard(
-    title: StringResource,
-    seller: StringResource,
-    price: String,
-    bids: Int,
-    time: String,
+    auction: AuctionCardResponse,
     modifier: Modifier,
     compact: Boolean = false
 ) {
+    val price = formatBid(auction.currentBidMinor, auction.currency)
+    val time = remainingTime(auction.endsAt)
     ListingFrame(modifier) {
         Box {
-            EmptyMedia(Modifier.fillMaxWidth().height(100.dp))
-            var favorite by remember { mutableStateOf(false) }
+            ListingMedia(url = auction.imageUrl, modifier = Modifier.fillMaxWidth().height(100.dp))
+            var favorite by remember(auction.id, auction.isFavorited) { mutableStateOf(auction.isFavorited) }
             IconToggleButton(
                 checked = favorite,
                 onCheckedChange = { favorite = it },
@@ -66,12 +63,12 @@ internal fun AuctionCard(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (compact) Text(
-                stringResource(Res.string.bid_amount, price),
+                price,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                stringResource(title),
+                auction.title,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -79,7 +76,7 @@ internal fun AuctionCard(
             if (!compact) CurrentBid(price)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(Res.string.bid_count, bids),
+                    stringResource(Res.string.bid_count, auction.bidCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -91,7 +88,7 @@ internal fun AuctionCard(
                     )
                 }
             }
-            Seller(seller, compact)
+            Seller(seller = auction.seller, compact = compact)
         }
     }
 }

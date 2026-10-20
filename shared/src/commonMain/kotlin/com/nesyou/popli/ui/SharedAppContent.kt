@@ -5,13 +5,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
 import com.nesyou.popli.ui.core.components.AppSnackbarHost
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.theme.AppTheme
 import com.nesyou.popli.ui.core.utils.LoadingOverlay
 import com.nesyou.popli.ui.core.utils.LocalLoadingManager
 import com.nesyou.popli.ui.core.utils.rememberLoadingManger
-import com.nesyou.popli.ui.navigation.RegisterScreen
+import com.nesyou.popli.ui.navigation.MainScreen
 import com.nesyou.popli.utils.rememberCircuitNavigator
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
@@ -26,18 +28,21 @@ import me.tatarka.inject.annotations.Inject
 class SharedAppContent(
     private val circuit: Circuit,
     private val subCircuit: SubCircuit,
+    private val imageLoader: ImageLoader
 ) : AppContent {
 
     @Composable
     override operator fun invoke() {
         val navStack = rememberSaveableNavStack(
-            root = RegisterScreen,
+            root = MainScreen,
             circuitSaver = requireNotNull(circuit.circuitSaver)
         )
         val navigator = rememberCircuitNavigator(navStack)
         val loadingManager = rememberLoadingManger()
         val decoratorFactory = remember { GestureNavigationDecorationFactory() }
         val snackbarHostState = remember { SnackbarHostState() }
+
+        setSingletonImageLoaderFactory { imageLoader }
 
         CompositionLocalProvider(
             LocalSubCircuit provides subCircuit,

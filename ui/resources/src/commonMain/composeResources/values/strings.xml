@@ -109,4 +109,7 @@
     <string name="seller_vintage">vintage.ma</string>
     <string name="seller_sneakerz">sneakerz</string>
     <string name="seller_camera">camera.store</string>
+    <string name="unable_to_load">Unable to load the home feed.</string>
+    <string name="retry">Retry</string>
+    <string name="no_listings">No listings available.</string>
 </resources>
