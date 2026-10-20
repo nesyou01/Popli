@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.LiveShowCard
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_eye
 import com.nesyou.popli.resources.live_badge
@@ -37,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LiveShowsSection(
-    shows: List<LiveShowCard>,
+    shows: ImmutableList<LiveShowCard>,
     recommended: Boolean = false
 ) {
     Column(

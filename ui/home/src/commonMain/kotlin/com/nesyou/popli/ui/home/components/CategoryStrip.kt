@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.Category
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_categories
 import com.nesyou.popli.resources.ic_bottle
@@ -38,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CategoryStrip(
-    categories: List<Category>,
+    categories: ImmutableList<Category>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit,
 ) {

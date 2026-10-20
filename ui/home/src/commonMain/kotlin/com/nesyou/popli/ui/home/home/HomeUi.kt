@@ -38,7 +38,8 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
         ) {
             item {
                 CategoryStrip(
-                    categories = state.categories, selectedCategoryId = state.selectedCategoryId,
+                    categories = state.categories,
+                    selectedCategoryId = state.selectedCategoryId,
                     onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
                 )
             }

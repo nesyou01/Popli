@@ -4,12 +4,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
+import com.nesyou.popli.domain.models.ImmutableList
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 
 @Stable
 data class HomeState(
-    val categories: List<Category> = emptyList(),
+    val categories: ImmutableList<Category> = ImmutableList(),
     val data: Home? = null,
     val selectedCategoryId: Long? = null,
     val isLoading: Boolean = true,

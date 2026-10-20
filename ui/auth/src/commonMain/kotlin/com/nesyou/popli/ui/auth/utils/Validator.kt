@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.auth.utils
 
 
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.email_cannot_be_empty
 import com.nesyou.popli.resources.email_is_too_long
@@ -98,7 +99,7 @@ object Validator {
     }
 
 
-    fun passwordStrength(password: String): List<PasswordStrength> = buildList {
+    fun passwordStrength(password: String): ImmutableList<PasswordStrength> = ImmutableList(buildList {
         if (password.length in PASSWORD_MIN_LENGTH..PASSWORD_MAX_LENGTH)
             add(PasswordStrength.Length)
 
@@ -108,7 +109,7 @@ object Validator {
         if (password.any { it.isDigit() })
             add(PasswordStrength.Digit)
 
-    }
+    })
 
     fun validatePasswordConfirmation(
         password: String,

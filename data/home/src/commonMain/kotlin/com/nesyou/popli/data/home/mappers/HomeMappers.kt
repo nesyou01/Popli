@@ -10,6 +10,7 @@ import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.models.LiveShowCard
 import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.models.ImmutableList
 
 internal fun AuctionCardResponse.toDomain(): AuctionCard = AuctionCard(
     id = id,
@@ -31,11 +32,11 @@ internal fun CategoryResponse.toDomain(): Category = Category(
 )
 
 internal fun HomeResponse.toDomain(): Home = Home(
-    categories = categories.map { it.toDomain() },
-    liveNow = liveNow.map { it.toDomain() },
-    auctionsForYou = auctionsForYou.map { it.toDomain() },
-    endingSoon = endingSoon.map { it.toDomain() },
-    recommendedLiveShows = recommendedLiveShows.map { it.toDomain() },
+    categories = ImmutableList(categories.map { it.toDomain() }),
+    liveNow = ImmutableList(liveNow.map { it.toDomain() }),
+    auctionsForYou = ImmutableList(auctionsForYou.map { it.toDomain() }),
+    endingSoon = ImmutableList(endingSoon.map { it.toDomain() }),
+    recommendedLiveShows = ImmutableList(recommendedLiveShows.map { it.toDomain() }),
 )
 
 internal fun LiveShowCardResponse.toDomain(): LiveShowCard = LiveShowCard(

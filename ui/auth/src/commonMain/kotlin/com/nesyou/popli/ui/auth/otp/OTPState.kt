@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.auth.otp
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.nesyou.popli.domain.models.ImmutableList
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 
@@ -12,7 +13,7 @@ import com.slack.circuit.runtime.CircuitUiState
 @Stable
 data class OTPState(
     val email: String = "unes@gmail.com",
-    val otpDigits: List<String> = List(6) { "" },
+    val otpDigits: ImmutableList<String> = ImmutableList(List(6) { "" }),
     val timerSeconds: Int = 45,
     val isLoading: Boolean = false,
     val eventSink: (OTPEvent) -> Unit
