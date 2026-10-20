@@ -3,7 +3,6 @@ package com.nesyou.popli.ui.home.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,6 +11,7 @@ import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.EndingSoonSection
 import com.nesyou.popli.ui.home.components.LiveShowsSection
+import com.nesyou.popli.ui.home.components.homeLoadingSkeleton
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -29,6 +29,7 @@ class HomeUiFactory : Ui.Factory {
 
 @Composable
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
+    val data = state.data
     Surface(
         modifier = modifier,
     ) {
@@ -36,22 +37,46 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             contentPadding = PaddingValues(bottom = 24.dp, top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            item {
-                CategoryStrip(
-                    categories = state.categories,
-                    selectedCategoryId = state.selectedCategoryId,
-                    onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
-                )
-            }
 
-            when {
-                state.isLoading -> item { CircularProgressIndicator() }
+            if (state.isLoading) {
+                homeLoadingSkeleton()
+            } else if (data != null) {
+                if (data.categories.isNotEmpty()) {
+                    item(key = "categories", contentType = "categories") {
+                        CategoryStrip(
+                            categories = data.categories,
+                            selectedCategoryId = state.selectedCategoryId,
+                            onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
+                        )
+                    }
+                }
 
-                else -> state.data?.let { data ->
-                    if (data.liveNow.isNotEmpty()) item { LiveShowsSection(shows = data.liveNow) }
-                    if (data.auctionsForYou.isNotEmpty()) item { AuctionGrid(auctions = data.auctionsForYou) }
-                    if (data.endingSoon.isNotEmpty()) item { EndingSoonSection(auctions = data.endingSoon) }
-                    if (data.recommendedLiveShows.isNotEmpty()) item {
+                if (data.liveNow.isNotEmpty()) {
+                    item(key = "liveNow", contentType = "LiveShowsSection") {
+                        LiveShowsSection(
+                            shows = data.liveNow
+                        )
+                    }
+                }
+
+                if (data.auctionsForYou.isNotEmpty()) {
+                    item(key = "auctionsForYou", contentType = "AuctionGrid") {
+                        AuctionGrid(
+                            auctions = data.auctionsForYou
+                        )
+                    }
+                }
+
+                if (data.endingSoon.isNotEmpty()) {
+                    item(key = "endingSoon", contentType = "EndingSoonSection") {
+                        EndingSoonSection(
+                            auctions = data.endingSoon
+                        )
+                    }
+                }
+
+                if (data.recommendedLiveShows.isNotEmpty()) {
+                    item(key = "recommendedLiveShows", contentType = "LiveShowsSection") {
                         LiveShowsSection(
                             shows = data.recommendedLiveShows,
                             recommended = true

@@ -7,10 +7,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.repositories.HomeRepository
-import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -24,7 +22,6 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
     @Composable
     override fun present(): HomeState {
         var home by remember { mutableStateOf<Home?>(null) }
-        var categories by remember { mutableStateOf(ImmutableList<Category>()) }
         var categoryId by remember { mutableStateOf<Long?>(null) }
         var loading by remember { mutableStateOf(true) }
         var failed by remember { mutableStateOf(false) }
@@ -37,7 +34,6 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
             try {
                 val result = repository.getHome(categoryId = categoryId)
                 home = result
-                categories = ImmutableList(result.categories)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -46,8 +42,8 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
                 loading = false
             }
         }
+
         return HomeState(
-            categories = categories,
             data = home,
             selectedCategoryId = categoryId,
             isLoading = loading,
