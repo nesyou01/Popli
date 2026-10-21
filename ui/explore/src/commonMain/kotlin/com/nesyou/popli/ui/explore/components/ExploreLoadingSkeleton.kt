@@ -24,13 +24,6 @@ import com.nesyou.popli.ui.common.components.ListingFrame
 import com.nesyou.popli.ui.core.components.SkeletonBlock
 
 internal fun LazyListScope.exploreLoadingSkeleton() {
-    item(key = "loadingSearch", contentType = "loadingSearch") {
-        SkeletonBlock(
-            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp)
-                .clearAndSetSemantics {},
-            shape = MaterialTheme.shapes.small,
-        )
-    }
     item(key = "loadingBanner", contentType = "loadingBanner") {
         SkeletonBlock(
             modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(2.45f)

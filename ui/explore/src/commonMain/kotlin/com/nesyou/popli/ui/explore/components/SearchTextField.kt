@@ -22,10 +22,14 @@ import org.jetbrains.compose.resources.stringResource
 //
 
 @Composable
-internal fun SearchTextField(modifier: Modifier = Modifier) {
+internal fun SearchTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     TextField(
-        value = "",
-        onValueChange = {},
+        value = value,
+        onValueChange = onValueChange,
         placeholder = {
             Text(
                 stringResource(Res.string.search_products),

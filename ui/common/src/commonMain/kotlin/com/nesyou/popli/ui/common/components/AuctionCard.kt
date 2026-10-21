@@ -55,6 +55,7 @@ fun AuctionCard(
                 auction.id,
                 auction.isFavorited
             ) { mutableStateOf(auction.isFavorited) }
+
             IconToggleButton(
                 checked = favorite,
                 onCheckedChange = { favorite = it },
@@ -67,6 +68,7 @@ fun AuctionCard(
                     tint = if (favorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
             if (compact) Badge(time, Modifier.padding(6.dp))
         }
         Column(

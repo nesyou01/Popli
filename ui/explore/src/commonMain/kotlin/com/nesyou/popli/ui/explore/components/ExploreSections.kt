@@ -26,22 +26,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.home.models.Auction
+import com.nesyou.popli.domain.home.models.Category
+import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.discover_description
 import com.nesyou.popli.resources.ic_bottle
 import com.nesyou.popli.resources.ic_card
 import com.nesyou.popli.resources.ic_clock
+import com.nesyou.popli.resources.ic_grid
 import com.nesyou.popli.resources.ic_home
 import com.nesyou.popli.resources.ic_phone
+import com.nesyou.popli.resources.ic_radio
 import com.nesyou.popli.resources.ic_shirt
 import com.nesyou.popli.resources.ic_shoe
 import com.nesyou.popli.resources.item_count
-import com.nesyou.popli.resources.no_results
 import com.nesyou.popli.resources.shop_by_category
 import com.nesyou.popli.resources.top_sellers
 import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.common.components.Heading
 import com.nesyou.popli.ui.core.components.AsyncImage
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,29 +73,21 @@ internal fun Banner(onBrowse: () -> Unit) {
 
 @Composable
 internal fun ListingSection(
-    title: org.jetbrains.compose.resources.StringResource,
-    listings: List<ExploreListing>
+    title: StringResource,
+    listings: ImmutableList<Auction>
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Heading(title = title)
 
-        if (listings.isEmpty()) {
-            Text(
-                stringResource(Res.string.no_results),
-                modifier = Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(items = listings, key = { it.auction.id }) { listing ->
+            items(items = listings, key = { it.id }) { listing ->
                 AuctionCard(
-                    auction = listing.auction,
+                    auction = listing,
                     modifier = Modifier.width(156.dp),
                     explore = true
                 )
@@ -99,19 +97,11 @@ internal fun ListingSection(
 }
 
 @Composable
-internal fun CategoryGrid(onCategorySelected: (Long?) -> Unit) {
-    val categories = exploreCategories.drop(1)
-    val icons = listOf(
-        Res.drawable.ic_shoe,
-        Res.drawable.ic_shirt,
-        Res.drawable.ic_card,
-        Res.drawable.ic_phone,
-        Res.drawable.ic_bottle,
-        Res.drawable.ic_clock,
-        Res.drawable.ic_clock,
-        Res.drawable.ic_home
-    )
-
+internal fun CategoryGrid(
+    categories: ImmutableList<Category>,
+    selectedCategoryId: Long?,
+    onCategorySelected: (Long?) -> Unit,
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -122,9 +112,12 @@ internal fun CategoryGrid(onCategorySelected: (Long?) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            categories.forEachIndexed { index, category ->
+            categories.forEach { category ->
+                val selected = selectedCategoryId == category.id
+
                 Surface(
-                    onClick = { onCategorySelected(category.id) },
+                    onClick = { onCategorySelected(if (selected) null else category.id) },
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -134,7 +127,19 @@ internal fun CategoryGrid(onCategorySelected: (Long?) -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            painter = painterResource(icons[index]),
+                            painter = painterResource(
+                                when (category.icon.removePrefix("ic_").lowercase()) {
+                                    "radio", "live" -> Res.drawable.ic_radio
+                                    "shoe", "sneakers" -> Res.drawable.ic_shoe
+                                    "shirt", "fashion" -> Res.drawable.ic_shirt
+                                    "card", "collectibles" -> Res.drawable.ic_card
+                                    "phone", "electronics" -> Res.drawable.ic_phone
+                                    "bottle", "beauty" -> Res.drawable.ic_bottle
+                                    "clock", "vintage", "watches" -> Res.drawable.ic_clock
+                                    "home", "home & living" -> Res.drawable.ic_home
+                                    else -> Res.drawable.ic_grid
+                                }
+                            ),
                             contentDescription = null,
                             modifier = Modifier.size(22.dp)
                         )
@@ -152,14 +157,15 @@ internal fun CategoryGrid(onCategorySelected: (Long?) -> Unit) {
 }
 
 @Composable
-internal fun TopSellers() {
+internal fun TopSellers(sellers: ImmutableList<Seller>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(title = Res.string.top_sellers)
+
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            items(items = exploreSellers, key = { it.id }) { seller ->
+            items(items = sellers, key = { it.id }) { seller ->
                 Column(
                     modifier = Modifier.width(64.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,11 +185,13 @@ internal fun TopSellers() {
                         overflow = TextOverflow.Ellipsis,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text(
-                        stringResource(Res.string.item_count, 124 - seller.id.toInt() * 13),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    seller.itemCount?.let { count ->
+                        Text(
+                            text = stringResource(Res.string.item_count, count),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

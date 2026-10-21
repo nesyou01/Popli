@@ -2,9 +2,7 @@ package com.nesyou.popli.ui.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,7 +15,6 @@ import com.nesyou.popli.ui.explore.components.CategoryGrid
 import com.nesyou.popli.ui.explore.components.ListingSection
 import com.nesyou.popli.ui.explore.components.SearchTextField
 import com.nesyou.popli.ui.explore.components.TopSellers
-import com.nesyou.popli.ui.explore.components.exploreListings
 import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -36,49 +33,68 @@ class ExploreUiFactory : Ui.Factory {
 
 @Composable
 fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
+    val data = state.data
+
     Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        modifier = modifier
     ) {
         LazyColumn(
             contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
+            item(key = "search", contentType = "search") {
+                SearchTextField(
+                    value = state.query,
+                    onValueChange = { state.eventSink(ExploreEvent.Search(it)) }
+                )
+            }
+
             if (state.isLoading) {
                 exploreLoadingSkeleton()
-            } else {
-                item {
-                    SearchTextField()
-                }
-
-                item {
+            } else if (data != null) {
+                item(key = "banner", contentType = "banner") {
                     Banner(
                         onBrowse = {
+                            state.eventSink(ExploreEvent.Search(""))
+                            state.eventSink(ExploreEvent.CategorySelected(null))
                         }
                     )
                 }
 
-                item {
-                    ListingSection(
-                        title = Res.string.trending_now,
-                        listings = exploreListings
-                    )
+                if (data.trendingAuctions.isNotEmpty()) {
+                    item(key = "trending", contentType = "listings") {
+                        ListingSection(
+                            title = Res.string.trending_now,
+                            listings = data.trendingAuctions
+                        )
+                    }
                 }
 
-                item {
-                    CategoryGrid(
-                        onCategorySelected = {
-                            state.eventSink(ExploreEvent.CategorySelected(it))
-                        }
-                    )
+                if (data.categories.isNotEmpty()) {
+                    item(key = "categories", contentType = "categories") {
+                        CategoryGrid(
+                            categories = data.categories,
+                            selectedCategoryId = state.selectedCategoryId,
+                            onCategorySelected = {
+                                state.eventSink(ExploreEvent.CategorySelected(it))
+                            }
+                        )
+                    }
                 }
-                item { TopSellers() }
 
-                item {
-                    ListingSection(
-                        title = Res.string.new_arrivals,
-                        listings = exploreListings
-                    )
+                if (data.topSellers.isNotEmpty()) {
+                    item(key = "sellers", contentType = "sellers") {
+                        TopSellers(sellers = data.topSellers)
+                    }
+                }
+
+                if (data.newArrivals.isNotEmpty()) {
+                    item(key = "newArrivals", contentType = "listings") {
+                        ListingSection(
+                            title = Res.string.new_arrivals,
+                            listings = data.newArrivals
+                        )
+                    }
                 }
             }
         }

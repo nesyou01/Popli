@@ -15,4 +15,5 @@ interface ExploreRepository {
     suspend fun getNewArrivals(categoryId: Long? = null, page: Int = 1): Page<Auction>
 
     suspend fun getTopSellers(categoryId: Long? = null, page: Int = 1): Page<Seller>
+
 }

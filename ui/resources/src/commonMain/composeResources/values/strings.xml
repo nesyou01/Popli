@@ -81,4 +81,5 @@
     <string name="new_arrivals">New arrivals</string>
     <string name="item_count">%1$d items</string>
     <string name="no_results">No finds yet. Try another search or category.</string>
+    <string name="retry">Retry</string>
 </resources>
