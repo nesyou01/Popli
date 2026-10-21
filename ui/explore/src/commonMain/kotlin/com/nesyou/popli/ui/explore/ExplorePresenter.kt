@@ -18,7 +18,11 @@ class ExplorePresenter : Presenter<ExploreState> {
     override fun present(): ExploreState {
         var query by rememberRetained { mutableStateOf("") }
         var category by rememberRetained { mutableStateOf<Long?>(null) }
-        return ExploreState(query = query, selectedCategoryId = category) { event ->
+
+        return ExploreState(
+            query = query,
+            selectedCategoryId = category
+        ) { event ->
             when (event) {
                 is ExploreEvent.Search -> query = event.query
                 is ExploreEvent.CategorySelected -> category = event.id
@@ -31,6 +35,10 @@ class ExplorePresenter : Presenter<ExploreState> {
 class ExplorePresenterFactory(
     private val presenter: () -> ExplorePresenter,
 ) : Presenter.Factory {
-    override fun create(screen: Screen, navigator: Navigator, context: CircuitContext): Presenter<*>? =
+    override fun create(
+        screen: Screen,
+        navigator: Navigator,
+        context: CircuitContext
+    ): Presenter<*>? =
         if (screen is ExploreScreen) presenter() else null
 }

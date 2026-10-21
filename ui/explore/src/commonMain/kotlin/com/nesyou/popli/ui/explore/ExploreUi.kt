@@ -18,6 +18,7 @@ import com.nesyou.popli.ui.explore.components.ListingSection
 import com.nesyou.popli.ui.explore.components.SearchTextField
 import com.nesyou.popli.ui.explore.components.TopSellers
 import com.nesyou.popli.ui.explore.components.exploreListings
+import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -43,38 +44,42 @@ fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
             contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            item {
-                SearchTextField()
-            }
+            if (state.isLoading) {
+                exploreLoadingSkeleton()
+            } else {
+                item {
+                    SearchTextField()
+                }
 
-            item {
-                Banner(
-                    onBrowse = {
-                    }
-                )
-            }
+                item {
+                    Banner(
+                        onBrowse = {
+                        }
+                    )
+                }
 
-            item {
-                ListingSection(
-                    title = Res.string.trending_now,
-                    listings = exploreListings
-                )
-            }
+                item {
+                    ListingSection(
+                        title = Res.string.trending_now,
+                        listings = exploreListings
+                    )
+                }
 
-            item {
-                CategoryGrid(
-                    onCategorySelected = {
-                        state.eventSink(ExploreEvent.CategorySelected(it))
-                    }
-                )
-            }
-            item { TopSellers() }
+                item {
+                    CategoryGrid(
+                        onCategorySelected = {
+                            state.eventSink(ExploreEvent.CategorySelected(it))
+                        }
+                    )
+                }
+                item { TopSellers() }
 
-            item {
-                ListingSection(
-                    title = Res.string.new_arrivals,
-                    listings = exploreListings
-                )
+                item {
+                    ListingSection(
+                        title = Res.string.new_arrivals,
+                        listings = exploreListings
+                    )
+                }
             }
         }
     }

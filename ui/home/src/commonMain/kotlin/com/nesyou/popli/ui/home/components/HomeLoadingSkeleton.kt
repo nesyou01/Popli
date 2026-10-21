@@ -1,7 +1,6 @@
 package com.nesyou.popli.ui.home.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,16 +13,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.ui.common.components.ListingFrame
-import com.nesyou.popli.ui.core.shimmer
+import com.nesyou.popli.ui.core.components.SkeletonBlock
 
 internal fun LazyListScope.homeLoadingSkeleton() {
     item(key = "loadingCategories", contentType = "loadingCategories") { CategorySkeleton() }
@@ -157,12 +153,4 @@ private fun SellerSkeleton() {
         SkeletonBlock(modifier = Modifier.size(22.dp), shape = CircleShape)
         SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(10.dp))
     }
-}
-
-@Composable
-private fun SkeletonBlock(
-    modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.extraSmall,
-) {
-    Box(modifier = modifier.clip(shape).shimmer())
 }

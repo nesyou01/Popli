@@ -7,6 +7,7 @@ import com.slack.circuit.runtime.CircuitUiState
 
 @Stable
 data class ExploreState(
+    val isLoading: Boolean = false,
     val query: String = "",
     val selectedCategoryId: Long? = null,
     val eventSink: (ExploreEvent) -> Unit,

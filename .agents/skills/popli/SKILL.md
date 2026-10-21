@@ -397,7 +397,12 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 16. **Naming**: don't name strings icons... per module keep a global naming so the same icon/string will be used in multiple modules
 17. **Other**: Always specify parameters names if parameters count are >=2
 18. **Other**: put any shared and feature related component/utils or that need data/domain modules in ui:common
-19. **Format**: Keep the code with good format
+19. **Format**: Keep the code with good format like ```item(
+        key = "loadingTrending",
+        contentType = "loadingListings"
+    ) {
+        ListingsSkeleton()
+    }``` don't put all in one line
 
 --------------------------------------------------------------------------------
 
