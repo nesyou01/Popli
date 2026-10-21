@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 
 
 val PopliIndigo = Color(0xFF5B5FEF)
-val PopliIndigoLight = Color(0xFFE8E9FF)
+val PopliIndigoLight = Color(0xFFF1F2FD)
 val PopliIndigoDark = Color(0xFF1B1B6B)
 
 
@@ -27,12 +27,12 @@ private val LightColors: ColorScheme = lightColorScheme(
     primary = PopliIndigo,
     onPrimary = White,
     primaryContainer = PopliIndigoLight,
-    onPrimaryContainer = PopliIndigoDark,
+    onPrimaryContainer = PopliIndigo,
 
-    secondary = Slate,
+    secondary = Color(0xFFFDB53D),
     onSecondary = White,
-    secondaryContainer = Cloud,
-    onSecondaryContainer = Ink,
+    secondaryContainer = Color(0xFFFEF4E7),
+    onSecondaryContainer = Color(0xFF6F4C25),
 
     tertiary = LiveRed,
     onTertiary = White,
@@ -53,7 +53,7 @@ private val LightColors: ColorScheme = lightColorScheme(
     surfaceTint = PopliIndigo,
 
     surfaceContainerLowest = White,
-    surfaceContainerLow = Color(0xFFFAFAFD),
+    surfaceContainerLow = Color(0xFFF7F8FE),
     surfaceContainer = Cloud,
     surfaceContainerHigh = Color(0xFFEDEEF5),
     surfaceContainerHighest = Color(0xFFE6E8F0),
