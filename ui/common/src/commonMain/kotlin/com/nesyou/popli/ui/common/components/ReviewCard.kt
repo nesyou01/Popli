@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,26 +10,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.user.models.Review
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.review_author
-import com.nesyou.popli.resources.review_sample
+import com.nesyou.popli.resources.rating_value
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ReviewCard() {
+fun ReviewCard(review: Review) {
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = stringResource(Res.string.review_author),
+                text = review.reviewer.name,
                 style = MaterialTheme.typography.titleSmall
             )
             Text(
-                text = stringResource(Res.string.review_sample),
+                text = stringResource(Res.string.rating_value, review.rating),
                 style = MaterialTheme.typography.bodyMedium
             )
+            review.comment?.takeIf { it.isNotBlank() }?.let { comment ->
+                Text(text = comment, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

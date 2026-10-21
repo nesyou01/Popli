@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.followers
 import com.nesyou.popli.resources.following
@@ -27,12 +28,12 @@ import com.nesyou.popli.resources.items_sold
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ProfileStats() {
+fun ProfileStats(profile: Profile) {
     val stats = listOf(
-        Triple(Res.drawable.ic_package, "42", Res.string.items_for_sale),
-        Triple(Res.drawable.ic_tag, "128", Res.string.items_sold),
-        Triple(Res.drawable.ic_heart, "312", Res.string.followers),
-        Triple(Res.drawable.ic_users, "186", Res.string.following),
+        Triple(Res.drawable.ic_package, profile.itemsForSaleCount.toString(), Res.string.items_for_sale),
+        Triple(Res.drawable.ic_tag, profile.itemsSoldCount.toString(), Res.string.items_sold),
+        Triple(Res.drawable.ic_heart, profile.followersCount.toString(), Res.string.followers),
+        Triple(Res.drawable.ic_users, profile.followingCount.toString(), Res.string.following),
     )
 
     Surface(

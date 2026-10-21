@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,12 +21,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.change_photo
 import com.nesyou.popli.resources.ic_camera
 import com.nesyou.popli.resources.ic_check_circle
 import com.nesyou.popli.resources.ic_tag
+import com.nesyou.popli.resources.no_ratings
 import com.nesyou.popli.resources.photo_preview
+import com.nesyou.popli.resources.review_count
 import com.nesyou.popli.resources.top_seller
 import com.nesyou.popli.resources.verified_user
 import com.nesyou.popli.ui.core.components.AsyncImage
@@ -35,23 +38,26 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ProfileHeader(onAction: (StringResource) -> Unit) {
+fun ProfileHeader(
+    profile: Profile,
+    onChangePhoto: () -> Unit
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box {
             AsyncImage(
-                model = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300",
+                model = profile.user.avatarUrl,
                 contentDescription = stringResource(Res.string.photo_preview),
                 modifier = Modifier
                     .size(86.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow),
             )
 
             FilledIconButton(
-                onClick = { onAction(Res.string.change_photo) },
+                onClick = onChangePhoto,
                 modifier = Modifier
                     .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
                     .size(30.dp)
@@ -69,13 +75,13 @@ internal fun ProfileHeader(onAction: (StringResource) -> Unit) {
             modifier = Modifier.weight(1f),
         ) {
             Text(
-                text = "Youness Lagmah",
+                text = profile.user.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = "@ylagmah",
+                text = profile.user.username?.let { "@$it" }.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -85,20 +91,20 @@ internal fun ProfileHeader(onAction: (StringResource) -> Unit) {
                 modifier = Modifier.padding(vertical = 4.dp)
             ) {
                 Text(
-                    text = "★★★★★",
+                    text = "★",
                     color = MaterialTheme.colorScheme.secondary,
                     style = MaterialTheme.typography.bodyMedium
                 )
 
                 Text(
-                    text = "4.9",
+                    text = profile.rating?.toString() ?: stringResource(Res.string.no_ratings),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 5.dp, end = 4.dp)
                 )
 
                 Text(
-                    text = "(28 reviews)",
+                    text = stringResource(Res.string.review_count, profile.reviewCount),
                     style = MaterialTheme.typography.labelSmall
                 )
             }
@@ -107,12 +113,12 @@ internal fun ProfileHeader(onAction: (StringResource) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                ProfileBadge(
+                if (profile.isVerified) ProfileBadge(
                     label = Res.string.verified_user,
                     icon = Res.drawable.ic_check_circle
                 )
 
-                ProfileBadge(
+                if (profile.isTopSeller) ProfileBadge(
                     label = Res.string.top_seller,
                     icon = Res.drawable.ic_tag,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer

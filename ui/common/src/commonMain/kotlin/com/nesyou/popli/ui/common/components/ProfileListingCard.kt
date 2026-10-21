@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -22,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.bids
-import com.nesyou.popli.resources.currency_mad
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.favorites
 import com.nesyou.popli.resources.ic_eye
@@ -32,19 +32,20 @@ import com.nesyou.popli.resources.ic_gavel
 import com.nesyou.popli.resources.ic_heart
 import com.nesyou.popli.resources.ic_more_vertical
 import com.nesyou.popli.resources.more_options
+import com.nesyou.popli.resources.sold
 import com.nesyou.popli.resources.viewer_count
 import com.nesyou.popli.ui.core.components.AsyncImage
-import com.nesyou.popli.ui.profile.profile.ProfileListing
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ProfileListingCard(
+fun ProfileListingCard(
     listing: ProfileListing,
     favorite: Boolean,
     onFavorite: () -> Unit,
     onMore: () -> Unit,
+    favoriteEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     OutlinedCard(
@@ -55,13 +56,14 @@ internal fun ProfileListingCard(
     ) {
         Box {
             AsyncImage(
-                model = listing.image,
-                contentDescription = listing.name,
+                model = listing.imageUrl,
+                contentDescription = listing.title,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1.35f)
                     .background(MaterialTheme.colorScheme.surfaceContainer)
             )
             IconToggleButton(
                 checked = favorite,
+                enabled = favoriteEnabled,
                 onCheckedChange = { onFavorite() },
                 modifier = Modifier.align(Alignment.TopEnd).size(36.dp)
             ) {
@@ -79,7 +81,7 @@ internal fun ProfileListingCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(Res.string.currency_mad, listing.price),
+                    text = formatBid(minor = listing.currentBidMinor, currency = listing.currency),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -93,8 +95,15 @@ internal fun ProfileListingCard(
                     )
                 }
             }
+            if (listing.status == "sold") {
+                Text(
+                    text = stringResource(Res.string.sold),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Text(
-                text = listing.name,
+                text = listing.title,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -106,17 +115,17 @@ internal fun ProfileListingCard(
             ) {
                 ListingMetric(
                     icon = Res.drawable.ic_eye,
-                    value = listing.views,
+                    value = listing.viewCount,
                     label = Res.string.viewer_count
                 )
                 ListingMetric(
                     icon = Res.drawable.ic_heart,
-                    value = listing.likes,
+                    value = listing.favoriteCount,
                     label = Res.string.favorites
                 )
                 ListingMetric(
                     icon = Res.drawable.ic_gavel,
-                    value = listing.bids,
+                    value = listing.bidCount,
                     label = Res.string.bids
                 )
             }
@@ -125,7 +134,7 @@ internal fun ProfileListingCard(
 }
 
 @Composable
-private fun ListingMetric(icon: DrawableResource, value: Int, label: StringResource) {
+private fun ListingMetric(icon: DrawableResource, value: Long, label: StringResource) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)

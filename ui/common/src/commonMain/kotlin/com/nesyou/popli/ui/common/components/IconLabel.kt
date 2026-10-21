@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -14,7 +14,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun IconLabel(
+fun IconLabel(
     icon: DrawableResource,
     label: StringResource,
     size: Dp = 22.dp,

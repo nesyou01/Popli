@@ -53,7 +53,7 @@ private val LightColors: ColorScheme = lightColorScheme(
     surfaceTint = PopliIndigo,
 
     surfaceContainerLowest = White,
-    surfaceContainerLow = Color(0xFFF7F8FE),
+    surfaceContainerLow = Color(0xFFF8F9FD),
     surfaceContainer = Cloud,
     surfaceContainerHigh = Color(0xFFEDEEF5),
     surfaceContainerHighest = Color(0xFFE6E8F0),

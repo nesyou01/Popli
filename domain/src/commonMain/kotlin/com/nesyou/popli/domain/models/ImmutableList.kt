@@ -2,7 +2,9 @@ package com.nesyou.popli.domain.models
 
 class ImmutableList<out T>(private val content: List<T> = emptyList()) : AbstractList<T>() {
 
-    override val size: Int get() = content.size
+    constructor(vararg content: T) : this(content.toList())
+
+    override val size: Int = content.size
 
     override fun get(index: Int): T = content[index]
 }

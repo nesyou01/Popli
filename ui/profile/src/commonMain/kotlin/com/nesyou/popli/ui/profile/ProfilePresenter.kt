@@ -1,0 +1,74 @@
+package com.nesyou.popli.ui.profile
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.nesyou.popli.domain.user.models.ProfileOverview
+import com.nesyou.popli.domain.user.repositories.ProfileRepository
+import com.nesyou.popli.ui.navigation.ProfileScreen
+import com.slack.circuit.runtime.CircuitContext
+import com.slack.circuit.runtime.Navigator
+import com.slack.circuit.runtime.presenter.Presenter
+import com.slack.circuit.runtime.screen.Screen
+import me.tatarka.inject.annotations.Inject
+
+@Inject
+class ProfilePresenter(private val repository: ProfileRepository) : Presenter<ProfileState> {
+    @Composable
+    override fun present(): ProfileState {
+        var profile by remember { mutableStateOf<ProfileOverview?>(null) }
+        var profileLoading by remember { mutableStateOf(true) }
+        var profileError by remember { mutableStateOf(false) }
+        var profileAttempt by remember { mutableIntStateOf(0) }
+
+        LaunchedEffect(profileAttempt) {
+            profileLoading = true
+            profileError = false
+
+            try {
+                profile = repository.getProfile()
+            } catch (_: Exception) {
+                profileError = true
+            } finally {
+                profileLoading = false
+            }
+        }
+
+        return ProfileState(
+            data = profile,
+            isLoadingProfile = profileLoading,
+            hasProfileError = profileError,
+        ) { event ->
+            when (event) {
+                ProfileEvent.RetryProfile -> if (!profileLoading) profileAttempt++
+                ProfileEvent.EditProfile,
+                ProfileEvent.MyReviews,
+                ProfileEvent.MyOrders,
+                ProfileEvent.MyBids,
+                ProfileEvent.SavedItems,
+                ProfileEvent.ReturnsDisputes,
+                ProfileEvent.Addresses,
+                ProfileEvent.PaymentsPayouts,
+                ProfileEvent.HelpSupport,
+                ProfileEvent.TermsPolicies,
+                ProfileEvent.LogOut -> Unit
+            }
+        }
+    }
+}
+
+@Inject
+class ProfilePresenterFactory(
+    private val presenter: () -> ProfilePresenter,
+) : Presenter.Factory {
+    override fun create(
+        screen: Screen,
+        navigator: Navigator,
+        context: CircuitContext
+    ): Presenter<*>? =
+        if (screen is ProfileScreen) presenter() else null
+}

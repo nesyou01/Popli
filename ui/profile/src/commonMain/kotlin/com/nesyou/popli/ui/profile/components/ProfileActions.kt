@@ -18,16 +18,19 @@ import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_store
 import com.nesyou.popli.resources.list_an_item
 import com.nesyou.popli.resources.my_shop
-import org.jetbrains.compose.resources.StringResource
+import com.nesyou.popli.ui.common.components.IconLabel
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ProfileActions(onAction: (StringResource) -> Unit) {
+internal fun ProfileActions(
+    onListItem: () -> Unit,
+    onMyShop: () -> Unit,
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Button(
-            onClick = { onAction(Res.string.list_an_item) },
+            onClick = onListItem,
             modifier = Modifier.weight(1f),
             shape = MaterialTheme.shapes.small,
             contentPadding = PaddingValues(12.dp)
@@ -46,7 +49,7 @@ internal fun ProfileActions(onAction: (StringResource) -> Unit) {
         }
 
         FilledTonalButton(
-            onClick = { onAction(Res.string.my_shop) },
+            onClick = onMyShop,
             modifier = Modifier.weight(1f),
             shape = MaterialTheme.shapes.small,
             contentPadding = PaddingValues(12.dp),

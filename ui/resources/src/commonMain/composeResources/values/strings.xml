@@ -110,4 +110,20 @@
     <string name="review_author">Amine B. · 5.0</string>
     <string name="photo_preview">Profile photo</string>
     <string name="currency_mad">%1$s MAD</string>
+    <string name="review_count">(%1$d reviews)</string>
+    <string name="rating_value">★ %1$d / 5</string>
+    <string name="load_more">Load more</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="favorite_update_failed">Could not update your favorites. Please try again.</string>
+    <string name="no_ratings">No ratings yet</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="my_reviews">My reviews</string>
+    <string name="addresses">Addresses</string>
+    <string name="payments_payouts">Payments &amp; payouts</string>
+    <string name="returns_disputes">Returns &amp; disputes</string>
+    <string name="log_out">Log out</string>
+    <string name="account_security">Account &amp; security</string>
+    <string name="privacy_blocked_users">Privacy &amp; blocked users</string>
+    <string name="language_appearance">Language &amp; appearance</string>
+    <string name="delete_account">Delete account</string>
 </resources>
