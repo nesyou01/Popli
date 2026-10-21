@@ -11,4 +11,6 @@ data class SellerResponse(
     val username: String,
     @SerialName("avatar_url")
     val avatarUrl: String,
+    @SerialName("item_count")
+    val itemCount: Long? = null,
 )

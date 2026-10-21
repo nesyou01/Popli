@@ -4,6 +4,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
 import com.nesyou.popli.data.core.scopes.Singleton
 import com.nesyou.popli.data.core.utils.throwOnError
+import com.nesyou.popli.data.explore.di.DataExploreComponent
 import com.nesyou.popli.data.home.di.DataHomeComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.utils.NetworkEngineFactory
@@ -25,7 +26,7 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedAppComponent : DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
+interface SharedAppComponent : DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
 
 
     @Singleton

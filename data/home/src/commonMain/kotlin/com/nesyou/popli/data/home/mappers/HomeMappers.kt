@@ -12,7 +12,7 @@ import com.nesyou.popli.domain.home.models.LiveShowCard
 import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.ImmutableList
 
-internal fun AuctionCardResponse.toDomain(): Auction = Auction(
+fun AuctionCardResponse.toDomain(): Auction = Auction(
     id = id,
     title = title,
     imageUrl = imageUrl,
@@ -24,7 +24,7 @@ internal fun AuctionCardResponse.toDomain(): Auction = Auction(
     seller = seller.toDomain(),
 )
 
-internal fun CategoryResponse.toDomain(): Category = Category(
+fun CategoryResponse.toDomain(): Category = Category(
     id = id,
     name = name,
     slug = slug,
@@ -49,8 +49,9 @@ internal fun LiveShowCardResponse.toDomain(): LiveShowCard = LiveShowCard(
     activeAuction = activeAuction?.toDomain(),
 )
 
-internal fun SellerResponse.toDomain(): Seller = Seller(
+fun SellerResponse.toDomain(): Seller = Seller(
     id = id,
     username = username,
     avatarUrl = avatarUrl,
+    itemCount = itemCount,
 )
