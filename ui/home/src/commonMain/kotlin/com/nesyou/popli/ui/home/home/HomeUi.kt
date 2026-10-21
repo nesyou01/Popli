@@ -11,6 +11,7 @@ import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.EndingSoonSection
 import com.nesyou.popli.ui.home.components.LiveShowsSection
+import com.nesyou.popli.ui.home.components.homeCategoriesLoadingSkeleton
 import com.nesyou.popli.ui.home.components.homeLoadingSkeleton
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -38,19 +39,21 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
 
-            if (state.isLoading) {
+            if (state.isLoadingCategories) {
+                homeCategoriesLoadingSkeleton()
+            } else if (state.categories.isNotEmpty()) {
+                item(key = "categories", contentType = "categories") {
+                    CategoryStrip(
+                        categories = state.categories,
+                        selectedCategoryId = state.selectedCategoryId,
+                        onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
+                    )
+                }
+            }
+
+            if (state.isLoadingHome) {
                 homeLoadingSkeleton()
             } else if (data != null) {
-                if (data.categories.isNotEmpty()) {
-                    item(key = "categories", contentType = "categories") {
-                        CategoryStrip(
-                            categories = data.categories,
-                            selectedCategoryId = state.selectedCategoryId,
-                            onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
-                        )
-                    }
-                }
-
                 if (data.liveNow.isNotEmpty()) {
                     item(key = "liveNow", contentType = "LiveShowsSection") {
                         LiveShowsSection(

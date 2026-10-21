@@ -21,8 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.ui.common.components.ListingFrame
 import com.nesyou.popli.ui.core.components.SkeletonBlock
 
-internal fun LazyListScope.homeLoadingSkeleton() {
+
+internal fun LazyListScope.homeCategoriesLoadingSkeleton() {
     item(key = "loadingCategories", contentType = "loadingCategories") { CategorySkeleton() }
+}
+internal fun LazyListScope.homeLoadingSkeleton() {
     item(key = "loadingLiveNow", contentType = "loadingLiveShows") { LiveShowsSkeleton() }
     item(key = "loadingAuctions", contentType = "loadingAuctions") { AuctionGridSkeleton() }
     item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") { EndingSoonSkeleton() }

@@ -32,7 +32,6 @@ fun CategoryResponse.toDomain(): Category = Category(
 )
 
 internal fun HomeResponse.toDomain(): Home = Home(
-    categories = ImmutableList(categories.map { it.toDomain() }),
     liveNow = ImmutableList(liveNow.map { it.toDomain() }),
     auctionsForYou = ImmutableList(auctionsForYou.map { it.toDomain() }),
     endingSoon = ImmutableList(endingSoon.map { it.toDomain() }),

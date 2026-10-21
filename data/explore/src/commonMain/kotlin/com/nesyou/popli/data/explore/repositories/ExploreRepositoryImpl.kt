@@ -9,8 +9,8 @@ import com.nesyou.popli.data.explore.mappers.toDomain
 import com.nesyou.popli.data.explore.responses.ExploreResponse
 import com.nesyou.popli.data.home.mappers.toDomain
 import com.nesyou.popli.data.home.responses.AuctionCardResponse
-import com.nesyou.popli.data.home.responses.CategoryResponse
 import com.nesyou.popli.data.home.responses.SellerResponse
+import com.nesyou.popli.data.home.sources.CategoryDataSource
 import com.nesyou.popli.domain.explore.models.Explore
 import com.nesyou.popli.domain.explore.repositories.ExploreRepository
 import com.nesyou.popli.domain.home.models.Auction
@@ -29,6 +29,7 @@ class ExploreRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
     private val authDataSource: AuthDataSource,
+    private val categoryDataSource: CategoryDataSource,
 ) : ExploreRepository {
 
     override suspend fun getExplore(categoryId: Long?, page: Int): Explore =
@@ -39,18 +40,12 @@ class ExploreRepositoryImpl(
                 page = page,
             )
 
-            body.data?.toDomain() ?: error("Missing explore data")
+            body.data?.toDomain(categories = categoryDataSource.getAll()) ?: error("Missing explore data")
         }
 
     override suspend fun getCategories(categoryId: Long?, page: Int): Page<Category> =
         withContext(appDispatchers.io) {
-            val body = getResponse<PageResponse<CategoryResponse>>(
-                path = "explore/categories",
-                categoryId = categoryId,
-                page = page,
-            )
-
-            body.toDomain(CategoryResponse::toDomain)
+            categoryDataSource.getPage(page = page).toDomain { it.toDomain() }
         }
 
     override suspend fun getNewArrivals(categoryId: Long?, page: Int): Page<Auction> =

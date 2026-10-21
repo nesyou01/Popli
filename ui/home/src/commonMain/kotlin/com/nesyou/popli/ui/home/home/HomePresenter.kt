@@ -7,14 +7,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.repositories.HomeRepository
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
-import kotlinx.coroutines.CancellationException
 import me.tatarka.inject.annotations.Inject
 
 @Inject
@@ -22,36 +23,50 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
     @Composable
     override fun present(): HomeState {
         var home by remember { mutableStateOf<Home?>(null) }
+        var categories by remember { mutableStateOf(ImmutableList<Category>()) }
+        var categoriesFailed by remember { mutableStateOf(false) }
         var categoryId by remember { mutableStateOf<Long?>(null) }
-        var loading by remember { mutableStateOf(true) }
+        var loadingHome by remember { mutableStateOf(true) }
+        var loadingCategories by remember { mutableStateOf(true) }
         var failed by remember { mutableStateOf(false) }
         var attempt by remember { mutableIntStateOf(0) }
 
+        LaunchedEffect(attempt) {
+            categoriesFailed = false
+            try {
+                categories = repository.getCategories()
+            } catch (_: Exception) {
+                categoriesFailed = true
+            } finally {
+                loadingCategories = false
+            }
+        }
+
         LaunchedEffect(categoryId, attempt) {
-            loading = true
+            loadingHome = true
             failed = false
             home = null
             try {
-                val result = repository.getHome(categoryId = categoryId)
-                home = result
-            } catch (e: CancellationException) {
-                throw e
+                home = repository.getHome(categoryId = categoryId)
             } catch (_: Exception) {
                 failed = true
             } finally {
-                loading = false
+                loadingHome = false
             }
         }
 
         return HomeState(
             data = home,
+            categories = categories,
             selectedCategoryId = categoryId,
-            isLoading = loading,
-            hasError = failed
+            isLoadingHome = loadingHome,
+            isLoadingCategories = loadingCategories,
+            hasError = failed || categoriesFailed
         ) { event ->
             when (event) {
                 is HomeEvent.CategorySelected ->
                     categoryId = event.id
+
                 HomeEvent.Retry -> attempt++
             }
         }
