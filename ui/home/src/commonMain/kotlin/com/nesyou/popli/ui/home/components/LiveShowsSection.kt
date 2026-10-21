@@ -32,6 +32,11 @@ import com.nesyou.popli.resources.live_badge
 import com.nesyou.popli.resources.live_now
 import com.nesyou.popli.resources.recommended_live_shows
 import com.nesyou.popli.resources.viewer_count
+import com.nesyou.popli.ui.common.components.CurrentBid
+import com.nesyou.popli.ui.common.components.Heading
+import com.nesyou.popli.ui.common.components.ListingFrame
+import com.nesyou.popli.ui.common.components.ListingMedia
+import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.Badge
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

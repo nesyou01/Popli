@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.domain.home.models.AuctionCard
+import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.ends_in
@@ -33,10 +33,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AuctionCard(
-    auction: AuctionCard,
+fun AuctionCard(
+    auction: Auction,
     modifier: Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    explore: Boolean = false
 ) {
     val price = formatBid(auction.currentBidMinor, auction.currency)
     val time = remainingTime(auction.endsAt)
@@ -72,7 +73,7 @@ internal fun AuctionCard(
             Modifier.padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (compact) Text(
+            if (compact || explore) Text(
                 price,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
@@ -83,7 +84,7 @@ internal fun AuctionCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!compact) CurrentBid(price)
+            if (!compact && !explore) CurrentBid(price)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(Res.string.bid_count, auction.bidCount),

@@ -1,8 +1,8 @@
 package com.nesyou.popli.ui.explore.di
 
 import com.nesyou.popli.data.core.scopes.ActivityScope
-import com.nesyou.popli.ui.explore.explore.ExplorePresenterFactory
-import com.nesyou.popli.ui.explore.explore.ExploreUiFactory
+import com.nesyou.popli.ui.explore.ExplorePresenterFactory
+import com.nesyou.popli.ui.explore.ExploreUiFactory
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.ui.Ui
 import me.tatarka.inject.annotations.IntoSet

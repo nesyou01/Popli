@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +13,7 @@ import com.nesyou.popli.resources.current_bid
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun CurrentBid(
+fun CurrentBid(
     price: String,
     modifier: Modifier = Modifier,
 ) {

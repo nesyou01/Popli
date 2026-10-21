@@ -43,6 +43,10 @@ val Typography: Typography
                 ),
                 headlineMedium = headlineMedium.copy(
                     fontWeight = FontWeight.Bold
-                )
+                ),
+                headlineSmall = headlineSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 27.sp
+                ),
             )
         }

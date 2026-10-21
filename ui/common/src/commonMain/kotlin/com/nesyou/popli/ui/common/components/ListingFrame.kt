@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ListingFrame(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun ListingFrame(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(
         modifier,
         shape = MaterialTheme.shapes.small,

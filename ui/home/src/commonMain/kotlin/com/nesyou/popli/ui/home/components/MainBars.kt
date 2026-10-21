@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.activity
+import com.nesyou.popli.resources.explore
+import com.nesyou.popli.resources.home
 import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_add_filled
 import com.nesyou.popli.resources.ic_home
@@ -42,11 +45,8 @@ import com.nesyou.popli.resources.ic_profile
 import com.nesyou.popli.resources.ic_profile_filled
 import com.nesyou.popli.resources.ic_search
 import com.nesyou.popli.resources.ic_search_filled
-import com.nesyou.popli.resources.main_activity
-import com.nesyou.popli.resources.main_explore
-import com.nesyou.popli.resources.main_home
-import com.nesyou.popli.resources.main_profile
-import com.nesyou.popli.resources.main_sell
+import com.nesyou.popli.resources.profile
+import com.nesyou.popli.resources.sell
 import com.nesyou.popli.ui.core.components.AppIcon
 import com.nesyou.popli.ui.navigation.ActivityScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
@@ -193,31 +193,31 @@ private val mainBottomBarItems = persistentListOf(
         screen = HomeScreen,
         icon = Res.drawable.ic_home,
         selectedIcon = Res.drawable.ic_home_filled,
-        label = Res.string.main_home,
+        label = Res.string.home,
     ),
     MainBottomBarItem(
         screen = ExploreScreen,
         icon = Res.drawable.ic_search,
         selectedIcon = Res.drawable.ic_search_filled,
-        label = Res.string.main_explore,
+        label = Res.string.explore,
     ),
     MainBottomBarItem(
         screen = null,
         icon = Res.drawable.ic_add,
         selectedIcon = Res.drawable.ic_add_filled,
-        label = Res.string.main_sell,
+        label = Res.string.sell,
         isPrimary = true
     ),
     MainBottomBarItem(
         screen = ActivityScreen,
         icon = Res.drawable.ic_notification,
         selectedIcon = Res.drawable.ic_notification_filled,
-        label = Res.string.main_activity,
+        label = Res.string.activity,
     ),
     MainBottomBarItem(
         screen = ProfileScreen,
         icon = Res.drawable.ic_profile,
         selectedIcon = Res.drawable.ic_profile_filled,
-        label = Res.string.main_profile,
+        label = Res.string.profile,
     ),
 )

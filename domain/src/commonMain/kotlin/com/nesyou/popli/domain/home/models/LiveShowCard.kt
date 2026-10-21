@@ -7,5 +7,5 @@ data class LiveShowCard(
     val status: String,
     val viewerCount: Long,
     val seller: Seller,
-    val activeAuction: AuctionCard? = null,
+    val activeAuction: Auction? = null,
 )

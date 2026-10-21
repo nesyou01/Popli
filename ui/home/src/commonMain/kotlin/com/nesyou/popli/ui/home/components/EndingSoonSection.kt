@@ -9,13 +9,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.domain.home.models.AuctionCard
+import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ending_soon
+import com.nesyou.popli.ui.common.components.AuctionCard
+import com.nesyou.popli.ui.common.components.Heading
 
 @Composable
-internal fun EndingSoonSection(auctions: ImmutableList<AuctionCard>) {
+internal fun EndingSoonSection(auctions: ImmutableList<Auction>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(title = Res.string.ending_soon, clock = true)
         LazyRow(

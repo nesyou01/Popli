@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +9,7 @@ import androidx.compose.ui.layout.ContentScale
 import com.nesyou.popli.ui.core.components.AsyncImage
 
 @Composable
-internal fun ListingMedia(url: String?, modifier: Modifier = Modifier) {
+fun ListingMedia(url: String?, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHigh

@@ -1,7 +1,11 @@
-package com.nesyou.popli.ui.explore.explore
+package com.nesyou.popli.ui.explore
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.nesyou.popli.ui.navigation.ExploreScreen
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -11,7 +15,16 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class ExplorePresenter : Presenter<ExploreState> {
     @Composable
-    override fun present(): ExploreState = ExploreState { }
+    override fun present(): ExploreState {
+        var query by rememberRetained { mutableStateOf("") }
+        var category by rememberRetained { mutableStateOf<Long?>(null) }
+        return ExploreState(query = query, selectedCategoryId = category) { event ->
+            when (event) {
+                is ExploreEvent.Search -> query = event.query
+                is ExploreEvent.CategorySelected -> category = event.id
+            }
+        }
+    }
 }
 
 @Inject

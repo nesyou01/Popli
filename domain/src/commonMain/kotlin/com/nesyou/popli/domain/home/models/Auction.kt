@@ -1,6 +1,6 @@
 package com.nesyou.popli.domain.home.models
 
-data class AuctionCard(
+data class Auction(
     val id: Long,
     val title: String,
     val imageUrl: String?,

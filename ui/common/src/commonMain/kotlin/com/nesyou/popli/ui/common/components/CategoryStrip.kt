@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun CategoryStrip(
+fun CategoryStrip(
     categories: ImmutableList<Category>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit,

@@ -5,14 +5,14 @@ import com.nesyou.popli.data.home.responses.CategoryResponse
 import com.nesyou.popli.data.home.responses.HomeResponse
 import com.nesyou.popli.data.home.responses.LiveShowCardResponse
 import com.nesyou.popli.data.home.responses.SellerResponse
-import com.nesyou.popli.domain.home.models.AuctionCard
+import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.models.LiveShowCard
 import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.ImmutableList
 
-internal fun AuctionCardResponse.toDomain(): AuctionCard = AuctionCard(
+internal fun AuctionCardResponse.toDomain(): Auction = Auction(
     id = id,
     title = title,
     imageUrl = imageUrl,

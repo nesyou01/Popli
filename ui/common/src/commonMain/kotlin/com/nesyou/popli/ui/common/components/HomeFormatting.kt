@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +11,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-internal fun formatBid(minor: Long?, currency: String?): String {
+fun formatBid(minor: Long?, currency: String?): String {
     if (minor == null)
         return "0"
 
@@ -20,7 +20,7 @@ internal fun formatBid(minor: Long?, currency: String?): String {
 }
 
 @Composable
-internal fun remainingTime(endsAt: String): String {
+fun remainingTime(endsAt: String): String {
     var now by remember(endsAt) { mutableStateOf(Clock.System.now()) }
 
     LaunchedEffect(endsAt) {

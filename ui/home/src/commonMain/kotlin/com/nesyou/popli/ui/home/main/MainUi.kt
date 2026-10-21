@@ -5,27 +5,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.cart
+import com.nesyou.popli.resources.explore
 import com.nesyou.popli.resources.ic_cart
 import com.nesyou.popli.resources.ic_notification
-import com.nesyou.popli.resources.ic_search
-import com.nesyou.popli.resources.main_cart
-import com.nesyou.popli.resources.main_notifications
-import com.nesyou.popli.resources.main_search
+import com.nesyou.popli.resources.notifications
+import com.nesyou.popli.resources.profile
 import com.nesyou.popli.ui.core.components.AppIcon
 import com.nesyou.popli.ui.core.components.AppLogo
 import com.nesyou.popli.ui.home.components.MainBottomBar
+import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.MainScreen
+import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
 import me.tatarka.inject.annotations.Inject
+import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class MainUiFactory : Ui.Factory {
@@ -42,7 +46,12 @@ fun MainUi(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { MainTopBar(state.eventSink) },
+        topBar = {
+            MainTopBar(
+                state.eventSink,
+                state.mainScreen
+            )
+        },
         bottomBar = {
             MainBottomBar(
                 selectedTabScreen = state.mainScreen,
@@ -62,27 +71,33 @@ fun MainUi(
 
 
 @Composable
-private fun MainTopBar(eventSink: (MainEvent) -> Unit) {
+private fun MainTopBar(
+    eventSink: (MainEvent) -> Unit,
+    mainScreen: Screen
+) {
+    val title = when (mainScreen) {
+        is ExploreScreen -> Res.string.explore
+        is ProfileScreen -> Res.string.profile
+        else -> null
+    }
     TopAppBar(
         title = {
-            AppLogo()
-        },
-        actions = {
-            IconButton(
-                onClick = { eventSink(MainEvent.Search) }
-            ) {
-                AppIcon(
-                    icon = Res.drawable.ic_search,
-                    label = Res.string.main_search
+            if (title == null) {
+                AppLogo()
+            } else {
+                Text(
+                    stringResource(title),
+                    style = MaterialTheme.typography.headlineSmall
                 )
             }
-
+        },
+        actions = {
             IconButton(
                 onClick = { eventSink(MainEvent.Notifications) }
             ) {
                 AppIcon(
                     icon = Res.drawable.ic_notification,
-                    label = Res.string.main_notifications
+                    label = Res.string.notifications
                 )
             }
 
@@ -91,7 +106,7 @@ private fun MainTopBar(eventSink: (MainEvent) -> Unit) {
             ) {
                 AppIcon(
                     icon = Res.drawable.ic_cart,
-                    label = Res.string.main_cart
+                    label = Res.string.cart
                 )
             }
         },

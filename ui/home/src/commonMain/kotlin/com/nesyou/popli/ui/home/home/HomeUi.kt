@@ -7,8 +7,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.AuctionGrid
-import com.nesyou.popli.ui.home.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.EndingSoonSection
 import com.nesyou.popli.ui.home.components.LiveShowsSection
 import com.nesyou.popli.ui.home.components.homeLoadingSkeleton

@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.ui.common.components.ListingFrame
 import com.nesyou.popli.ui.core.shimmer
 
 internal fun LazyListScope.homeLoadingSkeleton() {

@@ -14,7 +14,8 @@ kotlin {
             dependencies {
                 implementation(projects.ui.core)
 
-                implementation(projects.data.user)
+                implementation(projects.data.core)
+                implementation(projects.domain)
 
                 implementation(libs.ktor.client.core)
             }

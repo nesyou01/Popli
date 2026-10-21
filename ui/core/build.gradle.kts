@@ -27,7 +27,6 @@ kotlin {
                 api(libs.circuit.foundation)
                 api(libs.circuit.overlay)
 
-                implementation(projects.data.core)
                 implementation(libs.ktor.client.core)
 
                 implementation(libs.coil.compose)
