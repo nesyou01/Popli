@@ -51,3 +51,5 @@ include(":data:home")
 include(":domain")
 
 include(":data:explore")
+
+include(":data:reels")
