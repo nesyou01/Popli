@@ -8,31 +8,38 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.load_more
+import com.nesyou.popli.resources.retry
+import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.StatusBarStyle
 import com.nesyou.popli.ui.navigation.ReelsScreen
 import com.nesyou.popli.ui.reels.components.ReelActions
 import com.nesyou.popli.ui.reels.components.ReelBackground
-import com.nesyou.popli.ui.reels.components.ReelPreviewButton
 import com.nesyou.popli.ui.reels.components.ReelProductCard
-import com.nesyou.popli.ui.reels.components.ReelProgress
 import com.nesyou.popli.ui.reels.components.ReelSellerDetails
 import com.nesyou.popli.ui.reels.components.ReelsHeader
+import com.nesyou.popli.ui.reels.components.ReelsLoadingSkeleton
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
+import kotlinx.coroutines.flow.distinctUntilChanged
 import me.tatarka.inject.annotations.Inject
+import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class ReelsUiFactory : Ui.Factory {
@@ -48,64 +55,121 @@ class ReelsUiFactory : Ui.Factory {
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
-fun ReelsUi(
-    state: ReelsState,
-    modifier: Modifier = Modifier
-) {
+fun ReelsUi(state: ReelsState, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var liked by rememberSaveable { mutableStateOf(false) }
-    var followed by rememberSaveable { mutableStateOf(false) }
-    var previewing by rememberSaveable { mutableStateOf(false) }
+    val pager = rememberPagerState { state.reels.size }
 
-    StatusBarStyle(
-        darkIcons = false
-    )
+    LaunchedEffect(pager, state.reels.map { it.id }) {
+        snapshotFlow { pager.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                state.reels.getOrNull(page)?.let { state.eventSink(ReelsEvent.Viewed(it.id)) }
+            }
+    }
+
+    StatusBarStyle(darkIcons = false)
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.fillMaxSize(),
         color = colors.scrim,
         contentColor = colors.surface
     ) {
-        Box {
-            ReelBackground()
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (state.reels.isEmpty() && state.isLoading) {
+                ReelsLoadingSkeleton()
+            } else {
+                VerticalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxSize(),
+                    key = { state.reels[it].id }
+                ) { page ->
+                    val reel = state.reels[page]
+                    val shareUrl = reel.videoUrl?.takeIf { it.isNotBlank() }
+                        ?: reel.thumbnailUrl?.takeIf { it.isNotBlank() }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .padding(16.dp)
-            ) {
-                ReelsHeader(
-                    onAction = {}
-                )
+                    Box(Modifier.fillMaxSize()) {
+                        ReelBackground(
+                            thumbnailUrl = reel.thumbnailUrl ?: reel.listing?.imageUrl
+                        )
 
-                Spacer(Modifier.weight(1f))
+                        Column(
+                            modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
+                        ) {
+                            Spacer(Modifier.height(64.dp))
 
-                Row(verticalAlignment = Alignment.Bottom) {
-                    ReelSellerDetails(
-                        followed = followed,
-                        onFollow = { followed = !followed },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ReelActions(
-                        liked = liked,
-                        onLike = { liked = !liked },
-                        onMessage = { }
-                    )
+                            Spacer(Modifier.weight(1f))
+
+                            Row(
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                ReelSellerDetails(
+                                    name = reel.seller.username?.let { "@$it" } ?: reel.seller.name,
+                                    isVerified = reel.seller.isVerified,
+                                    isFollowed = reel.seller.isFollowed,
+                                    caption = reel.caption,
+                                    hashtags = reel.hashtags,
+                                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                                )
+
+                                ReelActions(
+                                    avatarUrl = reel.seller.avatarUrl,
+                                    liked = reel.isLiked,
+                                    likeCount = reel.likeCount,
+                                    commentCount = reel.commentCount,
+                                    shareCount = reel.shareCount,
+                                    likeEnabled = reel.id !in state.pendingLikes,
+                                    shareEnabled = shareUrl != null,
+                                    onLike = { state.eventSink(ReelsEvent.ToggleLike(reel.id)) },
+                                    onComments = { state.eventSink(ReelsEvent.OpenComments(reel.id)) },
+                                    onShare = {
+                                        state.eventSink(ReelsEvent.Share(reel.id))
+                                    },
+                                    onMore = {}
+                                )
+                            }
+
+                            Spacer(Modifier.height(12.dp))
+
+                            reel.listing?.let { listing ->
+                                ReelProductCard(
+                                    title = listing.title,
+                                    imageUrl = listing.imageUrl,
+                                    price = formatBid(
+                                        minor = listing.currentBidMinor,
+                                        currency = listing.currency
+                                    ),
+                                    status = listing.status,
+                                )
+                            }
+
+                            if (page == state.reels.lastIndex) {
+                                if (state.isLoading) {
+                                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                                } else if (state.hasMore) {
+                                    state.feedError?.let {
+                                        Text(
+                                            text = it,
+                                            modifier = Modifier.padding(top = 8.dp)
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = { state.eventSink(ReelsEvent.LoadMore) },
+                                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                                    ) {
+                                        Text(stringResource(if (state.feedError != null) Res.string.retry else Res.string.load_more))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-
-                Spacer(Modifier.height(12.dp))
-
-                ReelProductCard(onClick = {})
-                ReelProgress(selectedTab = selectedTab)
             }
-            ReelPreviewButton(
-                previewing = previewing,
-                onClick = { previewing = !previewing },
-                modifier = Modifier.align(Alignment.Center)
-            )
+
+            ReelsHeader()
         }
     }
 }

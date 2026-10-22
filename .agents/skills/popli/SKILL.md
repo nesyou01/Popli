@@ -373,7 +373,7 @@ From any Presenter, use `navigator.goTo(MyNewScreen)` to navigate.
 - **SwiftUI**: `iOSApp.swift` → `ContentView.swift` → `ComposeView` (UIViewControllerRepresentable)
 - **Kotlin**: `MainViewController.kt` → `ComposeUIViewController { }`
 - DI: `IosAppComponent` → `IosActivityUiComponent`
-- iOS framework name: `Shared` (static framework)
+- iOS framework name: `Share` (static framework)
 
 --------------------------------------------------------------------------------
 

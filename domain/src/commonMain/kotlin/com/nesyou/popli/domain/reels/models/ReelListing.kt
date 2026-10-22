@@ -10,5 +10,5 @@ data class ReelListing(
     val status: String,
     val startsAt: String? = null,
     val endsAt: String? = null,
-    val isAvailable: String,
+    val isAvailable: Boolean
 )

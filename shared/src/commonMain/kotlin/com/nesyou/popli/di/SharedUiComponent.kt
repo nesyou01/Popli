@@ -14,6 +14,7 @@ import com.nesyou.popli.ui.home.di.UiHomeComponent
 import com.nesyou.popli.ui.navigation.AppScreen
 import com.nesyou.popli.ui.profile.di.UiProfileComponent
 import com.nesyou.popli.ui.reels.di.UiReelsComponent
+import com.nesyou.popli.utils.PlatformMappers
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.CircuitSaveable
@@ -45,6 +46,7 @@ interface SharedUiComponent : UiAuthComponent,
         ImageLoader
             .Builder(context)
             .components {
+                PlatformMappers.forEach(::add)
                 add(KtorNetworkFetcherFactory())
             }
             .build()

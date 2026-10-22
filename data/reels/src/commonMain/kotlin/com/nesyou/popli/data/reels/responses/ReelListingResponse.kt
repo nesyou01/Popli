@@ -24,5 +24,5 @@ data class ReelListingResponse(
     @SerialName("ends_at")
     val endsAt: String? = null,
     @SerialName("is_available")
-    val isAvailable: String,
+    val isAvailable: Boolean,
 )

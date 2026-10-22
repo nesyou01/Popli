@@ -147,4 +147,10 @@
     <string name="share">Share</string>
     <string name="verified">Verified seller</string>
     <string name="product_preview">Product preview · 540 MAD</string>
+    <string name="empty_reels">No reels yet</string>
+    <string name="empty_comments">No comments yet. Be the first to comment.</string>
+    <string name="write_comment">Write a comment</string>
+    <string name="send">Send</string>
+    <string name="delete">Delete</string>
+    <string name="link_copied">Link copied</string>
 </resources>
