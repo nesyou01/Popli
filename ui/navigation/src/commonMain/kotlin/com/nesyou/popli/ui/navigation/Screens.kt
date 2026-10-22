@@ -34,6 +34,9 @@ data object ExploreScreen : AppScreen
 @Serializable
 data object ActivityScreen : AppScreen
 
+@Serializable
+data object ReelsScreen : AppScreen
+
 
 @Serializable
 data object ProfileScreen : AppScreen

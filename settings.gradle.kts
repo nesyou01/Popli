@@ -43,6 +43,7 @@ include(":ui:common")
 include(":ui:home")
 include(":ui:explore")
 include(":ui:activity")
+include(":ui:reels")
 include(":ui:profile")
 
 include(":data:home")

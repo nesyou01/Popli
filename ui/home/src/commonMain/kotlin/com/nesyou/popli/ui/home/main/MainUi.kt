@@ -17,12 +17,14 @@ import com.nesyou.popli.resources.ic_cart
 import com.nesyou.popli.resources.ic_notification
 import com.nesyou.popli.resources.notifications
 import com.nesyou.popli.resources.profile
+import com.nesyou.popli.resources.reels
 import com.nesyou.popli.ui.core.components.AppIcon
 import com.nesyou.popli.ui.core.components.AppLogo
 import com.nesyou.popli.ui.home.components.MainBottomBar
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.MainScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
+import com.nesyou.popli.ui.navigation.ReelsScreen
 import com.slack.circuit.foundation.CircuitContent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -77,6 +79,7 @@ private fun MainTopBar(
 ) {
     val title = when (mainScreen) {
         is ExploreScreen -> Res.string.explore
+        is ReelsScreen -> Res.string.reels
         is ProfileScreen -> Res.string.profile
         else -> null
     }

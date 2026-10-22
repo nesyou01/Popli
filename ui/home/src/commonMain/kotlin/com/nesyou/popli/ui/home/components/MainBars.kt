@@ -32,26 +32,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.activity
 import com.nesyou.popli.resources.explore
 import com.nesyou.popli.resources.home
 import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_add_filled
+import com.nesyou.popli.resources.ic_clapperboard
+import com.nesyou.popli.resources.ic_clapperboard_filled
 import com.nesyou.popli.resources.ic_home
 import com.nesyou.popli.resources.ic_home_filled
-import com.nesyou.popli.resources.ic_notification
-import com.nesyou.popli.resources.ic_notification_filled
 import com.nesyou.popli.resources.ic_profile
 import com.nesyou.popli.resources.ic_profile_filled
 import com.nesyou.popli.resources.ic_search
 import com.nesyou.popli.resources.ic_search_filled
 import com.nesyou.popli.resources.profile
+import com.nesyou.popli.resources.reels
 import com.nesyou.popli.resources.sell
 import com.nesyou.popli.ui.core.components.AppIcon
-import com.nesyou.popli.ui.navigation.ActivityScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
+import com.nesyou.popli.ui.navigation.ReelsScreen
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
@@ -209,10 +209,10 @@ private val mainBottomBarItems = persistentListOf(
         isPrimary = true
     ),
     MainBottomBarItem(
-        screen = ActivityScreen,
-        icon = Res.drawable.ic_notification,
-        selectedIcon = Res.drawable.ic_notification_filled,
-        label = Res.string.activity,
+        screen = ReelsScreen,
+        icon = Res.drawable.ic_clapperboard,
+        selectedIcon = Res.drawable.ic_clapperboard_filled,
+        label = Res.string.reels,
     ),
     MainBottomBarItem(
         screen = ProfileScreen,
