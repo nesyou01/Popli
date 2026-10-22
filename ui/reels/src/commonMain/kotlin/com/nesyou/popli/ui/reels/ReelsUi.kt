@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
@@ -97,7 +96,9 @@ fun ReelsUi(state: ReelsState, modifier: Modifier = Modifier) {
                         )
 
                         Column(
-                            modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 25.dp),
                         ) {
                             Spacer(Modifier.height(64.dp))
 
