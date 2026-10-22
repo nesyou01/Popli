@@ -64,7 +64,8 @@ internal fun MainBottomBar(
     onTabClicked: (Screen) -> Unit
 ) {
     Box(
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         Row(
             Modifier

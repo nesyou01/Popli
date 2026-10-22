@@ -14,6 +14,12 @@ kotlin {
     }
 
     sourceSets {
+        androidMain {
+            dependencies {
+                implementation(libs.androidx.core)
+            }
+        }
+
         commonMain {
             dependencies {
                 api(libs.compose.ui)

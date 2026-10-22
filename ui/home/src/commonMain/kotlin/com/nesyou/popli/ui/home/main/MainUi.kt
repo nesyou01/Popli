@@ -1,5 +1,6 @@
 package com.nesyou.popli.ui.home.main
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.IconButton
@@ -49,10 +50,12 @@ fun MainUi(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            MainTopBar(
-                state.eventSink,
-                state.mainScreen
-            )
+            if (state.mainScreen !is ReelsScreen) {
+                MainTopBar(
+                    state.eventSink,
+                    state.mainScreen
+                )
+            }
         },
         bottomBar = {
             MainBottomBar(
@@ -60,7 +63,7 @@ fun MainUi(
                 onTabClicked = { state.eventSink(MainEvent.ChangeMainScreen(it)) }
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        contentWindowInsets = WindowInsets()
     ) { padding ->
         CircuitContent(
             screen = state.mainScreen,

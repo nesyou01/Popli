@@ -127,4 +127,24 @@
     <string name="privacy_blocked_users">Privacy &amp; blocked users</string>
     <string name="language_appearance">Language &amp; appearance</string>
     <string name="delete_account">Delete account</string>
+    <string name="for_you">For you</string>
+    <string name="live">Live</string>
+    <string name="follow">Follow</string>
+    <string name="followed">Following</string>
+    <string name="view_product">View product</string>
+    <string name="sample_seller">sneakerz</string>
+    <string name="sample_reel_title">Jordan 1 Retro Low University Blue</string>
+    <string name="sample_product_title">Jordan 1 Retro Low</string>
+    <string name="sample_product_color">University Blue</string>
+    <string name="sample_reel_caption">Clean pair, great condition! Don’t miss it 🔥</string>
+    <string name="sample_reel_tags">#Jordan   #Sneakers   #Auction</string>
+    <string name="sample_price">540 MAD</string>
+    <string name="sample_auction_time">● Ends in 04:27</string>
+    <string name="play_preview">Play preview</string>
+    <string name="pause_preview">Pause preview</string>
+    <string name="like">Like</string>
+    <string name="comments">Comments</string>
+    <string name="share">Share</string>
+    <string name="verified">Verified seller</string>
+    <string name="product_preview">Product preview · 540 MAD</string>
 </resources>
