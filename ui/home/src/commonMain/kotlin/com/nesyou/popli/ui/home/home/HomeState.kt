@@ -22,5 +22,7 @@ data class HomeState(
 @Immutable
 sealed interface HomeEvent : CircuitUiEvent {
     data class CategorySelected(val id: Long?) : HomeEvent
+
+    data class SeeAllAuctions(val id: Long? = null) : HomeEvent
     data object Retry : HomeEvent
 }

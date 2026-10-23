@@ -10,12 +10,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ListingFrame(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun ListingFrame(
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
     OutlinedCard(
-        modifier,
+        modifier = modifier,
         shape = MaterialTheme.shapes.small,
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content
     )
 }
+
+@Composable
+fun ListingFrame(
+    modifier: Modifier,
+    onClick: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    OutlinedCard(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        content = content,
+        onClick = onClick,
+    )
+}
+

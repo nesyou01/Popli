@@ -55,9 +55,13 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                 homeLoadingSkeleton()
             } else if (data != null) {
                 if (data.auctionsForYou.isNotEmpty()) {
-                    item(key = "auctionsForYou", contentType = "AuctionGrid") {
+                    item(
+                        key = "auctionsForYou",
+                        contentType = "AuctionGrid"
+                    ) {
                         AuctionGrid(
-                            auctions = data.auctionsForYou
+                            auctions = data.auctionsForYou,
+                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions()) }
                         )
                     }
                 }

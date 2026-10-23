@@ -37,12 +37,16 @@ fun AuctionCard(
     auction: Auction,
     modifier: Modifier,
     compact: Boolean = false,
-    explore: Boolean = false
+    explore: Boolean = false,
+    onClick: () -> Unit = {}
 ) {
     val price = formatBid(auction.currentBidMinor, auction.currency)
     val time = remainingTime(auction.endsAt)
 
-    ListingFrame(modifier) {
+    ListingFrame(
+        modifier = modifier,
+        onClick = onClick
+    ) {
         Box {
             ListingMedia(
                 url = auction.imageUrl,

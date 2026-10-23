@@ -11,15 +11,21 @@ import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.repositories.HomeRepository
 import com.nesyou.popli.domain.models.ImmutableList
+import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class HomePresenter(private val repository: HomeRepository) : Presenter<HomeState> {
+class HomePresenter(
+    @Assisted private val navigator: Navigator,
+    private val repository: HomeRepository
+) : Presenter<HomeState> {
+
     @Composable
     override fun present(): HomeState {
         var home by remember { mutableStateOf<Home?>(null) }
@@ -68,6 +74,9 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
                     categoryId = event.id
 
                 HomeEvent.Retry -> attempt++
+
+                is HomeEvent.SeeAllAuctions ->
+                    navigator.goTo(AuctionListingsScreen())
             }
         }
     }
@@ -75,7 +84,7 @@ class HomePresenter(private val repository: HomeRepository) : Presenter<HomeStat
 
 @Inject
 class HomePresenterFactory(
-    private val presenter: () -> HomePresenter,
+    private val presenter: (Navigator) -> HomePresenter,
 ) : Presenter.Factory {
 
     override fun create(
@@ -83,6 +92,6 @@ class HomePresenterFactory(
         navigator: Navigator,
         context: CircuitContext
     ): Presenter<*>? =
-        if (screen is HomeScreen) presenter() else null
+        if (screen is HomeScreen) presenter(navigator) else null
 
 }

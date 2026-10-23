@@ -51,7 +51,7 @@ internal fun LiveShowsSection(
     ) {
         Heading(
             title = if (recommended) Res.string.recommended_live_shows else Res.string.live_now,
-            live = !recommended
+            isLive = !recommended
         )
 
         LazyRow(

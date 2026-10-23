@@ -70,6 +70,7 @@ fun MainUi(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
+            onNavEvent = { state.eventSink(MainEvent.OnNavEvent(it)) }
         )
     }
 }

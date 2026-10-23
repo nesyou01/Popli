@@ -9,14 +9,19 @@ import com.nesyou.popli.ui.navigation.ActivityScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
+import com.slack.circuit.foundation.onNavEvent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class MainPresenter : Presenter<MainState> {
+class MainPresenter(
+    @Assisted private val navigator: Navigator
+) : Presenter<MainState> {
+
     @Composable
     override fun present(): MainState {
         var mainScreen by remember { mutableStateOf<Screen>(HomeScreen) }
@@ -33,17 +38,22 @@ class MainPresenter : Presenter<MainState> {
                 MainEvent.Notifications -> mainScreen = ActivityScreen
 
                 MainEvent.Search -> mainScreen = ExploreScreen
+
+                is MainEvent.OnNavEvent ->
+                    navigator.onNavEvent(event.navEvent)
+
             }
         }
     }
+
 }
 
 @Inject
-class MainPresenterFactory(private val presenter: () -> MainPresenter) : Presenter.Factory {
+class MainPresenterFactory(private val presenter: (Navigator) -> MainPresenter) : Presenter.Factory {
     override fun create(
         screen: Screen,
         navigator: Navigator,
         context: CircuitContext
     ): Presenter<*>? =
-        if (screen is MainScreen) presenter() else null
+        if (screen is MainScreen) presenter(navigator) else null
 }
