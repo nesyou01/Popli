@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 
 //
@@ -18,7 +19,10 @@ import androidx.compose.ui.graphics.SolidColor
 //
 
 @Composable
-fun Modifier.shimmer(durationMillis: Int = 900): Modifier {
+fun Modifier.shimmer(
+    durationMillis: Int = 900,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHighest
+): Modifier {
     val infiniteTransition = rememberInfiniteTransition(label = "")
     val skeletonAlpha by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -29,6 +33,6 @@ fun Modifier.shimmer(durationMillis: Int = 900): Modifier {
         ), label = ""
     )
 
-    return background(SolidColor(MaterialTheme.colorScheme.surfaceContainerHighest), alpha = skeletonAlpha)
+    return background(SolidColor(color), alpha = skeletonAlpha)
 }
 
