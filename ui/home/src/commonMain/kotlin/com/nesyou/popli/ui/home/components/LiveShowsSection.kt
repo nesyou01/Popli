@@ -119,8 +119,8 @@ private fun LiveCard(modifier: Modifier = Modifier, show: LiveShowCard) {
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
-                    .height(35.dp)
-                    .offset(y = (-14).dp)
+                    .height(37.dp)
+                    .offset(y = (-12).dp)
             ) {
                 Surface(
                     modifier = Modifier
@@ -128,7 +128,9 @@ private fun LiveCard(modifier: Modifier = Modifier, show: LiveShowCard) {
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     border = BorderStroke(2.dp, MaterialTheme.colorScheme.surface)
-                ) { ListingMedia(url = show.seller.avatarUrl, modifier = Modifier.size(50.dp)) }
+                ) {
+                    ListingMedia(url = show.seller.avatarUrl, modifier = Modifier.size(50.dp))
+                }
 
                 Text(
                     show.seller.username,

@@ -54,14 +54,6 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             if (state.isLoadingHome) {
                 homeLoadingSkeleton()
             } else if (data != null) {
-                if (data.liveNow.isNotEmpty()) {
-                    item(key = "liveNow", contentType = "LiveShowsSection") {
-                        LiveShowsSection(
-                            shows = data.liveNow
-                        )
-                    }
-                }
-
                 if (data.auctionsForYou.isNotEmpty()) {
                     item(key = "auctionsForYou", contentType = "AuctionGrid") {
                         AuctionGrid(

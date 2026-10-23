@@ -4,6 +4,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.network.ktor3.KtorNetworkFetcherFactory
+import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import com.nesyou.popli.data.core.scopes.ActivityScope
 import com.nesyou.popli.ui.AppContent
@@ -51,6 +52,7 @@ interface SharedUiComponent : UiAuthComponent,
                 add(SvgDecoder.Factory())
                 add(KtorNetworkFetcherFactory())
             }
+            .crossfade(true)
             .build()
 
     @Provides

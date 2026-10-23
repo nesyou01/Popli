@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class HomeResponse(
-    @SerialName("live_now")
-    val liveNow: List<LiveShowCardResponse>,
     @SerialName("auctions_for_you")
     val auctionsForYou: List<AuctionCardResponse>,
     @SerialName("ending_soon")

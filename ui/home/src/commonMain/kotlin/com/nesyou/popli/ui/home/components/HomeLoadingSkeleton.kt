@@ -26,7 +26,6 @@ internal fun LazyListScope.homeCategoriesLoadingSkeleton() {
     item(key = "loadingCategories", contentType = "loadingCategories") { CategorySkeleton() }
 }
 internal fun LazyListScope.homeLoadingSkeleton() {
-    item(key = "loadingLiveNow", contentType = "loadingLiveShows") { LiveShowsSkeleton() }
     item(key = "loadingAuctions", contentType = "loadingAuctions") { AuctionGridSkeleton() }
     item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") { EndingSoonSkeleton() }
     item(key = "loadingRecommendedLiveShows", contentType = "loadingLiveShows") { LiveShowsSkeleton() }
