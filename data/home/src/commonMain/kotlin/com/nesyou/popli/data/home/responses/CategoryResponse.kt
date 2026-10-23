@@ -13,4 +13,6 @@ data class CategoryResponse(
     val slug: String,
     @SerialName("icon")
     val icon: String,
+    @SerialName("icon_url")
+    val iconUrl: String,
 )

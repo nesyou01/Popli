@@ -29,6 +29,7 @@ fun CategoryResponse.toDomain(): Category = Category(
     name = name,
     slug = slug,
     icon = icon,
+    iconUrl = iconUrl
 )
 
 internal fun HomeResponse.toDomain(): Home = Home(

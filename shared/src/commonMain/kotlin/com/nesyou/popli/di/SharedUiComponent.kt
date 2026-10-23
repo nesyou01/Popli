@@ -4,6 +4,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.network.ktor3.KtorNetworkFetcherFactory
+import coil3.svg.SvgDecoder
 import com.nesyou.popli.data.core.scopes.ActivityScope
 import com.nesyou.popli.ui.AppContent
 import com.nesyou.popli.ui.SharedAppContent
@@ -47,6 +48,7 @@ interface SharedUiComponent : UiAuthComponent,
             .Builder(context)
             .components {
                 PlatformMappers.forEach(::add)
+                add(SvgDecoder.Factory())
                 add(KtorNetworkFetcherFactory())
             }
             .build()

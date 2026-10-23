@@ -7,8 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.ui.navigation.ActivityScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
+import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
-import com.nesyou.popli.ui.navigation.ReelsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -19,7 +19,7 @@ import me.tatarka.inject.annotations.Inject
 class MainPresenter : Presenter<MainState> {
     @Composable
     override fun present(): MainState {
-        var mainScreen by remember { mutableStateOf<Screen>(ReelsScreen) }
+        var mainScreen by remember { mutableStateOf<Screen>(HomeScreen) }
 
         return MainState(
             mainScreen = mainScreen

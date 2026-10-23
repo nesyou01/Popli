@@ -16,13 +16,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,15 +33,6 @@ import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.discover_description
-import com.nesyou.popli.resources.ic_bottle
-import com.nesyou.popli.resources.ic_card
-import com.nesyou.popli.resources.ic_clock
-import com.nesyou.popli.resources.ic_grid
-import com.nesyou.popli.resources.ic_home
-import com.nesyou.popli.resources.ic_phone
-import com.nesyou.popli.resources.ic_radio
-import com.nesyou.popli.resources.ic_shirt
-import com.nesyou.popli.resources.ic_shoe
 import com.nesyou.popli.resources.item_count
 import com.nesyou.popli.resources.shop_by_category
 import com.nesyou.popli.resources.top_sellers
@@ -48,7 +40,6 @@ import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.common.components.Heading
 import com.nesyou.popli.ui.core.components.AsyncImage
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -120,28 +111,17 @@ internal fun CategoryGrid(
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                     shape = MaterialTheme.shapes.small,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.weight(1F)
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 12.dp, horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
                     ) {
-                        Icon(
-                            painter = painterResource(
-                                when (category.icon.removePrefix("ic_").lowercase()) {
-                                    "radio", "live" -> Res.drawable.ic_radio
-                                    "shoe", "sneakers" -> Res.drawable.ic_shoe
-                                    "shirt", "fashion" -> Res.drawable.ic_shirt
-                                    "card", "collectibles" -> Res.drawable.ic_card
-                                    "phone", "electronics" -> Res.drawable.ic_phone
-                                    "bottle", "beauty" -> Res.drawable.ic_bottle
-                                    "clock", "vintage", "watches" -> Res.drawable.ic_clock
-                                    "home", "home & living" -> Res.drawable.ic_home
-                                    else -> Res.drawable.ic_grid
-                                }
-                            ),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
+                        AsyncImage(
+                            model = category.iconUrl,
+                            modifier = Modifier.size(22.dp),
+                            colorFilter = ColorFilter.tint(LocalContentColor.current)
                         )
 
                         Text(
