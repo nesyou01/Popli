@@ -13,6 +13,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.data.core)
+                implementation(projects.domain)
                 implementation(projects.ui.core)
                 implementation(projects.ui.common)
             }

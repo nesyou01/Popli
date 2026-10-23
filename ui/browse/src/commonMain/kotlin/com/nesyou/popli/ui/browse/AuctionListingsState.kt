@@ -2,6 +2,8 @@ package com.nesyou.popli.ui.browse
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.nesyou.popli.domain.home.models.Auction
+import com.nesyou.popli.domain.home.models.Seller
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 
@@ -15,7 +17,23 @@ internal data class AuctionListing(
     val time: String? = null,
     val days: Int = 2,
     val isNew: Boolean = false,
-)
+) {
+    fun toAuction(imageUrl: String) = Auction(
+        id = id.toLong(),
+        title = title,
+        imageUrl = imageUrl,
+        currentBidMinor = price.toLong() * 100,
+        currency = "MAD",
+        bidCount = bids.toLong(),
+        endsAt = time ?: "${days}d",
+        isFavorited = false,
+        seller = Seller(
+            id = id.toLong(),
+            username = seller,
+            avatarUrl = "",
+        ),
+    )
+}
 
 internal val sampleAuctions = listOf(
     AuctionListing(1, "Jordan 4 Retro", 540, 8, "sneakerz", "04:27"),

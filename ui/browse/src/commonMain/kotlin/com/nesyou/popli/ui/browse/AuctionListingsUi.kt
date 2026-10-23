@@ -3,6 +3,7 @@ package com.nesyou.popli.ui.browse
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -29,7 +30,7 @@ import com.nesyou.popli.resources.new_label
 import com.nesyou.popli.resources.result_count
 import com.nesyou.popli.resources.search_in_category
 import com.nesyou.popli.ui.browse.components.AuctionFilters
-import com.nesyou.popli.ui.browse.components.AuctionListingCard
+import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -75,12 +76,14 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
             TopAppBar(
                 title = {
                     Text(
-                        text = state.category,
+                        state.category,
                         style = MaterialTheme.typography.headlineSmall
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { state.eventSink(AuctionListingsEvent.Back) }) {
+                    IconButton(
+                        onClick = { state.eventSink(AuctionListingsEvent.Back) }
+                    ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_arrow_back),
                             contentDescription = stringResource(Res.string.back)
@@ -97,7 +100,10 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
+            item(
+                key = "search",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
                 SearchTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -105,7 +111,10 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
                 )
             }
 
-            item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
+            item(
+                key = "filters",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
                 AuctionFilters(
                     size = size,
                     onSizeChange = { size = it },
@@ -121,7 +130,10 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
                 )
             }
 
-            item(key = "count", span = { GridItemSpan(maxLineSpan) }) {
+            item(
+                key = "count",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
                 Text(
                     text = stringResource(Res.string.result_count, auctions.size),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -129,12 +141,24 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
                 )
             }
 
-            items(items = auctions, key = { it.id }) { auction ->
-                AuctionListingCard(auction = auction)
+            items(
+                items = auctions,
+                key = { it.id }
+            ) { auction ->
+                AuctionCard(
+                    auction = auction.toAuction(
+                        imageUrl = Res.getUri("drawable/sneaker_reel.jpg")
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    explore = true
+                )
             }
 
             if (auctions.isEmpty()) {
-                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+                item(
+                    key = "empty",
+                    span = { GridItemSpan(maxLineSpan) }
+                ) {
                     Text(
                         text = stringResource(Res.string.empty_collection),
                         modifier = Modifier.padding(vertical = 32.dp)
