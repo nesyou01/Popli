@@ -53,3 +53,5 @@ include(":domain")
 include(":data:explore")
 
 include(":data:reels")
+
+include(":ui:browse")

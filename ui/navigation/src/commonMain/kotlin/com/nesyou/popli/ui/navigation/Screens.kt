@@ -40,3 +40,7 @@ data object ReelsScreen : AppScreen
 
 @Serializable
 data object ProfileScreen : AppScreen
+
+
+@Serializable
+data class AuctionListingsScreen(val category: String = "Sneakers") : AppScreen

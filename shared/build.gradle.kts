@@ -36,6 +36,7 @@ kotlin {
                 api(projects.ui.auth)
                 api(projects.ui.home)
                 api(projects.ui.explore)
+                api(projects.ui.browse)
                 api(projects.ui.activity)
                 api(projects.ui.reels)
                 api(projects.ui.profile)

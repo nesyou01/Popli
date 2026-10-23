@@ -1,7 +1,6 @@
-package com.nesyou.popli.ui.explore.components
+package com.nesyou.popli.ui.core.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,7 +9,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_search
 import com.nesyou.popli.resources.search_products
@@ -22,18 +20,19 @@ import org.jetbrains.compose.resources.stringResource
 //
 
 @Composable
-internal fun SearchTextField(
+fun SearchTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    placeholder: String = stringResource(Res.string.search_products),
 ) {
     TextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = {
             Text(
-                stringResource(Res.string.search_products),
-                style = MaterialTheme.typography.bodySmall
+                placeholder,
+                style = MaterialTheme.typography.bodyMedium
             )
         },
         leadingIcon = {
@@ -42,9 +41,7 @@ internal fun SearchTextField(
                 contentDescription = null
             )
         },
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.small,
         singleLine = true,
         colors = TextFieldDefaults.colors(

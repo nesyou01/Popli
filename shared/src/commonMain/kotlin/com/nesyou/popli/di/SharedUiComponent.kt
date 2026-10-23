@@ -11,6 +11,7 @@ import com.nesyou.popli.ui.AppContent
 import com.nesyou.popli.ui.SharedAppContent
 import com.nesyou.popli.ui.activity.di.UiActivityComponent
 import com.nesyou.popli.ui.auth.di.UiAuthComponent
+import com.nesyou.popli.ui.browse.UiBrowseComponent
 import com.nesyou.popli.ui.explore.di.UiExploreComponent
 import com.nesyou.popli.ui.home.di.UiHomeComponent
 import com.nesyou.popli.ui.navigation.AppScreen
@@ -38,6 +39,7 @@ import me.tatarka.inject.annotations.Provides
 interface SharedUiComponent : UiAuthComponent,
     UiHomeComponent,
     UiExploreComponent,
+    UiBrowseComponent,
     UiActivityComponent,
     UiReelsComponent,
     UiProfileComponent {
