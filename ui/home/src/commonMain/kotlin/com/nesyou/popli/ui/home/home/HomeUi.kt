@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.EndingSoonSection
@@ -42,7 +43,10 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             if (state.isLoadingCategories) {
                 homeCategoriesLoadingSkeleton()
             } else if (state.categories.isNotEmpty()) {
-                item(key = "categories", contentType = "categories") {
+                item(
+                    key = "categories",
+                    contentType = "categories"
+                ) {
                     CategoryStrip(
                         categories = state.categories,
                         selectedCategoryId = state.selectedCategoryId,
@@ -56,26 +60,33 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             } else if (data != null) {
                 if (data.auctionsForYou.isNotEmpty()) {
                     item(
-                        key = "auctionsForYou",
+                        key = AuctionFeed.ForYou,
                         contentType = "AuctionGrid"
                     ) {
                         AuctionGrid(
                             auctions = data.auctionsForYou,
-                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions()) }
+                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions(AuctionFeed.ForYou)) }
                         )
                     }
                 }
 
                 if (data.endingSoon.isNotEmpty()) {
-                    item(key = "endingSoon", contentType = "EndingSoonSection") {
+                    item(
+                        key = AuctionFeed.EndingSoon,
+                        contentType = "EndingSoonSection"
+                    ) {
                         EndingSoonSection(
-                            auctions = data.endingSoon
+                            auctions = data.endingSoon,
+                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions(AuctionFeed.EndingSoon)) }
                         )
                     }
                 }
 
                 if (data.recommendedLiveShows.isNotEmpty()) {
-                    item(key = "recommendedLiveShows", contentType = "LiveShowsSection") {
+                    item(
+                        key = "recommendedLiveShows",
+                        contentType = "LiveShowsSection"
+                    ) {
                         LiveShowsSection(
                             shows = data.recommendedLiveShows,
                             recommended = true

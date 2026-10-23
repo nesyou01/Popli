@@ -17,9 +17,10 @@ import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.common.components.Heading
 
 @Composable
-internal fun EndingSoonSection(auctions: ImmutableList<Auction>) {
+internal fun EndingSoonSection(auctions: ImmutableList<Auction>, onSeeAllClicked: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Heading(title = Res.string.ending_soon, clock = true)
+        Heading(title = Res.string.ending_soon, clock = true, onSeeAllClicked = onSeeAllClicked)
+
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)

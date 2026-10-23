@@ -1,12 +1,21 @@
 package com.nesyou.popli.domain.home.repositories
 
+import com.nesyou.popli.domain.home.models.Auction
+import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.models.ImmutableList
+import com.nesyou.popli.domain.models.Page
 
 interface HomeRepository {
 
     suspend fun getCategories(): ImmutableList<Category>
+
+    suspend fun getAuctions(
+        feed: AuctionFeed,
+        categoryId: Long? = null,
+        page: Int = 1
+    ): Page<Auction>
 
     suspend fun getHome(categoryId: Long? = null): Home
 

@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.home.home
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.models.ImmutableList
@@ -23,6 +24,6 @@ data class HomeState(
 sealed interface HomeEvent : CircuitUiEvent {
     data class CategorySelected(val id: Long?) : HomeEvent
 
-    data class SeeAllAuctions(val id: Long? = null) : HomeEvent
+    data class SeeAllAuctions(val feed: AuctionFeed) : HomeEvent
     data object Retry : HomeEvent
 }
