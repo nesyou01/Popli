@@ -14,7 +14,7 @@ ksp = "2.3.9"
 circuit = "0.39.0"
 ktor = "3.6.0"
 coil = "3.6.3"
-paging = "3.4.2"
+paging = "3.5.3"
 
 
 [libraries]

@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.nesyou.popli.data.home.paging.AuctionPager
+import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -17,18 +18,16 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class AuctionListingsPresenter(
     @Assisted private val navigator: Navigator,
-    @Assisted private val screen: AuctionListingsScreen,
+    @Assisted private val feed: AuctionFeed,
+    @Assisted private val categoryId: Long?,
     private val auctionPager: AuctionPager,
 ) : Presenter<AuctionListingsState> {
 
     @Composable
     override fun present(): AuctionListingsState {
         val scope = rememberCoroutineScope()
-        val auctions = remember(screen, scope) {
-            auctionPager(
-                feed = screen.feed,
-                categoryId = screen.categoryId,
-            ).flow.cachedIn(scope)
+        val auctions = remember(categoryId, feed, scope) {
+            auctionPager(feed = feed, categoryId = categoryId).flow.cachedIn(scope)
         }
 
         return AuctionListingsState(
@@ -44,7 +43,7 @@ class AuctionListingsPresenter(
 
 @Inject
 class AuctionListingsPresenterFactory(
-    private val presenter: (Navigator, AuctionListingsScreen) -> AuctionListingsPresenter,
+    private val presenter: (Navigator, AuctionFeed, Long?) -> AuctionListingsPresenter,
 ) : Presenter.Factory {
 
     override fun create(
@@ -53,7 +52,7 @@ class AuctionListingsPresenterFactory(
         context: CircuitContext
     ): Presenter<*>? =
         when (screen) {
-            is AuctionListingsScreen -> presenter(navigator, screen)
+            is AuctionListingsScreen -> presenter(navigator, screen.feed, screen.categoryId)
             else -> null
         }
 }
