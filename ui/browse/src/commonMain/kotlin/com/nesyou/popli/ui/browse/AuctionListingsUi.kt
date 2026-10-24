@@ -25,6 +25,7 @@ import com.nesyou.popli.resources.ic_arrow_back
 import com.nesyou.popli.resources.search_in_category
 import com.nesyou.popli.ui.browse.components.AuctionFilters
 import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
+import com.nesyou.popli.ui.browse.components.auctionListingsLoadingSkeleton
 import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
@@ -131,7 +132,9 @@ fun AuctionListingsUi(
                 }
             }
 
-            if (refresh is LoadState.Loading || refresh is LoadState.Error) {
+            if (refresh is LoadState.Loading && auctions.itemCount == 0) {
+                auctionListingsLoadingSkeleton()
+            } else if (refresh is LoadState.Error) {
                 item(
                     key = "refresh",
                     span = { GridItemSpan(maxLineSpan) },
@@ -141,7 +144,7 @@ fun AuctionListingsUi(
                         onRetry = auctions::retry,
                     )
                 }
-            } else if (auctions.itemCount == 0) {
+            } else if (refresh is LoadState.NotLoading && auctions.itemCount == 0) {
                 item(
                     key = "empty",
                     span = { GridItemSpan(maxLineSpan) },
