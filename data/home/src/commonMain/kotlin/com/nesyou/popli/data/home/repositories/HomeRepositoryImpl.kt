@@ -40,20 +40,21 @@ class HomeRepositoryImpl(
         feed: AuctionFeed,
         categoryId: Long?,
         page: Int,
-    ): Page<Auction> = withContext(appDispatchers.io) {
-        val response = httpClient.get("home/auctions") {
-            authDataSource.addAuthorization(this)
+        perPage: Int,
+    ): Page<Auction> =
+        withContext(appDispatchers.io) {
+            val response = httpClient.get("home/auctions") {
+                authDataSource.addAuthorization(this)
 
-            parameter(key = "feed", value = feed.value)
+                parameter(key = "feed", value = feed.value)
+                if (categoryId != null)
+                    parameter(key = "category_id", value = categoryId)
+                parameter(key = "page", value = page)
+                parameter(key = "per_page", value = perPage)
+            }.body<PageResponse<AuctionCardResponse>>()
 
-            if (categoryId != null)
-                parameter(key = "category_id", value = categoryId)
-
-            parameter(key = "page", value = page)
-        }.body<PageResponse<AuctionCardResponse>>()
-
-        response.toDomain(AuctionCardResponse::toDomain)
-    }
+            response.toDomain(AuctionCardResponse::toDomain)
+        }
 
     override suspend fun getHome(categoryId: Long?): Home =
         withContext(appDispatchers.io) {

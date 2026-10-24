@@ -11,11 +11,15 @@ import me.tatarka.inject.annotations.Inject
 class AuctionPager(
     private val repository: HomeRepository,
 ) {
-    fun create(feed: AuctionFeed, categoryId: Long? = null): Pager<Int, Auction> = pagePager { page, _ ->
-        repository.getAuctions(
-            feed = feed,
-            categoryId = categoryId,
-            page = page,
-        )
-    }
+
+    operator fun invoke(feed: AuctionFeed, categoryId: Long? = null): Pager<Int, Auction> =
+        pagePager { page, perPage ->
+            repository.getAuctions(
+                feed = feed,
+                categoryId = categoryId,
+                page = page,
+                perPage = perPage,
+            )
+        }
+
 }

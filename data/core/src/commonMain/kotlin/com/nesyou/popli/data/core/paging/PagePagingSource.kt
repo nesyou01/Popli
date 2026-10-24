@@ -9,12 +9,10 @@ class PagePagingSource<T : Any>(
     private val pageSize: Int = 20,
     private val loadPage: suspend (page: Int, perPage: Int) -> Page<T>,
 ) : PagingSource<Int, T>() {
-    init {
-        require(pageSize in 1..50) { "Page size must be between 1 and 50" }
-    }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> = try {
         val page = loadPage(params.key ?: 1, pageSize)
+
         LoadResult.Page(
             data = page.data,
             prevKey = if (page.currentPage > 1) page.currentPage - 1 else null,

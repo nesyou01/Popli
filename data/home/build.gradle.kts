@@ -8,7 +8,6 @@ plugins {
 kotlin {
     android {
         namespace = "com.nesyou.popli.data.home"
-        withHostTest {}
     }
 
     sourceSets {
@@ -16,6 +15,8 @@ kotlin {
             dependencies {
                 api(projects.data.core)
                 api(projects.domain)
+
+                implementation(libs.paging.common)
 
                 implementation(projects.data.user)
 
