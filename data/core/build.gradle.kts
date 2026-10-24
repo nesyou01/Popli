@@ -14,6 +14,7 @@ kotlin {
         commonMain {
             dependencies {
                 api(projects.domain)
+                api(libs.paging.common)
 
                 api(libs.kotlininject.runtime)
 

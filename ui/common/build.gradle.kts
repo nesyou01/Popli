@@ -12,6 +12,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                api(libs.paging.compose)
+
                 implementation(projects.ui.core)
 
                 implementation(projects.data.core)
