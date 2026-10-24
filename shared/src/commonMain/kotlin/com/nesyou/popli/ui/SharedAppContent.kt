@@ -19,6 +19,7 @@ import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
+import com.slack.circuit.overlay.ContentWithOverlays
 import com.slack.circuit.subcircuit.LocalSubCircuit
 import com.slack.circuit.subcircuit.SubCircuit
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
@@ -52,11 +53,13 @@ class SharedAppContent(
             AppTheme {
                 Surface {
                     CircuitCompositionLocals(circuit) {
-                        NavigableCircuitContent(
-                            navigator = navigator,
-                            navStack = navStack,
-                            decoratorFactory = decoratorFactory,
-                        )
+                        ContentWithOverlays {
+                            NavigableCircuitContent(
+                                navigator = navigator,
+                                navStack = navStack,
+                                decoratorFactory = decoratorFactory,
+                            )
+                        }
                     }
                 }
 

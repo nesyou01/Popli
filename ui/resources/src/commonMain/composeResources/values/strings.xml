@@ -165,4 +165,26 @@
     <string name="days_left">%1$d days left</string>
     <string name="clear_filters">Clear filters</string>
     <string name="pre_owned">Pre-owned</string>
+    <string name="filters">Filters</string>
+    <string name="reset">Reset</string>
+    <string name="price_range">Price range</string>
+    <string name="listing_type">Listing type</string>
+    <string name="location">Location</string>
+    <string name="near_me">Near me</string>
+    <string name="morocco">Morocco</string>
+    <string name="cancel">Cancel</string>
+    <string name="apply_filters">Apply filters</string>
+    <string name="like_new">Like new</string>
+    <string name="good">Good</string>
+    <string name="used">Used</string>
+    <string name="buy_now">Buy now</string>
+    <string name="auction">Auction</string>
+    <string name="price_amount">%1$d MAD</string>
+    <string name="results_count">%1$d results</string>
+    <string name="sort">Sort</string>
+    <string name="recommended">Recommended</string>
+    <string name="price_low_to_high">Price: low to high</string>
+    <string name="price_high_to_low">Price: high to low</string>
+    <string name="size_value">Size %1$s</string>
+    <string name="remove_filter">Remove %1$s</string>
 </resources>

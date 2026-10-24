@@ -10,11 +10,18 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.itemKey
@@ -22,12 +29,12 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.empty_collection
 import com.nesyou.popli.resources.ic_arrow_back
-import com.nesyou.popli.resources.search_in_category
-import com.nesyou.popli.ui.browse.components.AuctionFilters
+import com.nesyou.popli.ui.browse.components.AuctionFilterSelection
+import com.nesyou.popli.ui.browse.components.AuctionFiltersBottomSheet
 import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
+import com.nesyou.popli.ui.browse.components.AuctionListingsToolbar
 import com.nesyou.popli.ui.browse.components.auctionListingsLoadingSkeleton
 import com.nesyou.popli.ui.common.components.AuctionCard
-import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -58,6 +65,20 @@ fun AuctionListingsUi(
     modifier: Modifier = Modifier,
     categoryName: String?
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var sort by rememberSaveable { mutableStateOf(0) }
+    var filters by remember { mutableStateOf(AuctionFilterSelection()) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    if (showFilters) {
+        AuctionFiltersBottomSheet(
+            selection = filters,
+            onDismiss = { showFilters = false },
+            onApply = {
+                filters = it
+                showFilters = false
+            },
+        )
+    }
     val auctions = state.auctions
     val refresh = auctions.loadState.refresh
     val append = auctions.loadState.append
@@ -67,7 +88,11 @@ fun AuctionListingsUi(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = categoryName ?: "")
+                    Text(
+                        text = categoryName ?: "",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                 },
                 navigationIcon = {
                     IconButton(
@@ -90,31 +115,19 @@ fun AuctionListingsUi(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(
-                key = "search",
-                span = { GridItemSpan(maxLineSpan) }
+                key = "toolbar",
+                span = { GridItemSpan(maxLineSpan) },
             ) {
-                SearchTextField(
-                    value = "",
-                    onValueChange = { },
-                    placeholder = stringResource(Res.string.search_in_category, categoryName ?: "")
-                )
-            }
-
-            item(
-                key = "filters",
-                span = { GridItemSpan(maxLineSpan) }
-            ) {
-                AuctionFilters(
-                    size = null,
-                    onSizeChange = { },
-                    condition = null,
-                    onConditionChange = { },
-                    brand = null,
-                    onBrandChange = { },
-                    ascending = true,
-                    onPriceChange = { },
-                    onClear = {
-                    }
+                AuctionListingsToolbar(
+                    categoryName = categoryName.orEmpty(),
+                    query = query,
+                    onQueryChange = { query = it },
+                    resultCount = auctions.itemCount,
+                    selection = filters,
+                    onSelectionChange = { filters = it },
+                    onOpenFilters = { showFilters = true },
+                    sort = sort,
+                    onSortChange = { sort = it },
                 )
             }
 

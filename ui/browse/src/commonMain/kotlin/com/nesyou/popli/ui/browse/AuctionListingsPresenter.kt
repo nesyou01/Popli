@@ -8,6 +8,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.nesyou.popli.data.home.paging.AuctionPager
 import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
+import com.slack.circuit.overlay.LocalOverlayHost
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -25,6 +26,7 @@ class AuctionListingsPresenter(
 
     @Composable
     override fun present(): AuctionListingsState {
+        val overlayHost = LocalOverlayHost.current
         val scope = rememberCoroutineScope()
         val auctions = remember(categoryId, feed, scope) {
             auctionPager(feed = feed, categoryId = categoryId).flow.cachedIn(scope)
