@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -48,14 +49,13 @@ internal fun AuctionListingsToolbar(
     onQueryChange: (String) -> Unit,
     resultCount: Int,
     selection: AuctionFilterSelection,
-    onSelectionChange: (AuctionFilterSelection) -> Unit,
     onOpenFilters: () -> Unit,
     sort: Int,
     onSortChange: (Int) -> Unit,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     val sortOptions =
-        listOf(Res.string.price_low_to_high, Res.string.price_high_to_low)
+        listOf(Res.string.sort, Res.string.price_low_to_high, Res.string.price_high_to_low)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -74,11 +74,11 @@ internal fun AuctionListingsToolbar(
 
             BadgedBox(
                 badge = {
-//                    if (selection.activeCount > 0) {
-//                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
-//                            Text(text = selection.activeCount.toString())
-//                        }
-//                    }
+                    if (selection.activeCount > 0) {
+                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                            Text(text = selection.activeCount.toString())
+                        }
+                    }
                 },
             ) {
                 FilledIconButton(
@@ -135,7 +135,7 @@ internal fun AuctionListingsToolbar(
                         )
 
                         Text(
-                            text = stringResource(if (sort == 0) Res.string.sort else sortOptions[sort]),
+                            text = stringResource(sortOptions[sort]),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
 

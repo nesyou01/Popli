@@ -17,7 +17,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,7 +28,6 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.empty_collection
 import com.nesyou.popli.resources.ic_arrow_back
-import com.nesyou.popli.ui.browse.components.AuctionFilterSelection
 import com.nesyou.popli.ui.browse.components.AuctionFiltersBottomSheet
 import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
 import com.nesyou.popli.ui.browse.components.AuctionListingsToolbar
@@ -65,16 +63,13 @@ fun AuctionListingsUi(
     modifier: Modifier = Modifier,
     categoryName: String?
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var sort by rememberSaveable { mutableStateOf(0) }
-    var filters by remember { mutableStateOf(AuctionFilterSelection()) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     if (showFilters) {
         AuctionFiltersBottomSheet(
-            selection = filters,
+            selection = state.filters,
             onDismiss = { showFilters = false },
             onApply = {
-                filters = it
+                state.eventSink(AuctionListingsEvent.FiltersChanged(it))
                 showFilters = false
             },
         )
@@ -120,14 +115,13 @@ fun AuctionListingsUi(
             ) {
                 AuctionListingsToolbar(
                     categoryName = categoryName.orEmpty(),
-                    query = query,
-                    onQueryChange = { query = it },
+                    query = state.query,
+                    onQueryChange = { state.eventSink(AuctionListingsEvent.QueryChanged(it)) },
                     resultCount = auctions.itemCount,
-                    selection = filters,
-                    onSelectionChange = { filters = it },
+                    selection = state.filters,
                     onOpenFilters = { showFilters = true },
-                    sort = sort,
-                    onSortChange = { sort = it },
+                    sort = state.sort,
+                    onSortChange = { state.eventSink(AuctionListingsEvent.SortChanged(it)) },
                 )
             }
 

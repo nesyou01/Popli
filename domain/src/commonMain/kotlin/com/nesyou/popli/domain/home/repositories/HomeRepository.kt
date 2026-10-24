@@ -2,6 +2,7 @@ package com.nesyou.popli.domain.home.repositories
 
 import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.AuctionFeed
+import com.nesyou.popli.domain.home.models.AuctionFilters
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.models.ImmutableList
@@ -14,6 +15,7 @@ interface HomeRepository {
     suspend fun getAuctions(
         feed: AuctionFeed,
         categoryId: Long? = null,
+        filters: AuctionFilters = AuctionFilters(),
         page: Int,
         perPage: Int,
     ): Page<Auction>

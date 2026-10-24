@@ -11,6 +11,7 @@ import com.nesyou.popli.data.home.responses.HomeResponse
 import com.nesyou.popli.data.home.sources.CategoryDataSource
 import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.AuctionFeed
+import com.nesyou.popli.domain.home.models.AuctionFilters
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.repositories.HomeRepository
@@ -39,6 +40,7 @@ class HomeRepositoryImpl(
     override suspend fun getAuctions(
         feed: AuctionFeed,
         categoryId: Long?,
+        filters: AuctionFilters,
         page: Int,
         perPage: Int,
     ): Page<Auction> =
@@ -49,6 +51,12 @@ class HomeRepositoryImpl(
                 parameter(key = "feed", value = feed.value)
                 if (categoryId != null)
                     parameter(key = "category_id", value = categoryId)
+                filters.search?.let { parameter(key = "search", value = it) }
+                filters.minimumPriceMinor?.let { parameter(key = "min_price_minor", value = it) }
+                filters.maximumPriceMinor?.let { parameter(key = "max_price_minor", value = it) }
+                filters.condition?.let { parameter(key = "condition", value = it) }
+                filters.endingInMinutes?.let { parameter(key = "ending_in_minutes", value = it) }
+                filters.sort?.let { parameter(key = "sort", value = it) }
                 parameter(key = "page", value = page)
                 parameter(key = "per_page", value = perPage)
             }.body<PageResponse<AuctionCardResponse>>()

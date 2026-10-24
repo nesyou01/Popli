@@ -187,4 +187,9 @@
     <string name="price_high_to_low">Price: high to low</string>
     <string name="size_value">Size %1$s</string>
     <string name="remove_filter">Remove %1$s</string>
+    <string name="ending_within">Ending within</string>
+    <string name="any_time">Any time</string>
+    <string name="within_minutes">%1$d min</string>
+    <string name="within_hours">%1$d h</string>
+    <string name="all_options">All</string>
 </resources>
