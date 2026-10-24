@@ -8,28 +8,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.itemKey
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.empty_collection
 import com.nesyou.popli.resources.ic_arrow_back
-import com.nesyou.popli.resources.new_label
-import com.nesyou.popli.resources.result_count
 import com.nesyou.popli.resources.search_in_category
 import com.nesyou.popli.ui.browse.components.AuctionFilters
+import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
 import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
@@ -45,7 +40,11 @@ import org.jetbrains.compose.resources.stringResource
 class AuctionListingsUiFactory : Ui.Factory {
     override fun create(screen: Screen, context: CircuitContext): Ui<*>? = when (screen) {
         is AuctionListingsScreen -> ui<AuctionListingsState> { state, modifier ->
-            AuctionListingsUi(state = state, modifier = modifier)
+            AuctionListingsUi(
+                state = state,
+                modifier = modifier,
+                categoryName = screen.category
+            )
         }
 
         else -> null
@@ -53,32 +52,21 @@ class AuctionListingsUiFactory : Ui.Factory {
 }
 
 @Composable
-fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var brand by rememberSaveable { mutableStateOf<String?>(null) }
-    var ascending by rememberSaveable { mutableStateOf(false) }
-    var size by rememberSaveable { mutableStateOf<String?>(null) }
-    var condition by rememberSaveable { mutableStateOf<String?>(null) }
-    val newCondition = stringResource(Res.string.new_label)
-    val auctions = sampleAuctions.filter {
-        (it.title.contains(query, ignoreCase = true) || it.seller.contains(
-            query,
-            ignoreCase = true
-        )) &&
-                (brand == null || it.title.startsWith(brand!!)) &&
-                (size == null || size == (38 + it.id % 7).toString()) &&
-                (condition == null || (condition == newCondition) == (it.isNew || it.id % 2 == 0))
-    }.let { if (ascending) it.sortedBy { auction -> auction.price } else it }
+fun AuctionListingsUi(
+    state: AuctionListingsState,
+    modifier: Modifier = Modifier,
+    categoryName: String?
+) {
+    val auctions = state.auctions
+    val refresh = auctions.loadState.refresh
+    val append = auctions.loadState.append
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        state.category,
-                        style = MaterialTheme.typography.headlineSmall
-                    )
+                    Text(text = categoryName ?: "")
                 },
                 navigationIcon = {
                     IconButton(
@@ -86,28 +74,28 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = stringResource(Res.string.back)
+                            contentDescription = stringResource(Res.string.back),
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(
                 key = "search",
                 span = { GridItemSpan(maxLineSpan) }
             ) {
                 SearchTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(Res.string.search_in_category, state.category)
+                    value = "",
+                    onValueChange = { },
+                    placeholder = stringResource(Res.string.search_in_category, categoryName ?: "")
                 )
             }
 
@@ -116,52 +104,65 @@ fun AuctionListingsUi(state: AuctionListingsState, modifier: Modifier = Modifier
                 span = { GridItemSpan(maxLineSpan) }
             ) {
                 AuctionFilters(
-                    size = size,
-                    onSizeChange = { size = it },
-                    condition = condition,
-                    onConditionChange = { condition = it },
-                    brand = brand,
-                    onBrandChange = { brand = it },
-                    ascending = ascending,
-                    onPriceChange = { ascending = !ascending },
+                    size = null,
+                    onSizeChange = { },
+                    condition = null,
+                    onConditionChange = { },
+                    brand = null,
+                    onBrandChange = { },
+                    ascending = true,
+                    onPriceChange = { },
                     onClear = {
-                        brand = null; size = null; condition = null; ascending = false; query = ""
                     }
                 )
             }
 
-            item(
-                key = "count",
-                span = { GridItemSpan(maxLineSpan) }
-            ) {
-                Text(
-                    text = stringResource(Res.string.result_count, auctions.size),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
             items(
-                items = auctions,
-                key = { it.id }
-            ) { auction ->
-                AuctionCard(
-                    auction = auction.toAuction(
-                        imageUrl = Res.getUri("drawable/sneaker_reel.jpg")
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    explore = true
-                )
+                count = auctions.itemCount,
+                key = auctions.itemKey { it.id },
+                contentType = { "auction" },
+            ) { index ->
+                auctions[index]?.let { auction ->
+                    AuctionCard(
+                        auction = auction,
+                        modifier = Modifier.fillMaxWidth(),
+                        explore = true,
+                    )
+                }
             }
 
-            if (auctions.isEmpty()) {
+            if (refresh is LoadState.Loading || refresh is LoadState.Error) {
+                item(
+                    key = "refresh",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    AuctionListingsLoadState(
+                        loadState = refresh,
+                        onRetry = auctions::retry,
+                    )
+                }
+            } else if (auctions.itemCount == 0) {
                 item(
                     key = "empty",
-                    span = { GridItemSpan(maxLineSpan) }
+                    span = { GridItemSpan(maxLineSpan) },
                 ) {
                     Text(
                         text = stringResource(Res.string.empty_collection),
-                        modifier = Modifier.padding(vertical = 32.dp)
+                        modifier = Modifier.padding(vertical = 32.dp),
+                    )
+                }
+            }
+
+            if (refresh is LoadState.NotLoading &&
+                (append is LoadState.Loading || append is LoadState.Error)
+            ) {
+                item(
+                    key = "append",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    AuctionListingsLoadState(
+                        loadState = append,
+                        onRetry = auctions::retry,
                     )
                 }
             }

@@ -15,11 +15,20 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ending_soon
 import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.common.components.Heading
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun EndingSoonSection(auctions: ImmutableList<Auction>, onSeeAllClicked: () -> Unit) {
+internal fun EndingSoonSection(
+    auctions: ImmutableList<Auction>,
+    onSeeAllClicked: (title: String) -> Unit
+) {
+    val title = stringResource(Res.string.ending_soon)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Heading(title = Res.string.ending_soon, clock = true, onSeeAllClicked = onSeeAllClicked)
+        Heading(
+            title = title,
+            clock = true,
+            onSeeAllClicked = { onSeeAllClicked(title) }
+        )
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),

@@ -16,7 +16,7 @@ kotlin {
                 api(projects.data.core)
                 api(projects.domain)
 
-                implementation(libs.paging.common)
+                api(libs.paging.common)
 
                 implementation(projects.data.user)
 

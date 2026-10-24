@@ -76,7 +76,13 @@ class HomePresenter(
                 HomeEvent.Retry -> attempt++
 
                 is HomeEvent.SeeAllAuctions ->
-                    navigator.goTo(AuctionListingsScreen())
+                    navigator.goTo(
+                        AuctionListingsScreen(
+                            category = event.name,
+                            categoryId = categoryId,
+                            feed = event.feed,
+                        )
+                    )
             }
         }
     }

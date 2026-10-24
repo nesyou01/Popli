@@ -83,6 +83,7 @@
     <string name="item_count">%1$d items</string>
     <string name="no_results">No finds yet. Try another search or category.</string>
     <string name="retry">Retry</string>
+    <string name="auctions_load_failed">Could not load auctions. Please try again.</string>
     <string name="items_for_sale">Items for sale</string>
     <string name="items_sold">Items sold</string>
     <string name="followers">Followers</string>

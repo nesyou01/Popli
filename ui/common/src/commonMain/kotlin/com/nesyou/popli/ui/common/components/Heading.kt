@@ -21,13 +21,12 @@ import com.nesyou.popli.resources.ic_clock
 import com.nesyou.popli.resources.live_badge
 import com.nesyou.popli.resources.see_all
 import com.nesyou.popli.ui.core.mutedClickable
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun Heading(
-    title: StringResource,
+    title: String,
     isLive: Boolean = false,
     clock: Boolean = false,
     onSeeAllClicked: () -> Unit = {}
@@ -47,7 +46,7 @@ fun Heading(
         }
 
         Text(
-            stringResource(title),
+            title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )

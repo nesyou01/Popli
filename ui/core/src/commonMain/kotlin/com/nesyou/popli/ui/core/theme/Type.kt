@@ -31,7 +31,7 @@ val Typography: Typography
         ).run {
             copy(
                 titleLarge = titleLarge.copy(
-                    fontSize = 20.0.sp
+                    fontWeight = FontWeight.Bold
                 ),
                 labelLarge = labelLarge.copy(
                     fontSize = 16.5.sp,

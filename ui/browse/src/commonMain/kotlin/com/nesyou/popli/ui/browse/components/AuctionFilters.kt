@@ -61,7 +61,7 @@ internal fun AuctionFilters(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterChip(
-            selected = brand != null || ascending || size != null || condition != null,
+            selected = false,
             onClick = onClear,
             label = {
                 Text(
@@ -119,7 +119,7 @@ internal fun AuctionFilters(
         )
 
         FilterChip(
-            selected = ascending,
+            selected = false,
             onClick = onPriceChange,
             label = {
                 Text(

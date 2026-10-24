@@ -70,7 +70,7 @@ internal fun ListingSection(
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Heading(title = title)
+        Heading(title = stringResource(title))
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -96,7 +96,7 @@ internal fun CategoryGrid(
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Heading(title = Res.string.shop_by_category)
+        Heading(title = stringResource(Res.string.shop_by_category))
 
         FlowRow(
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -139,7 +139,7 @@ internal fun CategoryGrid(
 @Composable
 internal fun TopSellers(sellers: ImmutableList<Seller>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Heading(title = Res.string.top_sellers)
+        Heading(title = stringResource(Res.string.top_sellers))
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),

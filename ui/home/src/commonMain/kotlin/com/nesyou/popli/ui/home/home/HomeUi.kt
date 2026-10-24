@@ -65,7 +65,14 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                     ) {
                         AuctionGrid(
                             auctions = data.auctionsForYou,
-                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions(AuctionFeed.ForYou)) }
+                            onSeeAllClicked = {
+                                state.eventSink(
+                                    HomeEvent.SeeAllAuctions(
+                                        AuctionFeed.ForYou,
+                                        it
+                                    )
+                                )
+                            }
                         )
                     }
                 }
@@ -77,7 +84,14 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                     ) {
                         EndingSoonSection(
                             auctions = data.endingSoon,
-                            onSeeAllClicked = { state.eventSink(HomeEvent.SeeAllAuctions(AuctionFeed.EndingSoon)) }
+                            onSeeAllClicked = {
+                                state.eventSink(
+                                    HomeEvent.SeeAllAuctions(
+                                        AuctionFeed.EndingSoon,
+                                        it
+                                    )
+                                )
+                            }
                         )
                     }
                 }

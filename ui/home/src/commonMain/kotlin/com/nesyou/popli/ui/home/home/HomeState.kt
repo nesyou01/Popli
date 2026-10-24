@@ -24,6 +24,6 @@ data class HomeState(
 sealed interface HomeEvent : CircuitUiEvent {
     data class CategorySelected(val id: Long?) : HomeEvent
 
-    data class SeeAllAuctions(val feed: AuctionFeed) : HomeEvent
+    data class SeeAllAuctions(val feed: AuctionFeed, val name: String) : HomeEvent
     data object Retry : HomeEvent
 }

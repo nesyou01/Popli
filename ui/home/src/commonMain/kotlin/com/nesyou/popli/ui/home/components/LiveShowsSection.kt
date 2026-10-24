@@ -50,7 +50,7 @@ internal fun LiveShowsSection(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Heading(
-            title = if (recommended) Res.string.recommended_live_shows else Res.string.live_now,
+            title = stringResource(if (recommended) Res.string.recommended_live_shows else Res.string.live_now),
             isLive = !recommended
         )
 

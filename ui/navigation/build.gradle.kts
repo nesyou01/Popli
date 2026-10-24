@@ -13,6 +13,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                implementation(projects.domain)
                 implementation(libs.circuit.runtime)
                 implementation(libs.kotlinx.serialization)
             }

@@ -13,18 +13,21 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.auctions_for_you
 import com.nesyou.popli.ui.common.components.AuctionCard
 import com.nesyou.popli.ui.common.components.Heading
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AuctionGrid(
     auctions: ImmutableList<Auction>,
-    onSeeAllClicked: () -> Unit
+    onSeeAllClicked: (title: String) -> Unit
 ) {
+    val title = stringResource(Res.string.auctions_for_you)
+
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Heading(
-            title = Res.string.auctions_for_you,
-            onSeeAllClicked = onSeeAllClicked
+            title = title,
+            onSeeAllClicked = { onSeeAllClicked(title) }
         )
 
         FlowRow(

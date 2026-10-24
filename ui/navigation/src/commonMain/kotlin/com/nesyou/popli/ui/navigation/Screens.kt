@@ -1,5 +1,6 @@
 package com.nesyou.popli.ui.navigation
 
+import com.nesyou.popli.domain.home.models.AuctionFeed
 import kotlinx.serialization.Serializable
 
 //
@@ -43,4 +44,8 @@ data object ProfileScreen : AppScreen
 
 
 @Serializable
-data class AuctionListingsScreen(val category: String = "Sneakers") : AppScreen
+data class AuctionListingsScreen(
+    val category: String? = null,
+    val categoryId: Long? = null,
+    val feed: AuctionFeed = AuctionFeed.ForYou,
+) : AppScreen
