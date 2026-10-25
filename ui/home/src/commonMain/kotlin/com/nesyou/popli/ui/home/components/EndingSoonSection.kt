@@ -20,6 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun EndingSoonSection(
     auctions: ImmutableList<Auction>,
+    onAuctionClick: (Long) -> Unit,
     onSeeAllClicked: (title: String) -> Unit
 ) {
     val title = stringResource(Res.string.ending_soon)
@@ -40,6 +41,7 @@ internal fun EndingSoonSection(
             ) { auction ->
                 AuctionCard(
                     auction = auction,
+                    onClick = { onAuctionClick(auction.id) },
                     modifier = Modifier.width(150.dp),
                     compact = true
                 )

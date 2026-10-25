@@ -73,6 +73,7 @@ class HomePresenter(
                 is HomeEvent.CategorySelected ->
                     categoryId = event.id
 
+                is HomeEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(event.id))
                 HomeEvent.Retry -> attempt++
 
                 is HomeEvent.SeeAllAuctions ->

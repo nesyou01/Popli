@@ -113,6 +113,7 @@ fun AuctionListingsUi(
                         auction = auction,
                         modifier = Modifier.fillMaxWidth(),
                         explore = true,
+                        onClick = { state.eventSink(AuctionListingsEvent.OpenAuction(auction.id)) },
                     )
                 }
             }

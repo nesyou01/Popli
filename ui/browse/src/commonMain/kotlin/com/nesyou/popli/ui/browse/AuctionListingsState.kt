@@ -26,5 +26,7 @@ sealed interface AuctionListingsEvent : CircuitUiEvent {
 
     data object ShowFilters : AuctionListingsEvent
 
+    data class OpenAuction(val id: Long) : AuctionListingsEvent
+
     data object Back : AuctionListingsEvent
 }

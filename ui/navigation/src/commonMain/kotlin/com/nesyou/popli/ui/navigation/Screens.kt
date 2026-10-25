@@ -49,3 +49,6 @@ data class AuctionListingsScreen(
     val categoryId: Long? = null,
     val feed: AuctionFeed = AuctionFeed.ForYou,
 ) : AppScreen
+
+@Serializable
+data class AuctionDetailsScreen(val auctionId: Long) : AppScreen

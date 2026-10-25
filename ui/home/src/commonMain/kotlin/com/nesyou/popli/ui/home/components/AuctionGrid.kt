@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun AuctionGrid(
     auctions: ImmutableList<Auction>,
+    onAuctionClick: (Long) -> Unit,
     onSeeAllClicked: (title: String) -> Unit
 ) {
     val title = stringResource(Res.string.auctions_for_you)
@@ -38,6 +39,7 @@ internal fun AuctionGrid(
             auctions.forEach { auction ->
                 AuctionCard(
                     auction = auction,
+                    onClick = { onAuctionClick(auction.id) },
                     modifier = Modifier.weight(1f),
                 )
             }

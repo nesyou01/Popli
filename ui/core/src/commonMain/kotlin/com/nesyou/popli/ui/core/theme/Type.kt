@@ -30,6 +30,9 @@ val Typography: Typography
             fontFamily = InterFontFamily
         ).run {
             copy(
+                bodyMedium = bodyMedium.copy(
+                    fontSize = 13.sp
+                ),
                 titleLarge = titleLarge.copy(
                     fontWeight = FontWeight.Bold
                 ),

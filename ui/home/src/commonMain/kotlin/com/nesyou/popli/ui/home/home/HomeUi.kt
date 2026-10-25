@@ -64,6 +64,7 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                         contentType = "AuctionGrid"
                     ) {
                         AuctionGrid(
+                            onAuctionClick = { state.eventSink(HomeEvent.OpenAuction(it)) },
                             auctions = data.auctionsForYou,
                             onSeeAllClicked = {
                                 state.eventSink(
@@ -83,6 +84,7 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                         contentType = "EndingSoonSection"
                     ) {
                         EndingSoonSection(
+                            onAuctionClick = { state.eventSink(HomeEvent.OpenAuction(it)) },
                             auctions = data.endingSoon,
                             onSeeAllClicked = {
                                 state.eventSink(
