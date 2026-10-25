@@ -10,14 +10,25 @@ import com.slack.circuit.overlay.OverlayNavigator
 // Created by Youness Lagmah on 10/24/26.
 //
 
-object AuctionFiltersOverlay : Overlay<Unit> {
+
+sealed interface AuctionFiltersOverlayEvent {
+    data object Dismiss : AuctionFiltersOverlayEvent
+    data class Apply(
+        val selection: AuctionFilterSelection
+    ) : AuctionFiltersOverlayEvent
+}
+
+data class AuctionFiltersOverlay(
+    private val selection: AuctionFilterSelection
+) : Overlay<AuctionFiltersOverlayEvent> {
+
 
     @Composable
-    override fun Content(navigator: OverlayNavigator<Unit>) {
+    override fun Content(navigator: OverlayNavigator<AuctionFiltersOverlayEvent>) {
         AuctionFiltersBottomSheet(
-            selection = AuctionFilterSelection(),
-            onDismiss = { },
-            onApply = { },
+            selection = selection,
+            onDismiss = { navigator.finish(AuctionFiltersOverlayEvent.Dismiss) },
+            onApply = { navigator.finish(AuctionFiltersOverlayEvent.Apply(it)) },
         )
     }
 

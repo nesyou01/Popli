@@ -10,17 +10,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.itemKey
@@ -28,7 +22,6 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.empty_collection
 import com.nesyou.popli.resources.ic_arrow_back
-import com.nesyou.popli.ui.browse.components.AuctionFiltersBottomSheet
 import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
 import com.nesyou.popli.ui.browse.components.AuctionListingsToolbar
 import com.nesyou.popli.ui.browse.components.auctionListingsLoadingSkeleton
@@ -63,17 +56,6 @@ fun AuctionListingsUi(
     modifier: Modifier = Modifier,
     categoryName: String?
 ) {
-    var showFilters by rememberSaveable { mutableStateOf(false) }
-    if (showFilters) {
-        AuctionFiltersBottomSheet(
-            selection = state.filters,
-            onDismiss = { showFilters = false },
-            onApply = {
-                state.eventSink(AuctionListingsEvent.FiltersChanged(it))
-                showFilters = false
-            },
-        )
-    }
     val auctions = state.auctions
     val refresh = auctions.loadState.refresh
     val append = auctions.loadState.append
@@ -83,11 +65,7 @@ fun AuctionListingsUi(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = categoryName ?: "",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Text(text = categoryName ?: "")
                 },
                 navigationIcon = {
                     IconButton(
@@ -118,9 +96,9 @@ fun AuctionListingsUi(
                     query = state.query,
                     onQueryChange = { state.eventSink(AuctionListingsEvent.QueryChanged(it)) },
                     resultCount = auctions.itemCount,
-                    selection = state.filters,
-                    onOpenFilters = { showFilters = true },
+                    onOpenFilters = { state.eventSink(AuctionListingsEvent.ShowFilters) },
                     sort = state.sort,
+                    activeFilters = state.activeFilters,
                     onSortChange = { state.eventSink(AuctionListingsEvent.SortChanged(it)) },
                 )
             }

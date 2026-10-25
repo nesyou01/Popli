@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -28,16 +26,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.home.models.AuctionSort
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.filters
+import com.nesyou.popli.resources.ic_arrow_down
+import com.nesyou.popli.resources.ic_arrow_up
 import com.nesyou.popli.resources.ic_arrow_up_down
 import com.nesyou.popli.resources.ic_chevron_right
 import com.nesyou.popli.resources.ic_sliders_horizontal
+import com.nesyou.popli.resources.ic_star
 import com.nesyou.popli.resources.price_high_to_low
 import com.nesyou.popli.resources.price_low_to_high
+import com.nesyou.popli.resources.recommended
 import com.nesyou.popli.resources.results_count
 import com.nesyou.popli.resources.search_in_category
 import com.nesyou.popli.resources.sort
+import com.nesyou.popli.ui.core.components.AppDropdownMenu
+import com.nesyou.popli.ui.core.components.AppDropdownMenuItem
 import com.nesyou.popli.ui.core.components.SearchTextField
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,14 +53,14 @@ internal fun AuctionListingsToolbar(
     query: String,
     onQueryChange: (String) -> Unit,
     resultCount: Int,
-    selection: AuctionFilterSelection,
+    activeFilters: Int,
     onOpenFilters: () -> Unit,
-    sort: Int,
-    onSortChange: (Int) -> Unit,
+    sort: AuctionSort?,
+    onSortChange: (AuctionSort?) -> Unit,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     val sortOptions =
-        listOf(Res.string.sort, Res.string.price_low_to_high, Res.string.price_high_to_low)
+        listOf(null, *AuctionSort.entries.toTypedArray())
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -74,9 +79,11 @@ internal fun AuctionListingsToolbar(
 
             BadgedBox(
                 badge = {
-                    if (selection.activeCount > 0) {
-                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                            Text(text = selection.activeCount.toString())
+                    if (activeFilters > 0) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(text = activeFilters.toString())
                         }
                     }
                 },
@@ -135,7 +142,7 @@ internal fun AuctionListingsToolbar(
                         )
 
                         Text(
-                            text = stringResource(sortOptions[sort]),
+                            text = stringResource(sort.label),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
 
@@ -149,11 +156,23 @@ internal fun AuctionListingsToolbar(
                     }
                 }
 
-                DropdownMenu(expanded = sortExpanded, onDismissRequest = { sortExpanded = false }) {
-                    sortOptions.forEachIndexed { index, label ->
-                        DropdownMenuItem(
-                            text = { Text(text = stringResource(label)) },
-                            onClick = { onSortChange(index); sortExpanded = false },
+                AppDropdownMenu(
+                    expanded = sortExpanded,
+                    onDismissRequest = { sortExpanded = false },
+                ) {
+                    sortOptions.forEach { option ->
+                        AppDropdownMenuItem(
+                            text = stringResource(option.dropdownItemLabel),
+                            selected = option == sort,
+                            leadingIcon = when (option) {
+                                null -> Res.drawable.ic_star
+                                AuctionSort.PriceAscending -> Res.drawable.ic_arrow_up
+                                AuctionSort.PriceDescending -> Res.drawable.ic_arrow_down
+                            },
+                            onClick = {
+                                onSortChange(option)
+                                sortExpanded = false
+                            },
                         )
                     }
                 }
@@ -161,3 +180,18 @@ internal fun AuctionListingsToolbar(
         }
     }
 }
+
+private val AuctionSort?.label
+    get() = when (this) {
+        null -> Res.string.sort
+        AuctionSort.PriceAscending -> Res.string.price_low_to_high
+        AuctionSort.PriceDescending -> Res.string.price_high_to_low
+    }
+
+private val AuctionSort?.dropdownItemLabel
+    get() = when (this) {
+        null -> Res.string.recommended
+        AuctionSort.PriceAscending -> Res.string.price_low_to_high
+        AuctionSort.PriceDescending -> Res.string.price_high_to_low
+    }
+

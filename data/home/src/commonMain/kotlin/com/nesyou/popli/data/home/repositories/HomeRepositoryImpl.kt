@@ -54,9 +54,9 @@ class HomeRepositoryImpl(
                 filters.search?.let { parameter(key = "search", value = it) }
                 filters.minimumPriceMinor?.let { parameter(key = "min_price_minor", value = it) }
                 filters.maximumPriceMinor?.let { parameter(key = "max_price_minor", value = it) }
-                filters.condition?.let { parameter(key = "condition", value = it) }
+                filters.condition?.let { parameter(key = "condition", value = it.value) }
                 filters.endingInMinutes?.let { parameter(key = "ending_in_minutes", value = it) }
-                filters.sort?.let { parameter(key = "sort", value = it) }
+                filters.sort?.let { parameter(key = "sort", value = it.value) }
                 parameter(key = "page", value = page)
                 parameter(key = "per_page", value = perPage)
             }.body<PageResponse<AuctionCardResponse>>()

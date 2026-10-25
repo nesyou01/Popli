@@ -192,4 +192,5 @@
     <string name="within_minutes">%1$d min</string>
     <string name="within_hours">%1$d h</string>
     <string name="all_options">All</string>
+    <string name="fair">Fair</string>
 </resources>

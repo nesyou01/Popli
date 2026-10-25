@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.home.models.ProductCondition
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_options
 import com.nesyou.popli.resources.any_time
@@ -42,6 +43,7 @@ import com.nesyou.popli.resources.apply_filters
 import com.nesyou.popli.resources.cancel
 import com.nesyou.popli.resources.condition
 import com.nesyou.popli.resources.ending_within
+import com.nesyou.popli.resources.fair
 import com.nesyou.popli.resources.filters
 import com.nesyou.popli.resources.good
 import com.nesyou.popli.resources.like_new
@@ -60,12 +62,12 @@ import org.jetbrains.compose.resources.stringResource
 data class AuctionFilterSelection(
     val minimumPrice: Float = 0f,
     val maximumPrice: Float = 5000f,
-    val condition: Int = 0,
+    val condition: ProductCondition? = null,
     val endingInMinutes: Int? = null,
 ) {
     val activeCount: Int
         get() = (if (minimumPrice > 0f || maximumPrice < 5000f) 1 else 0) +
-                (if (condition != 0) 1 else 0) +
+                (if (condition != null) 1 else 0) +
                 (if (endingInMinutes != null) 1 else 0)
 }
 
@@ -190,20 +192,22 @@ internal fun AuctionFiltersBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(top = 18.dp)
                     ) {
-                        listOf(
-                            Res.string.all_options,
-                            Res.string.new_label,
-                            Res.string.like_new,
-                            Res.string.good,
-                            Res.string.used
-                        )
-                            .forEachIndexed { index, label ->
-                                OptionChip(
-                                    label = stringResource(label),
-                                    selected = draft.condition == index,
-                                    onClick = { draft = draft.copy(condition = index) },
-                                )
-                            }
+                        listOf(null, *ProductCondition.entries.toTypedArray()).forEach { condition ->
+                            OptionChip(
+                                label = stringResource(
+                                    when (condition) {
+                                        null -> Res.string.all_options
+                                        ProductCondition.New -> Res.string.new_label
+                                        ProductCondition.LikeNew -> Res.string.like_new
+                                        ProductCondition.Good -> Res.string.good
+                                        ProductCondition.Fair -> Res.string.fair
+                                        ProductCondition.Used -> Res.string.used
+                                    }
+                                ),
+                                selected = draft.condition == condition,
+                                onClick = { draft = draft.copy(condition = condition) },
+                            )
+                        }
                     }
                 }
             }
