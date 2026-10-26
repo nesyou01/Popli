@@ -20,11 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,14 +36,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.gallery_photo
 import com.nesyou.popli.resources.ic_arrow_back
 import com.nesyou.popli.resources.ic_heart
-import com.nesyou.popli.resources.ic_more_horizontal
 import com.nesyou.popli.resources.ic_share_nodes
 import com.nesyou.popli.resources.share
 import com.nesyou.popli.ui.core.components.AsyncImage
@@ -109,40 +105,6 @@ internal fun DetailAvatar(name: String, large: Boolean = false, avatarUrl: Strin
 }
 
 @Composable
-internal fun DetailInfo(
-    icon: DrawableResource,
-    title: String,
-    subtitle: String,
-    card: Boolean = false,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color =
-            if (card) MaterialTheme.colorScheme.surfaceContainerLow
-            else MaterialTheme.colorScheme.surface,
-        border =
-            if (card)
-                BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f),
-                )
-            else null,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            DetailIcon(resource = icon)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = title, style = MaterialTheme.typography.titleSmall)
-                DetailCaption(text = subtitle)
-            }
-        }
-    }
-}
-
-@Composable
 internal fun DetailGallery(photos: List<String>, selected: Int, onSelected: (Int) -> Unit) {
     val photoIndex = selected.coerceIn(0, photos.lastIndex.coerceAtLeast(0))
 
@@ -197,45 +159,6 @@ internal fun DetailGallery(photos: List<String>, selected: Int, onSelected: (Int
 }
 
 @Composable
-internal fun DetailQuestion(name: String, question: String, answer: String, time: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DetailAvatar(name = name)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = name, style = MaterialTheme.typography.labelLarge)
-                    DetailCaption(text = time)
-                }
-                Text(text = question, style = MaterialTheme.typography.bodyMedium)
-            }
-            Icon(
-                painter = painterResource(Res.drawable.ic_more_horizontal),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        Row(
-            modifier = Modifier.padding(start = 38.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            DetailAvatar(name = "sneakerz")
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(
-                    text = "sneakerz ✓",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                DetailCaption(text = answer)
-            }
-        }
-    }
-}
-
-@Composable
 internal fun DetailSection(
     spaceBetween: Dp = 8.dp,
     content: @Composable ColumnScope.() -> Unit
@@ -250,54 +173,6 @@ internal fun DetailSection(
         modifier = Modifier.padding(horizontal = 20.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f),
     )
-}
-
-@Composable
-internal fun TrustBadge(
-    icon: DrawableResource,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedCard(
-        modifier = modifier,
-        colors =
-            CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.small
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 3.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            DetailIcon(resource = icon)
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(vertical = 2.dp)
-            )
-
-            Text(
-                text = subtitle,
-                style =
-                    MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Normal,
-                    ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Medium
-            )
-        }
-    }
 }
 
 @Composable
