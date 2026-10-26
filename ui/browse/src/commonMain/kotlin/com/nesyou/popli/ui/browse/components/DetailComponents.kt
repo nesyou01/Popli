@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.auction_title
 import com.nesyou.popli.resources.back
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.gallery_photo
@@ -98,15 +97,10 @@ internal fun DetailCaption(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun DetailAvatar(name: String, large: Boolean = false) {
+internal fun DetailAvatar(name: String, large: Boolean = false, avatarUrl: String? = null) {
     Surface(shape = CircleShape, modifier = Modifier.size(if (large) 58.dp else 30.dp)) {
         AsyncImage(
-            model =
-                when (name) {
-                    "layla.ma" -> "https://i.pravatar.cc/120?img=47"
-                    "casablanca.sneaks" -> "https://i.pravatar.cc/120?img=13"
-                    else -> "https://i.pravatar.cc/120?img=12"
-                },
+            model = avatarUrl,
             modifier = Modifier.fillMaxSize(),
             contentDescription = name,
             contentScale = ContentScale.Crop,
@@ -149,21 +143,15 @@ internal fun DetailInfo(
 }
 
 @Composable
-internal fun DetailGallery(selected: Int, onSelected: (Int) -> Unit) {
-    val photos =
-        listOf(
-            "https://images.stockx.com/images/Air-Jordan-4-Retro-White-Thunder-Product.jpg?fit=fill&bg=F3F3F3&w=1200&q=85"
-        ) +
-                listOf("01", "07", "13", "19", "25").map { angle ->
-                    "https://images.stockx.com/360/Air-Jordan-4-Retro-White-Thunder/Images/Air-Jordan-4-Retro-White-Thunder/Lv2/img$angle.jpg?w=1200&q=85"
-                }
+internal fun DetailGallery(photos: List<String>, selected: Int, onSelected: (Int) -> Unit) {
+    val photoIndex = selected.coerceIn(0, photos.lastIndex.coerceAtLeast(0))
 
     Box {
         AsyncImage(
-            model = photos[selected],
+            model = photos.getOrNull(photoIndex),
             contentDescription =
-                stringResource(Res.string.gallery_photo, selected + 1, photos.size),
-            contentScale = ContentScale.Fit,
+                stringResource(Res.string.gallery_photo, if (photos.isEmpty()) 0 else photoIndex + 1, photos.size),
+            contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
 
@@ -173,7 +161,7 @@ internal fun DetailGallery(selected: Int, onSelected: (Int) -> Unit) {
             color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = .8f),
         ) {
             Text(
-                text = "${selected + 1}/${photos.size}",
+                text = "${if (photos.isEmpty()) 0 else photoIndex + 1}/${photos.size}",
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 style = MaterialTheme.typography.labelMedium,
@@ -190,7 +178,7 @@ internal fun DetailGallery(selected: Int, onSelected: (Int) -> Unit) {
                 onClick = { onSelected(index) },
                 shape = MaterialTheme.shapes.extraSmall,
                 border =
-                    if (selected == index)
+                    if (photoIndex == index)
                         BorderStroke(width = 1.5.dp, color = MaterialTheme.colorScheme.primary)
                     else null,
                 modifier = Modifier.size(61.dp),
@@ -201,7 +189,7 @@ internal fun DetailGallery(selected: Int, onSelected: (Int) -> Unit) {
                         stringResource(Res.string.gallery_photo, index + 1, photos.size),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
-                        .padding(if (selected == index) 3.dp else 0.dp),
+                        .padding(if (photoIndex == index) 3.dp else 0.dp),
                 )
             }
         }
@@ -313,13 +301,13 @@ internal fun TrustBadge(
 }
 
 @Composable
-internal fun BidRow(name: String, amount: Int, time: String) {
+internal fun BidRow(name: String, amount: String, time: String, avatarUrl: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        DetailAvatar(name = name)
+        DetailAvatar(name = name, avatarUrl = avatarUrl)
         Text(
             text = name,
             modifier = Modifier.weight(1f),
@@ -328,7 +316,7 @@ internal fun BidRow(name: String, amount: Int, time: String) {
             overflow = TextOverflow.Ellipsis,
             fontWeight = FontWeight.Medium
         )
-        Text(text = "$amount MAD", style = MaterialTheme.typography.labelLarge)
+        Text(text = amount, style = MaterialTheme.typography.labelLarge)
         Text(
             text = time,
             modifier = Modifier.width(108.dp),
@@ -340,9 +328,10 @@ internal fun BidRow(name: String, amount: Int, time: String) {
 }
 
 @Composable
-internal fun DetailBidButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun DetailBidButton(onClick: () -> Unit, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.fillMaxWidth().height(50.dp),
         shape = MaterialTheme.shapes.small,
         content = content,
@@ -351,8 +340,10 @@ internal fun DetailBidButton(onClick: () -> Unit, content: @Composable RowScope.
 
 @Composable
 internal fun DetailToolbar(
+    title: String,
     collapsed: Boolean,
     favorite: Boolean,
+    favoriteEnabled: Boolean,
     onBack: () -> Unit,
     onShare: () -> Unit,
     onFavorite: () -> Unit,
@@ -377,7 +368,7 @@ internal fun DetailToolbar(
 
             if (collapsed) {
                 Text(
-                    text = stringResource(Res.string.auction_title),
+                    text = title,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
@@ -397,6 +388,7 @@ internal fun DetailToolbar(
                 label = stringResource(Res.string.favorite),
                 overlay = !collapsed,
                 selected = favorite,
+                enabled = favoriteEnabled,
                 onClick = onFavorite,
             )
         }
@@ -409,10 +401,12 @@ private fun DetailToolbarButton(
     label: String,
     overlay: Boolean,
     selected: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = CircleShape,
         color =
             if (overlay) MaterialTheme.colorScheme.surface.copy(alpha = .55f)

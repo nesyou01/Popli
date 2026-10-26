@@ -250,4 +250,33 @@
     <string name="max_bid_status">Max bid: %1$s MAD</string>
     <string name="demo_share">Demo auction: Jordan 4 Retro “White Thunder” · 540 MAD</string>
     <string name="today_end">Today, 14:30</string>
+    <string name="bidding_unavailable">Bidding is not available yet</string>
+    <string name="seller_rating">★ %1$s (%2$d reviews)</string>
+    <string name="seller_member_since">Member since %1$s</string>
+    <string name="questions_total">Questions (%1$d)</string>
+    <string name="just_now">Just now</string>
+    <plurals name="minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="weeks_ago">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <plurals name="months_ago">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
 </resources>

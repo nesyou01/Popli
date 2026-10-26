@@ -15,9 +15,11 @@ circuit = "0.39.0"
 ktor = "3.6.0"
 coil = "3.6.3"
 paging = "3.5.3"
+kotlinx-datetime = "0.7.1"
 
 
 [libraries]
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 

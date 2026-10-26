@@ -2,13 +2,8 @@ package com.nesyou.popli.ui.browse.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,19 +13,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.auction.models.AuctionSeller
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_check_circle_filled
-import com.nesyou.popli.resources.ic_chevron_right
-import com.nesyou.popli.resources.member_since
 import com.nesyou.popli.resources.seller
-import com.nesyou.popli.resources.seller_reputation
-import com.nesyou.popli.resources.view_profile
+import com.nesyou.popli.resources.seller_member_since
+import com.nesyou.popli.resources.seller_rating
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun AuctionSellerSection(
-    onViewProfile: () -> Unit,
+    seller: AuctionSeller,
 ) {
     DetailSection {
         DetailHeading(text = stringResource(Res.string.seller))
@@ -40,7 +34,8 @@ internal fun AuctionSellerSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             DetailAvatar(
-                name = "sneakerz",
+                name = seller.name,
+                avatarUrl = seller.avatarUrl,
                 large = true
             )
 
@@ -52,12 +47,12 @@ internal fun AuctionSellerSection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "sneakerz",
+                        text = seller.username ?: seller.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
 
-                    Icon(
+                    if (seller.isVerified) Icon(
                         painter = painterResource(Res.drawable.ic_check_circle_filled),
                         contentDescription = null,
                         tint = Color.Unspecified,
@@ -66,36 +61,12 @@ internal fun AuctionSellerSection(
                 }
 
                 DetailCaption(
-                    text = stringResource(Res.string.seller_reputation)
+                    text = stringResource(Res.string.seller_rating, seller.rating?.toString() ?: "—", seller.reviewCount)
                 )
 
-                DetailCaption(text = stringResource(Res.string.member_since))
+                DetailCaption(text = stringResource(Res.string.seller_member_since, seller.createdAt.take(4)))
             }
 
-            FilledTonalButton(
-                onClick = onViewProfile,
-                shape = MaterialTheme.shapes.extraSmall,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.surfaceContainerLow,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-            ) {
-                Text(
-                    text = stringResource(Res.string.view_profile),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-
-                Spacer(Modifier.width(5.dp))
-
-                Icon(
-                    painter = painterResource(Res.drawable.ic_chevron_right),
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
         }
     }
 }

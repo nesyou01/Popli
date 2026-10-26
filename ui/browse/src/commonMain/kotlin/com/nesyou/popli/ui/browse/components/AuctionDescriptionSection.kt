@@ -18,8 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.auction_description
-import com.nesyou.popli.resources.auction_description_extra
 import com.nesyou.popli.resources.description
 import com.nesyou.popli.resources.ic_chevron_down
 import com.nesyou.popli.resources.read_less
@@ -29,16 +27,16 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AuctionDescriptionSection() {
+internal fun AuctionDescriptionSection(description: String) {
     var expandedDescription by rememberSaveable { mutableStateOf(false) }
     DetailSection {
         DetailHeading(text = stringResource(Res.string.description))
-        DetailCaption(text = stringResource(Res.string.auction_description))
-
-        if (expandedDescription)
-            DetailCaption(
-                text = stringResource(Res.string.auction_description_extra)
-            )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = if (expandedDescription) Int.MAX_VALUE else 4,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
 
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
             Row(

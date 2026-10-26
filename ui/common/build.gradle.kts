@@ -7,9 +7,13 @@ plugins {
 kotlin {
     android {
         namespace = "com.nesyou.popli.ui.common"
+        withHostTest {}
     }
 
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
         commonMain {
             dependencies {
                 api(libs.paging.compose)
@@ -20,6 +24,7 @@ kotlin {
                 implementation(projects.domain)
 
                 implementation(libs.ktor.client.core)
+                implementation(libs.kotlinx.datetime)
             }
         }
     }

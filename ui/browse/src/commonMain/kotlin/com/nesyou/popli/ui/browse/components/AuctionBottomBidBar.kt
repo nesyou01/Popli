@@ -26,6 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun AuctionBottomBidBar(
     favorite: Boolean,
+    favoriteEnabled: Boolean,
     onPlaceBid: () -> Unit,
     onFavorite: () -> Unit,
     modifier: Modifier = Modifier,
@@ -37,12 +38,13 @@ internal fun AuctionBottomBidBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                DetailBidButton(onClick = onPlaceBid) {
+                DetailBidButton(onClick = onPlaceBid, enabled = false) {
                     Text(text = stringResource(Res.string.place_bid))
                 }
             }
             IconToggleButton(
                 checked = favorite,
+                enabled = favoriteEnabled,
                 onCheckedChange = { onFavorite() },
                 modifier =
                     Modifier.size(56.dp)

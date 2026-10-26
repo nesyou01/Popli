@@ -1,60 +1,59 @@
 package com.nesyou.popli.ui.browse.components
 
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.answer_receipt
-import com.nesyou.popli.resources.answer_release
-import com.nesyou.popli.resources.answer_shipping
-import com.nesyou.popli.resources.question_receipt
-import com.nesyou.popli.resources.question_release
-import com.nesyou.popli.resources.question_shipping
-import com.nesyou.popli.resources.questions_count
-import com.nesyou.popli.resources.show_less
-import com.nesyou.popli.resources.three_days_ago
-import com.nesyou.popli.resources.two_days_ago
+import com.nesyou.popli.resources.questions_total
+import com.nesyou.popli.resources.retry
 import com.nesyou.popli.resources.view_all
+import com.nesyou.popli.ui.browse.details.AuctionDetailsEvent
+import com.nesyou.popli.ui.browse.details.AuctionDetailsState
+import com.nesyou.popli.ui.common.utils.formatRelativeDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AuctionQuestionsSection() {
-    var allQuestions by rememberSaveable { mutableStateOf(false) }
-
+internal fun AuctionQuestionsSection(state: AuctionDetailsState) {
     DetailSection {
         DetailHeading(
-            text = stringResource(Res.string.questions_count),
-            action =
-                stringResource(
-                    if (allQuestions) Res.string.show_less else Res.string.view_all
-                ),
-            onClick = { allQuestions = !allQuestions },
-        )
-        DetailQuestion(
-            name = "amine.s",
-            question = stringResource(Res.string.question_release),
-            answer = stringResource(Res.string.answer_release),
-            time = stringResource(Res.string.two_days_ago),
-        )
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f)
-        )
-        DetailQuestion(
-            name = "layla.ma",
-            question = stringResource(Res.string.question_shipping),
-            answer = stringResource(Res.string.answer_shipping),
-            time = stringResource(Res.string.three_days_ago),
-        )
-        if (allQuestions)
-            DetailQuestion(
-                name = "omar.k",
-                question = stringResource(Res.string.question_receipt),
-                answer = stringResource(Res.string.answer_receipt),
-                time = stringResource(Res.string.three_days_ago),
+            text = stringResource(
+                Res.string.questions_total,
+                state.auction?.questionsCount ?: 0
             )
+        )
+        state.questions.forEach { question ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                DetailAvatar(
+                    name = question.user.username ?: question.user.name,
+                    avatarUrl = question.user.avatarUrl,
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    DetailCaption(text = question.user.username ?: question.user.name)
+                    Text(text = question.body)
+                    question.createdAt?.let { DetailCaption(text = formatRelativeDate(value = it)) }
+                }
+            }
+        }
+
+        if (state.isLoadingQuestions) CircularProgressIndicator()
+        state.questionsError?.let { Text(text = it) }
+        if (!state.isLoadingQuestions && (state.hasMoreQuestions || state.questionsError != null)) {
+            TextButton(onClick = { state.eventSink(AuctionDetailsEvent.LoadQuestions) }) {
+                Text(text = stringResource(if (state.questionsError != null) Res.string.retry else Res.string.view_all))
+            }
+        }
     }
 }
