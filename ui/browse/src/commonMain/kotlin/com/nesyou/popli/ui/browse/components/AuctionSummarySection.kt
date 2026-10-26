@@ -53,7 +53,7 @@ internal fun AuctionSummarySection(
             Spacer(Modifier.height(4.dp))
 
             DetailCaption(
-                text = stringResource(
+                text = auction.itemDetails.firstOrNull { it.key == "condition" }?.value ?: stringResource(
                     when (auction.condition) {
                         ProductCondition.New -> Res.string.new_label
                         ProductCondition.LikeNew -> Res.string.like_new

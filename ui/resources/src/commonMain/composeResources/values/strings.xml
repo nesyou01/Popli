@@ -1,4 +1,5 @@
 <resources>
+    <string name="item_details">Item details</string>
     <string name="app_name">Popli</string>
     <string name="create_account">Create your account</string>
     <string name="continue_apple">Continue with Apple</string>

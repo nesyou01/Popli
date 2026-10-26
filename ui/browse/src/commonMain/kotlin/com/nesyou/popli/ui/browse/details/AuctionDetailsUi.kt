@@ -26,6 +26,7 @@ import com.nesyou.popli.ui.browse.components.AuctionBiddingActivitySection
 import com.nesyou.popli.ui.browse.components.AuctionBottomBidBar
 import com.nesyou.popli.ui.browse.components.AuctionDescriptionSection
 import com.nesyou.popli.ui.browse.components.AuctionDetailsLoadingSkeleton
+import com.nesyou.popli.ui.browse.components.AuctionItemDetailsSection
 import com.nesyou.popli.ui.browse.components.AuctionQuestionsSection
 import com.nesyou.popli.ui.browse.components.AuctionSellerSection
 import com.nesyou.popli.ui.browse.components.AuctionSummarySection
@@ -131,6 +132,12 @@ private fun AuctionDetailsUi(state: AuctionDetailsState, modifier: Modifier) {
 
                 item(key = "seller") {
                     AuctionSellerSection(seller = auction.seller)
+                }
+
+                if (auction.itemDetails.isNotEmpty()) {
+                    item(key = "itemDetails") {
+                        AuctionItemDetailsSection(details = auction.itemDetails)
+                    }
                 }
 
                 item(key = "description") {

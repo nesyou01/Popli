@@ -11,6 +11,7 @@ import com.nesyou.popli.domain.auction.models.AuctionBid
 import com.nesyou.popli.domain.auction.models.AuctionDetails
 import com.nesyou.popli.domain.auction.models.AuctionImage
 import com.nesyou.popli.domain.auction.models.AuctionSeller
+import com.nesyou.popli.domain.auction.models.ItemDetail
 import com.nesyou.popli.domain.auction.models.ProductQuestion
 import com.nesyou.popli.domain.auction.models.ProductReply
 import com.nesyou.popli.domain.home.models.ProductCondition
@@ -42,6 +43,10 @@ internal fun AuctionDetailsResponse.toDomain(): AuctionDetails = AuctionDetails(
     bidStatus = bidStatus,
     seller = seller.toDomain(),
     biddingActivity = ImmutableList(biddingActivity.map { it.toDomain() }),
+    attributes = attributes.toMap(),
+    itemDetails = ImmutableList(itemDetails.map { detail ->
+        ItemDetail(key = detail.key, label = detail.label, value = detail.value)
+    }),
 )
 
 internal fun AuctionImageResponse.toDomain(): AuctionImage = AuctionImage(

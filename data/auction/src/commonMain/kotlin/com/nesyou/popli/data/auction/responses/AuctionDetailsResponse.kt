@@ -53,4 +53,8 @@ internal data class AuctionDetailsResponse(
     val seller: AuctionSellerResponse,
     @SerialName("bidding_activity")
     val biddingActivity: List<AuctionBidResponse>,
+    @SerialName("attributes")
+    val attributes: Map<String, String> = emptyMap(),
+    @SerialName("item_details")
+    val itemDetails: List<ItemDetailResponse> = emptyList(),
 )

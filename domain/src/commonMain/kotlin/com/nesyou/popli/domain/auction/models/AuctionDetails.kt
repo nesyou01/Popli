@@ -28,4 +28,6 @@ data class AuctionDetails(
     val bidStatus: String?,
     val seller: AuctionSeller,
     val biddingActivity: ImmutableList<AuctionBid>,
+    val attributes: Map<String, String> = emptyMap(),
+    val itemDetails: ImmutableList<ItemDetail> = ImmutableList(),
 )
