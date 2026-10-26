@@ -16,6 +16,8 @@ kotlin {
                 api(projects.data.core)
                 api(projects.domain)
 
+                api(libs.paging.common)
+
                 implementation(projects.data.user)
 
                 implementation(libs.ktor.client.core)
