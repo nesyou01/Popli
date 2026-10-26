@@ -55,3 +55,5 @@ include(":data:explore")
 include(":data:reels")
 
 include(":ui:browse")
+
+include(":data:auction")
