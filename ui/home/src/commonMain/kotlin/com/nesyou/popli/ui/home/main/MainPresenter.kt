@@ -5,10 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.nesyou.popli.ui.navigation.ActivityScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
+import com.nesyou.popli.ui.navigation.NotificationsScreen
 import com.slack.circuit.foundation.onNavEvent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -35,7 +35,7 @@ class MainPresenter(
                 is MainEvent.ChangeMainScreen ->
                     mainScreen = event.screen
 
-                MainEvent.Notifications -> mainScreen = ActivityScreen
+                MainEvent.Notifications -> navigator.goTo(NotificationsScreen)
 
                 MainEvent.Search -> mainScreen = ExploreScreen
 

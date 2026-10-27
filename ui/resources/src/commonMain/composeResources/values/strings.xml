@@ -160,4 +160,37 @@
         <item quantity="one">%1$d hour ago</item>
         <item quantity="other">%1$d hours ago</item>
     </plurals>
+    <string name="notification_today">Today</string>
+    <string name="notification_yesterday">Yesterday</string>
+    <string name="notification_week">This week</string>
+    <string name="mark_all_read">Mark all as read</string>
+    <string name="messages">Messages</string>
+    <string name="system">System</string>
+    <string name="notification_preferences">Notification categories</string>
+    <string name="time_2m">2m ago</string>
+    <string name="time_12m">12m ago</string>
+    <string name="time_28m">28m ago</string>
+    <string name="time_yesterday_1630">Yesterday, 16:30</string>
+    <string name="time_yesterday_1412">Yesterday, 14:12</string>
+    <string name="time_yesterday_1024">Yesterday, 10:24</string>
+    <string name="time_3d">3 days ago</string>
+    <string name="time_4d">4 days ago</string>
+    <string name="notification_title_0">New bid on your item</string>
+    <string name="notification_body_0">yassine.ma placed a bid of 540 MAD on your Jordan 4 Retro.</string>
+    <string name="notification_title_1">Auction ending soon</string>
+    <string name="notification_body_1">The auction for Nike Dunk Low ends in 1 hour.</string>
+    <string name="notification_title_2">New message</string>
+    <string name="notification_body_2">ayoub.s sent you a message about your listing.</string>
+    <string name="notification_title_3">You won the auction! 🎉</string>
+    <string name="notification_body_3">Congratulations! You won the auction for Yeezy Boost 350 at 620 MAD.</string>
+    <string name="notification_title_4">Your item has been paid</string>
+    <string name="notification_body_4">The buyer has completed the payment for your Jordan 1 Retro High.</string>
+    <string name="notification_title_5">Order shipped</string>
+    <string name="notification_body_5">Your order #PO1234 has been shipped and is on its way.</string>
+    <string name="notification_title_6">New message</string>
+    <string name="notification_body_6">layla.ma sent you a message about Nike Dunk Low.</string>
+    <string name="notification_title_7">Recommended for you</string>
+    <string name="notification_body_7">Check out new sneakers that match your interests.</string>
+    <string name="notification_title_8">Price dropped</string>
+    <string name="notification_body_8">The price for Jordan 3 Retro has dropped to 890 MAD.</string>
 </resources>

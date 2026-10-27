@@ -45,6 +45,7 @@ import com.nesyou.popli.resources.ic_heart
 import com.nesyou.popli.resources.ic_share_nodes
 import com.nesyou.popli.resources.share
 import com.nesyou.popli.ui.core.components.AsyncImage
+import com.nesyou.popli.ui.core.components.ToolbarIconButton
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -234,7 +235,7 @@ internal fun DetailToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            DetailToolbarButton(
+            ToolbarIconButton(
                 icon = Res.drawable.ic_arrow_back,
                 label = stringResource(Res.string.back),
                 overlay = !collapsed,
@@ -251,54 +252,20 @@ internal fun DetailToolbar(
                 )
             } else
                 Spacer(modifier = Modifier.weight(1f))
-            DetailToolbarButton(
+            ToolbarIconButton(
                 icon = Res.drawable.ic_share_nodes,
                 label = stringResource(Res.string.share),
                 overlay = !collapsed,
                 onClick = onShare,
             )
 
-            DetailToolbarButton(
+            ToolbarIconButton(
                 icon = Res.drawable.ic_heart,
                 label = stringResource(Res.string.favorite),
                 overlay = !collapsed,
                 selected = favorite,
                 enabled = favoriteEnabled,
                 onClick = onFavorite,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DetailToolbarButton(
-    icon: DrawableResource,
-    label: String,
-    overlay: Boolean,
-    selected: Boolean = false,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        color =
-            if (overlay) MaterialTheme.colorScheme.surface.copy(alpha = .55f)
-            else MaterialTheme.colorScheme.surfaceContainerLow,
-        border =
-            if (overlay) null
-            else BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(42.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = label,
-                modifier = Modifier.size(22.dp),
-                tint =
-                    if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface,
             )
         }
     }

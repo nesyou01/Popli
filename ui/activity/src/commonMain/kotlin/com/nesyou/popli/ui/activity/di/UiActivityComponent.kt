@@ -1,8 +1,8 @@
 package com.nesyou.popli.ui.activity.di
 
 import com.nesyou.popli.data.core.scopes.ActivityScope
-import com.nesyou.popli.ui.activity.activity.ActivityPresenterFactory
-import com.nesyou.popli.ui.activity.activity.ActivityUiFactory
+import com.nesyou.popli.ui.activity.notifications.NotificationsPresenterFactory
+import com.nesyou.popli.ui.activity.notifications.NotificationsUiFactory
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.ui.Ui
 import me.tatarka.inject.annotations.IntoSet
@@ -12,10 +12,10 @@ interface UiActivityComponent {
     @Provides
     @IntoSet
     @ActivityScope
-    fun providesActivityUiFactory(impl: ActivityUiFactory): Ui.Factory = impl
+    fun providesNotificationsUiFactory(impl: NotificationsUiFactory): Ui.Factory = impl
 
     @Provides
     @IntoSet
     @ActivityScope
-    fun providesActivityPresenterFactory(impl: ActivityPresenterFactory): Presenter.Factory = impl
+    fun providesNotificationsPresenterFactory(impl: NotificationsPresenterFactory): Presenter.Factory = impl
 }

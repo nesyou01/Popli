@@ -33,7 +33,7 @@ data object ExploreScreen : AppScreen
 
 
 @Serializable
-data object ActivityScreen : AppScreen
+data object NotificationsScreen : AppScreen
 
 @Serializable
 data object ReelsScreen : AppScreen
