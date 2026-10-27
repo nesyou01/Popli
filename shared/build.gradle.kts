@@ -29,6 +29,7 @@ kotlin {
                 api(projects.data.auction)
                 api(projects.data.core)
                 api(projects.data.home)
+                api(projects.data.notifications)
                 api(projects.data.explore)
                 api(projects.data.reels)
                 api(projects.data.user)

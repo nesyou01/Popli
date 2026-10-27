@@ -7,6 +7,7 @@ import com.nesyou.popli.data.core.scopes.Singleton
 import com.nesyou.popli.data.core.utils.throwOnError
 import com.nesyou.popli.data.explore.di.DataExploreComponent
 import com.nesyou.popli.data.home.di.DataHomeComponent
+import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.utils.NetworkEngineFactory
@@ -28,7 +29,7 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedAppComponent : DataAuctionComponent, DataReelsComponent, DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
+interface SharedAppComponent : DataNotificationsComponent, DataAuctionComponent, DataReelsComponent, DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
 
 
     @Singleton
