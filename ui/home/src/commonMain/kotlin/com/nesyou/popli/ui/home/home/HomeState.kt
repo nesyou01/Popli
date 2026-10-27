@@ -12,11 +12,10 @@ import com.slack.circuit.runtime.CircuitUiState
 @Stable
 data class HomeState(
     val data: Home? = null,
-    val categories: ImmutableList<Category> = ImmutableList(),
+    val categories: ImmutableList<Category>? = null,
     val selectedCategoryId: Long? = null,
-    val isLoadingHome: Boolean = true,
-    val isLoadingCategories: Boolean = true,
-    val hasError: Boolean = false,
+    val hasHomeError: Boolean = false,
+    val hasCategoriesError: Boolean = false,
     val eventSink: (HomeEvent) -> Unit,
 ) : CircuitUiState
 

@@ -32,6 +32,7 @@ class HomeUiFactory : Ui.Factory {
 @Composable
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
     val data = state.data
+    val categories = state.categories
     Surface(
         modifier = modifier,
     ) {
@@ -40,22 +41,22 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
 
-            if (state.isLoadingCategories) {
+            if (categories == null && !state.hasCategoriesError) {
                 homeCategoriesLoadingSkeleton()
-            } else if (state.categories.isNotEmpty()) {
+            } else if (!categories.isNullOrEmpty()) {
                 item(
                     key = "categories",
                     contentType = "categories"
                 ) {
                     CategoryStrip(
-                        categories = state.categories,
+                        categories = categories,
                         selectedCategoryId = state.selectedCategoryId,
                         onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
                     )
                 }
             }
 
-            if (state.isLoadingHome) {
+            if (data == null && !state.hasHomeError) {
                 homeLoadingSkeleton()
             } else if (data != null) {
                 if (data.auctionsForYou.isNotEmpty()) {
