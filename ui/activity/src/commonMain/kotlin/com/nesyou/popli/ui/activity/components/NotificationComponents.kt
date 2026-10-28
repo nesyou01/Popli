@@ -21,15 +21,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.notifications.models.Notification
+import com.nesyou.popli.domain.notifications.models.NotificationCategory
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_right
-import com.nesyou.popli.ui.activity.notifications.NotificationItem
+import com.nesyou.popli.resources.ic_gavel
+import com.nesyou.popli.resources.ic_message_circle
+import com.nesyou.popli.resources.ic_notification
+import com.nesyou.popli.ui.common.utils.formatRelativeDate
 import com.nesyou.popli.ui.core.components.AsyncImage
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun NotificationRow(item: NotificationItem, unread: Boolean, onClick: () -> Unit) {
+internal fun NotificationRow(item: Notification, unread: Boolean, onClick: () -> Unit) {
+    val icon = when (item.category) {
+        NotificationCategory.Bids -> Res.drawable.ic_gavel
+        NotificationCategory.Messages -> Res.drawable.ic_message_circle
+        else -> Res.drawable.ic_notification
+    }
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
@@ -44,41 +53,37 @@ internal fun NotificationRow(item: NotificationItem, unread: Boolean, onClick: (
             Box(modifier = Modifier.size(62.dp)) {
                 Surface(
                     modifier = Modifier.size(54.dp),
-                    shape = if (item.avatar) CircleShape else RoundedCornerShape(9.dp),
+                    shape = if (item.category == NotificationCategory.Messages) CircleShape else RoundedCornerShape(9.dp),
                     color = colors.surfaceContainerLow,
                 ) {
-                    if (item.image != null) {
-                        AsyncImage(model = item.image, modifier = Modifier.fillMaxSize())
+                    if (item.imageUrl != null) {
+                        AsyncImage(model = item.imageUrl, modifier = Modifier.fillMaxSize())
                     } else {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(painter = painterResource(item.icon), contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp))
+                            Icon(painter = painterResource(icon), contentDescription = null, tint = colors.primary, modifier = Modifier.size(30.dp))
                         }
                     }
                 }
-                if (item.image != null || item.id == 5) {
+                if (item.imageUrl != null) {
                     Surface(
                         modifier = Modifier.size(25.dp).align(Alignment.BottomEnd),
                         shape = CircleShape,
-                        color = when {
-                            item.urgent -> colors.tertiary
-                            item.positive -> colors.secondary
-                            else -> colors.primary
-                        },
+                        color = colors.primary,
                         border = androidx.compose.foundation.BorderStroke(width = 2.dp, color = colors.surface),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(painter = painterResource(item.icon), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
+                            Icon(painter = painterResource(icon), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(14.dp))
                         }
                     }
                 }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(text = stringResource(item.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(text = stringResource(item.time), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(text = item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(text = formatRelativeDate(item.createdAt), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = stringResource(item.body), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(text = item.body.orEmpty(), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
                     if (unread) {
                         Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(colors.primary))
                     } else {

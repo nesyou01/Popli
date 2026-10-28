@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.notifications.models.NotificationCategory
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_categories
 import com.nesyou.popli.resources.bids
@@ -25,8 +25,6 @@ import com.nesyou.popli.resources.ic_message_circle
 import com.nesyou.popli.resources.ic_notification
 import com.nesyou.popli.resources.messages
 import com.nesyou.popli.resources.system
-import com.nesyou.popli.ui.activity.notifications.NotificationCategory
-import com.nesyou.popli.ui.activity.notifications.sampleNotifications
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,9 +48,6 @@ internal fun NotificationFilters(
                 NotificationCategory.Messages -> Res.string.messages
                 NotificationCategory.System -> Res.string.system
             }
-            val count =
-                sampleNotifications.count { category == NotificationCategory.All || it.category == category }
-
             Surface(
                 onClick = { onCategorySelected(category) },
                 shape = RoundedCornerShape(10.dp),
@@ -84,17 +79,6 @@ internal fun NotificationFilters(
                         text = stringResource(label),
                         style = MaterialTheme.typography.labelMedium
                     )
-
-                    Surface(
-                        shape = CircleShape,
-                        color = if (selected) colors.primary else colors.surfaceContainerHighest
-                    ) {
-                        Text(
-                            text = count.toString(),
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
                 }
             }
         }

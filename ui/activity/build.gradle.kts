@@ -14,6 +14,8 @@ kotlin {
             dependencies {
                 implementation(projects.data.core)
                 implementation(projects.ui.core)
+                implementation(projects.domain)
+                implementation(projects.ui.common)
             }
         }
     }

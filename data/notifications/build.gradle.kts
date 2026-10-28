@@ -8,9 +8,13 @@ plugins {
 kotlin {
     android {
         namespace = "com.nesyou.popli.data.notifications"
+        withHostTest {}
     }
 
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
         commonMain {
             dependencies {
                 api(projects.data.core)

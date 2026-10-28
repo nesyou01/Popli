@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun NotificationSectionHeader(
-    title: org.jetbrains.compose.resources.StringResource,
+    title: String,
     showMarkAllRead: Boolean,
     onMarkAllRead: () -> Unit,
 ) {
@@ -27,7 +27,7 @@ internal fun NotificationSectionHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(title),
+            text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
