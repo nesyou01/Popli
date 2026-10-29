@@ -39,9 +39,9 @@ private val LightColors: ColorScheme = lightColorScheme(
     tertiaryContainer = LiveRedContainer,
     onTertiaryContainer = Color(0xFF7A1010),
 
-    error = Color(0xFFD92D20),
+    error = Color(0xFFFE111A),
     onError = White,
-    errorContainer = LiveRedContainer,
+    errorContainer = Color(0xFFFEEDEE),
     onErrorContainer = Color(0xFF7A1010),
 
     background = White,

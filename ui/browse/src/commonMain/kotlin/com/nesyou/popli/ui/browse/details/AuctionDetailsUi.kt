@@ -125,7 +125,7 @@ private fun AuctionDetailsUi(state: AuctionDetailsState, modifier: Modifier) {
                 item(key = "summary") {
                     AuctionSummarySection(
                         auction = auction,
-                        time = time,
+                        time = time ?: "",
                         onPlaceBid = {},
                     )
                 }

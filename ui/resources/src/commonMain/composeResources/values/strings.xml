@@ -194,4 +194,10 @@
     <string name="trust_title">Discover something
 extraordinary.</string>
     <string name="trust_description">Find your next favourite. Shop and bid with confidence.</string>
+    <string name="trending_auctions">Trending auctions</string>
+    <string name="rare_items">Rare items.</string>
+    <string name="real_deals">Real deals.</string>
+    <string name="explore_deals_description">Bid on authentic sneakers, watches and more from real sellers.</string>
+    <string name="explore_now">Explore now</string>
+    <string name="discover_products">Discover auctions and products</string>
 </resources>

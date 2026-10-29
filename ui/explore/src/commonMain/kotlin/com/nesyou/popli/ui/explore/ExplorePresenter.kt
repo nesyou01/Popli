@@ -10,16 +10,20 @@ import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.explore.models.Explore
 import com.nesyou.popli.domain.explore.repositories.ExploreRepository
 import com.nesyou.popli.ui.common.utils.localizedMessage
+import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
+import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
 class ExplorePresenter(
+    @Assisted private val navigator: Navigator,
     private val repository: ExploreRepository
 ) : Presenter<ExploreState> {
 
@@ -57,6 +61,8 @@ class ExplorePresenter(
                 is ExploreEvent.Search -> query = event.query
                 is ExploreEvent.CategorySelected -> category = event.id
                 ExploreEvent.Retry -> attempt++
+                ExploreEvent.Browse -> navigator.goTo(AuctionListingsScreen(categoryId = category))
+                is ExploreEvent.OpenAuction -> navigator.goTo(AuctionDetailsScreen(event.id))
             }
         }
     }
@@ -64,12 +70,12 @@ class ExplorePresenter(
 
 @Inject
 class ExplorePresenterFactory(
-    private val presenter: () -> ExplorePresenter,
+    private val presenter: (Navigator) -> ExplorePresenter,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
         navigator: Navigator,
         context: CircuitContext
     ): Presenter<*>? =
-        if (screen is ExploreScreen) presenter() else null
+        if (screen is ExploreScreen) presenter(navigator) else null
 }

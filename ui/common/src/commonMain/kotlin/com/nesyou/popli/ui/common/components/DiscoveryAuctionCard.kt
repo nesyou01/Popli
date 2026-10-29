@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -36,9 +37,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DiscoveryAuctionCard(
+    modifier: Modifier = Modifier,
     auction: Auction,
     onClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
     endingSoon: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -49,7 +50,10 @@ fun DiscoveryAuctionCard(
 
     ListingFrame(modifier = modifier, onClick = onClick) {
         Box {
-            ListingMedia(url = auction.imageUrl, modifier = Modifier.fillMaxWidth().height(116.dp))
+            ListingMedia(
+                url = auction.imageUrl,
+                modifier = Modifier.fillMaxWidth().height(116.dp)
+            )
             Surface(
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
                 shape = CircleShape,
@@ -68,38 +72,57 @@ fun DiscoveryAuctionCard(
                     )
                 }
             }
-        }
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
+
             if (endingSoon) {
-                Surface(shape = CircleShape, color = colors.tertiaryContainer) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                val endsAt = remainingTime(auction.endsAt)
+
+                if (endsAt != null) {
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.errorContainer,
+                        modifier = Modifier
+                            .padding(start = 10.dp)
+                            .align(Alignment.BottomStart)
+                            .offset(y = (14).dp)
                     ) {
-                        Icon(
-                            painterResource(Res.drawable.ic_clock),
-                            contentDescription = null,
-                            modifier = Modifier.size(12.dp),
-                            tint = colors.tertiary
-                        )
-                        Text(
-                            remainingTime(auction.endsAt),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.tertiary
-                        )
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = 8.dp,
+                                vertical = 5.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                painterResource(Res.drawable.ic_clock),
+                                contentDescription = null,
+                                modifier = Modifier.size(12.dp),
+                                tint = colors.tertiary
+                            )
+
+                            Text(
+                                endsAt,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.error
+                            )
+                        }
                     }
                 }
             }
+        }
+        Column(
+            modifier = Modifier.padding(
+                start = 10.dp, end = 10.dp, bottom = 10.dp, top = 20.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
             Text(
                 auction.title,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+
             Text(
                 stringResource(Res.string.current_bid),
                 style = MaterialTheme.typography.labelSmall,

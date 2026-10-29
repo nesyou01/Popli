@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.home.components
+package com.nesyou.popli.ui.common.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,12 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.ui.common.components.ListingMedia
 import com.nesyou.popli.ui.core.components.PageIndicator
 
 @Composable
-internal fun DiscoveryHero(
-    imageUrls: List<String>,
+fun DiscoveryHero(
+    imageUrls: List<String> = discoveryBannerImageUrls,
     modifier: Modifier = Modifier,
 ) {
     if (imageUrls.isEmpty()) return
@@ -51,3 +50,9 @@ internal fun DiscoveryHero(
         )
     }
 }
+
+private val discoveryBannerImageUrls = listOf(
+    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&h=640&q=85",
+    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&h=640&q=85",
+    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&h=640&q=85",
+)

@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nesyou.popli.domain.auction.models.AuctionDetails
 import com.nesyou.popli.domain.home.models.ProductCondition
 import com.nesyou.popli.resources.Res
@@ -53,15 +52,16 @@ internal fun AuctionSummarySection(
             Spacer(Modifier.height(4.dp))
 
             DetailCaption(
-                text = auction.itemDetails.firstOrNull { it.key == "condition" }?.value ?: stringResource(
-                    when (auction.condition) {
-                        ProductCondition.New -> Res.string.new_label
-                        ProductCondition.LikeNew -> Res.string.like_new
-                        ProductCondition.Good -> Res.string.good
-                        ProductCondition.Fair -> Res.string.fair
-                        ProductCondition.Used -> Res.string.used
-                    }
-                ),
+                text = auction.itemDetails.firstOrNull { it.key == "condition" }?.value
+                    ?: stringResource(
+                        when (auction.condition) {
+                            ProductCondition.New -> Res.string.new_label
+                            ProductCondition.LikeNew -> Res.string.like_new
+                            ProductCondition.Good -> Res.string.good
+                            ProductCondition.Fair -> Res.string.fair
+                            ProductCondition.Used -> Res.string.used
+                        }
+                    ),
             )
         }
 
@@ -108,13 +108,11 @@ internal fun AuctionSummarySection(
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp),
                         )
+
                         Text(
                             text = time,
                             color = MaterialTheme.colorScheme.error,
-                            style =
-                                MaterialTheme.typography.titleLarge.copy(
-                                    fontSize = 19.sp
-                                ),
+                            style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
                     }

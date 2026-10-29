@@ -71,7 +71,7 @@ internal fun MainBottomBar(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             mainBottomBarItems.forEach { tab ->
@@ -79,13 +79,23 @@ internal fun MainBottomBar(
                 val icon = if (active) tab.selectedIcon else tab.icon
                 val color by animateColorAsState(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
 
-                BottomBarItem(
-                    onClick = { tab.screen?.let(onTabClicked) },
-                    icon = icon,
-                    label = tab.label,
-                    active = active,
-                    color = color
-                )
+                if (tab.isPrimary) {
+                    FloatingAction(
+                        onClick = { tab.screen?.let(onTabClicked) },
+                        icon = icon,
+                        label = tab.label,
+                        active = active,
+                        color = color
+                    )
+                } else {
+                    BottomBarItem(
+                        onClick = { tab.screen?.let(onTabClicked) },
+                        icon = icon,
+                        label = tab.label,
+                        active = active,
+                        color = color
+                    )
+                }
             }
         }
     }

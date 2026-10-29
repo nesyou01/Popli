@@ -1,11 +1,7 @@
 package com.nesyou.popli.ui.common.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -20,19 +16,25 @@ fun formatBid(minor: Long?, currency: String?): String {
 }
 
 @Composable
-fun remainingTime(endsAt: String): String {
-    var now by remember(endsAt) { mutableStateOf(Clock.System.now()) }
+fun remainingTime(endsAt: String): String? {
+    val result = produceState<String?>(initialValue = null, key1 = endsAt) {
+        val end = runCatching { Instant.parse(endsAt) }.getOrNull()
+            ?: return@produceState
 
-    LaunchedEffect(endsAt) {
         while (true) {
-            now = Clock.System.now()
+            val seconds = (end - Clock.System.now()).inWholeSeconds.coerceAtLeast(0)
+            val hours = seconds / 3600
+            val minutes = seconds / 60 % 60
+            val remainingSeconds = seconds % 60
+            value = when {
+                hours > 0 -> "${hours}h ${minutes.toString().padStart(2, '0')}m"
+                minutes > 0 -> "${minutes}m ${remainingSeconds.toString().padStart(2, '0')}s"
+                else -> "${remainingSeconds}s"
+            }
+            if (seconds == 0L) break
             delay(1_000.milliseconds)
         }
     }
 
-    val end = runCatching { Instant.parse(endsAt) }.getOrNull() ?: return endsAt
-    val seconds = (end - now).inWholeSeconds.coerceAtLeast(0)
-    return "${seconds / 3600}:${
-        (seconds / 60 % 60).toString().padStart(2, '0')
-    }:${(seconds % 60).toString().padStart(2, '0')}"
+    return result.value
 }

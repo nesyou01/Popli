@@ -9,13 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.new_arrivals
-import com.nesyou.popli.resources.trending_now
+import com.nesyou.popli.resources.featured_auctions
+import com.nesyou.popli.resources.trending_auctions
+import com.nesyou.popli.ui.common.components.CategoryStrip
+import com.nesyou.popli.ui.common.components.DiscoveryHero
 import com.nesyou.popli.ui.core.components.SearchTextField
-import com.nesyou.popli.ui.explore.components.Banner
-import com.nesyou.popli.ui.explore.components.CategoryGrid
 import com.nesyou.popli.ui.explore.components.ListingSection
-import com.nesyou.popli.ui.explore.components.TopSellers
 import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -54,47 +53,37 @@ fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
             if (state.isLoading) {
                 exploreLoadingSkeleton()
             } else if (data != null) {
-                item(key = "banner", contentType = "banner") {
-                    Banner(
-                        onBrowse = {
-                            state.eventSink(ExploreEvent.Search(""))
-                            state.eventSink(ExploreEvent.CategorySelected(null))
-                        }
+                item(key = "categories", contentType = "categories") {
+                    CategoryStrip(
+                        categories = data.categories,
+                        selectedCategoryId = state.selectedCategoryId,
+                        onCategorySelected = { state.eventSink(ExploreEvent.CategorySelected(it)) }
                     )
+                }
+
+                item(key = "banner", contentType = "banner") {
+                    DiscoveryHero()
                 }
 
                 if (data.trendingAuctions.isNotEmpty()) {
                     item(key = "trending", contentType = "listings") {
                         ListingSection(
-                            title = Res.string.trending_now,
-                            listings = data.trendingAuctions
+                            title = Res.string.trending_auctions,
+                            listings = data.trendingAuctions,
+                            endingSoon = true,
+                            onClick = { state.eventSink(ExploreEvent.OpenAuction(it)) },
+                            onSeeAll = { state.eventSink(ExploreEvent.Browse) }
                         )
-                    }
-                }
-
-                if (data.categories.isNotEmpty()) {
-                    item(key = "categories", contentType = "categories") {
-                        CategoryGrid(
-                            categories = data.categories,
-                            selectedCategoryId = state.selectedCategoryId,
-                            onCategorySelected = {
-                                state.eventSink(ExploreEvent.CategorySelected(it))
-                            }
-                        )
-                    }
-                }
-
-                if (data.topSellers.isNotEmpty()) {
-                    item(key = "sellers", contentType = "sellers") {
-                        TopSellers(sellers = data.topSellers)
                     }
                 }
 
                 if (data.newArrivals.isNotEmpty()) {
                     item(key = "newArrivals", contentType = "listings") {
                         ListingSection(
-                            title = Res.string.new_arrivals,
-                            listings = data.newArrivals
+                            title = Res.string.featured_auctions,
+                            listings = data.newArrivals,
+                            onClick = { state.eventSink(ExploreEvent.OpenAuction(it)) },
+                            onSeeAll = { state.eventSink(ExploreEvent.Browse) }
                         )
                     }
                 }

@@ -18,6 +18,8 @@ data class ExploreState(
 
 @Immutable
 sealed interface ExploreEvent : CircuitUiEvent {
+    data object Browse : ExploreEvent
+    data class OpenAuction(val id: Long) : ExploreEvent
     data object Retry : ExploreEvent
     data class Search(val query: String) : ExploreEvent
     data class CategorySelected(val id: Long?) : ExploreEvent

@@ -2,7 +2,6 @@ package com.nesyou.popli.ui.explore.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,35 +23,31 @@ import com.nesyou.popli.ui.common.components.ListingFrame
 import com.nesyou.popli.ui.core.components.SkeletonBlock
 
 internal fun LazyListScope.exploreLoadingSkeleton() {
+    item(key = "loadingCategories", contentType = "loadingCategories") {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            userScrollEnabled = false,
+            modifier = Modifier.clearAndSetSemantics {}
+        ) {
+            items(7) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SkeletonBlock(modifier = Modifier.size(54.dp), shape = CircleShape)
+                    SkeletonBlock(Modifier.width(48.dp).height(12.dp))
+                }
+            }
+        }
+    }
     item(key = "loadingBanner", contentType = "loadingBanner") {
         SkeletonBlock(
-            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(2.45f)
-                .clearAndSetSemantics {},
-            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(2.18f).clearAndSetSemantics {},
+            shape = MaterialTheme.shapes.large,
         )
     }
-    item(
-        key = "loadingTrending",
-        contentType = "loadingListings"
-    ) {
+    item(key = "loadingTrending", contentType = "loadingListings") {
         ListingsSkeleton()
     }
-    item(
-        key = "loadingCategories",
-        contentType = "loadingCategories"
-    ) {
-        CategoriesSkeleton()
-    }
-    item(
-        key = "loadingSellers",
-        contentType = "loadingSellers"
-    ) {
-        SellersSkeleton()
-    }
-    item(
-        key = "loadingArrivals",
-        contentType = "loadingListings"
-    ) {
+    item(key = "loadingArrivals", contentType = "loadingListings") {
         ListingsSkeleton()
     }
 }
@@ -99,56 +94,6 @@ private fun ListingsSkeleton() {
                             SkeletonBlock(Modifier.width(74.dp).height(10.dp))
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoriesSkeleton() {
-    Column(
-        modifier = Modifier.clearAndSetSemantics {},
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        HeadingSkeleton()
-
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            repeat(6) { index ->
-                SkeletonBlock(
-                    modifier = Modifier.width(if (index % 3 == 0) 140.dp else 120.dp).height(46.dp),
-                    shape = MaterialTheme.shapes.small,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SellersSkeleton() {
-    Column(
-        modifier = Modifier.clearAndSetSemantics {},
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HeadingSkeleton()
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            userScrollEnabled = false,
-        ) {
-            items(6) {
-                Column(
-                    modifier = Modifier.width(64.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    SkeletonBlock(modifier = Modifier.size(60.dp), shape = CircleShape)
-                    SkeletonBlock(Modifier.width(58.dp).height(12.dp))
-                    SkeletonBlock(Modifier.width(44.dp).height(12.dp))
                 }
             }
         }

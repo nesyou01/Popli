@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.common.components.CategoryStrip
+import com.nesyou.popli.ui.common.components.DiscoveryHero
 import com.nesyou.popli.ui.home.components.AuctionGrid
-import com.nesyou.popli.ui.home.components.DiscoveryHero
 import com.nesyou.popli.ui.home.components.EndingSoonSection
 import com.nesyou.popli.ui.home.components.homeCategoriesLoadingSkeleton
 import com.nesyou.popli.ui.home.components.homeLoadingSkeleton
@@ -33,6 +33,7 @@ class HomeUiFactory : Ui.Factory {
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
     val data = state.data
     val categories = state.categories
+
     Surface(
         modifier = modifier,
     ) {
@@ -57,9 +58,7 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
             }
 
             item(key = "discoveryHero") {
-                DiscoveryHero(
-                    imageUrls = dummyBannerImageUrls,
-                )
+                DiscoveryHero()
             }
 
 
@@ -109,9 +108,3 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
         }
     }
 }
-
-private val dummyBannerImageUrls = listOf(
-    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&h=640&q=85",
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&h=640&q=85",
-    "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&h=640&q=85",
-)
