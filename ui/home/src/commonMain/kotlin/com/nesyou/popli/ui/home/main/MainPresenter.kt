@@ -3,7 +3,7 @@ package com.nesyou.popli.ui.home.main
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
@@ -24,7 +24,7 @@ class MainPresenter(
 
     @Composable
     override fun present(): MainState {
-        var mainScreen by remember { mutableStateOf<Screen>(HomeScreen) }
+        var mainScreen by retain { mutableStateOf<Screen>(HomeScreen) }
 
         return MainState(
             mainScreen = mainScreen

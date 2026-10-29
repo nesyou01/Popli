@@ -55,12 +55,16 @@ internal fun ProfileMenus(
         ProfileMenuItems.forEach { group ->
             OutlinedCard(
                 shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
             ) {
                 group.forEachIndexed { index, item ->
+                    val contentColor =
+                        if (item.isDanger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+
                     Surface(
                         onClick = { eventSink(item.event) },
-                        color = MaterialTheme.colorScheme.surface
+                        color = MaterialTheme.colorScheme.surface,
+                        contentColor = contentColor
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -77,7 +81,6 @@ internal fun ProfileMenus(
                                 text = stringResource(item.label),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f),
-                                color = if (item.isDanger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.SemiBold
                             )
 
