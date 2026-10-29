@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 
-val PopliIndigo = Color(0xFF5B5FEF)
+val PopliIndigo = Color(0xFF4D43FF)
 val PopliIndigoLight = Color(0xFFF1F2FD)
 val PopliIndigoDark = Color(0xFF1B1B6B)
 

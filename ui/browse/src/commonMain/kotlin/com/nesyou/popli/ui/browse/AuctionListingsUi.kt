@@ -25,7 +25,7 @@ import com.nesyou.popli.resources.ic_arrow_back
 import com.nesyou.popli.ui.browse.components.AuctionListingsLoadState
 import com.nesyou.popli.ui.browse.components.AuctionListingsToolbar
 import com.nesyou.popli.ui.browse.components.auctionListingsLoadingSkeleton
-import com.nesyou.popli.ui.common.components.AuctionCard
+import com.nesyou.popli.ui.common.components.DiscoveryAuctionCard
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -109,10 +109,9 @@ fun AuctionListingsUi(
                 contentType = { "auction" },
             ) { index ->
                 auctions[index]?.let { auction ->
-                    AuctionCard(
+                    DiscoveryAuctionCard(
                         auction = auction,
                         modifier = Modifier.fillMaxWidth(),
-                        explore = true,
                         onClick = { state.eventSink(AuctionListingsEvent.OpenAuction(auction.id)) },
                     )
                 }

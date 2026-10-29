@@ -26,8 +26,8 @@ internal fun LazyListScope.homeCategoriesLoadingSkeleton() {
     item(key = "loadingCategories", contentType = "loadingCategories") { CategorySkeleton() }
 }
 internal fun LazyListScope.homeLoadingSkeleton() {
-    item(key = "loadingAuctions", contentType = "loadingAuctions") { AuctionGridSkeleton() }
     item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") { EndingSoonSkeleton() }
+    item(key = "loadingAuctions", contentType = "loadingAuctions") { EndingSoonSkeleton() }
 }
 
 @Composable
@@ -61,24 +61,6 @@ private fun HeadingSkeleton() {
     ) {
         SkeletonBlock(Modifier.width(152.dp).height(22.dp))
         SkeletonBlock(Modifier.width(48.dp).height(12.dp))
-    }
-}
-
-@Composable
-private fun AuctionGridSkeleton() {
-    Column(
-        modifier = Modifier.clearAndSetSemantics {},
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HeadingSkeleton()
-        repeat(2) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                repeat(2) { AuctionSkeleton(Modifier.weight(1f)) }
-            }
-        }
     }
 }
 

@@ -190,4 +190,8 @@
     <string name="notification_body_7">Check out new sneakers that match your interests.</string>
     <string name="notification_title_8">Price dropped</string>
     <string name="notification_body_8">The price for Jordan 3 Retro has dropped to 890 MAD.</string>
+    <string name="featured_auctions">Featured products</string>
+    <string name="trust_title">Discover something
+extraordinary.</string>
+    <string name="trust_description">Find your next favourite. Shop and bid with confidence.</string>
 </resources>

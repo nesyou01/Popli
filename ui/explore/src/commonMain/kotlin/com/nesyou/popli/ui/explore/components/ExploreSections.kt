@@ -36,7 +36,7 @@ import com.nesyou.popli.resources.discover_description
 import com.nesyou.popli.resources.item_count
 import com.nesyou.popli.resources.shop_by_category
 import com.nesyou.popli.resources.top_sellers
-import com.nesyou.popli.ui.common.components.AuctionCard
+import com.nesyou.popli.ui.common.components.DiscoveryAuctionCard
 import com.nesyou.popli.ui.common.components.Heading
 import com.nesyou.popli.ui.core.components.AsyncImage
 import org.jetbrains.compose.resources.StringResource
@@ -77,10 +77,9 @@ internal fun ListingSection(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(items = listings, key = { it.id }) { listing ->
-                AuctionCard(
+                DiscoveryAuctionCard(
                     auction = listing,
                     modifier = Modifier.width(156.dp),
-                    explore = true
                 )
             }
         }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +41,7 @@ fun CategoryStrip(
     categories: ImmutableList<Category>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit,
+    rounded: Boolean = false,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -47,6 +49,7 @@ fun CategoryStrip(
     ) {
         item {
             CategoryTab(
+                rounded = rounded,
                 label = stringResource(Res.string.all_categories),
                 isSelected = selectedCategoryId == null,
                 onClick = { onCategorySelected(null) },
@@ -62,6 +65,7 @@ fun CategoryStrip(
 
         items(categories) { category ->
             CategoryTab(
+                rounded = rounded,
                 label = category.name,
                 isSelected = category.id == selectedCategoryId,
                 onClick = { onCategorySelected(category.id) },
@@ -84,14 +88,15 @@ private fun CategoryTab(
     label: String,
     icon: @Composable () -> Unit,
     isSelected: Boolean,
+    rounded: Boolean,
     onClick: () -> Unit
 ) {
     val containerColor =
-        animateColorAsState(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+        animateColorAsState(if (isSelected && !rounded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
     val contentColor =
-        animateColorAsState(if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+        animateColorAsState(if (isSelected) { if (rounded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary } else MaterialTheme.colorScheme.onSurface)
     val iconContainerColor =
-        animateColorAsState(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow)
+        animateColorAsState(if (isSelected) { if (rounded) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary } else MaterialTheme.colorScheme.surfaceContainerLow)
 
     Box(
         modifier = modifier
@@ -111,9 +116,9 @@ private fun CategoryTab(
                 modifier = Modifier
                     .background(
                         iconContainerColor.value,
-                        MaterialTheme.shapes.small
+                        if (rounded) CircleShape else MaterialTheme.shapes.small
                     )
-                    .padding(10.dp),
+                    .padding(if (rounded) 16.dp else 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor.value, icon)

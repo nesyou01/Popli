@@ -13,7 +13,7 @@ import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ending_soon
-import com.nesyou.popli.ui.common.components.AuctionCard
+import com.nesyou.popli.ui.common.components.DiscoveryAuctionCard
 import com.nesyou.popli.ui.common.components.Heading
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,11 +39,11 @@ internal fun EndingSoonSection(
                 items = auctions,
                 key = { it.id }
             ) { auction ->
-                AuctionCard(
+                DiscoveryAuctionCard(
                     auction = auction,
                     onClick = { onAuctionClick(auction.id) },
                     modifier = Modifier.width(150.dp),
-                    compact = true
+                    endingSoon = true
                 )
             }
         }
