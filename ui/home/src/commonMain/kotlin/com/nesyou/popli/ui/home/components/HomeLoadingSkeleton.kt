@@ -28,7 +28,6 @@ internal fun LazyListScope.homeCategoriesLoadingSkeleton() {
 internal fun LazyListScope.homeLoadingSkeleton() {
     item(key = "loadingAuctions", contentType = "loadingAuctions") { AuctionGridSkeleton() }
     item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") { EndingSoonSkeleton() }
-    item(key = "loadingRecommendedLiveShows", contentType = "loadingLiveShows") { LiveShowsSkeleton() }
 }
 
 @Composable
@@ -62,36 +61,6 @@ private fun HeadingSkeleton() {
     ) {
         SkeletonBlock(Modifier.width(152.dp).height(22.dp))
         SkeletonBlock(Modifier.width(48.dp).height(12.dp))
-    }
-}
-
-@Composable
-private fun LiveShowsSkeleton() {
-    Column(
-        modifier = Modifier.clearAndSetSemantics {},
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        HeadingSkeleton()
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            userScrollEnabled = false,
-        ) {
-            items(3) {
-                ListingFrame(modifier = Modifier.width(160.dp)) {
-                    SkeletonBlock(Modifier.fillMaxWidth().height(176.dp))
-                    Column(
-                        modifier = Modifier.padding(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        SellerSkeleton()
-                        SkeletonBlock(Modifier.fillMaxWidth().height(14.dp))
-                        SkeletonBlock(Modifier.width(64.dp).height(10.dp))
-                        SkeletonBlock(Modifier.width(80.dp).height(16.dp))
-                    }
-                }
-            }
-        }
     }
 }
 

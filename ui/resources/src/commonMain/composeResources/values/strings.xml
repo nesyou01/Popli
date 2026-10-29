@@ -59,15 +59,12 @@
     <string name="notifications">Notifications</string>
     <string name="cart">Cart</string>
     <string name="all_categories">All</string>
-    <string name="live_now">Live now</string>
     <string name="see_all">See all</string>
     <string name="auctions_for_you">Auctions for you</string>
     <string name="ending_soon">Ending soon</string>
-    <string name="recommended_live_shows">Recommended live shows</string>
     <string name="current_bid">Current bid</string>
     <string name="bid_count">%1$d bids</string>
     <string name="ends_in">Ends in %1$s</string>
-    <string name="live_badge">● LIVE</string>
     <string name="viewer_count">%1$d</string>
     <string name="favorite">Favorite</string>
     <string name="search_products">Search for products, brands, or sellers…</string>

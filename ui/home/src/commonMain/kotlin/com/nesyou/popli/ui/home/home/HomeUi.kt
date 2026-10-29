@@ -11,7 +11,6 @@ import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.EndingSoonSection
-import com.nesyou.popli.ui.home.components.LiveShowsSection
 import com.nesyou.popli.ui.home.components.homeCategoriesLoadingSkeleton
 import com.nesyou.popli.ui.home.components.homeLoadingSkeleton
 import com.nesyou.popli.ui.navigation.HomeScreen
@@ -99,17 +98,6 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                     }
                 }
 
-                if (data.recommendedLiveShows.isNotEmpty()) {
-                    item(
-                        key = "recommendedLiveShows",
-                        contentType = "LiveShowsSection"
-                    ) {
-                        LiveShowsSection(
-                            shows = data.recommendedLiveShows,
-                            recommended = true
-                        )
-                    }
-                }
             }
         }
     }

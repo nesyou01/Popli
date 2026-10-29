@@ -9,6 +9,4 @@ data class HomeResponse(
     val auctionsForYou: List<AuctionCardResponse>,
     @SerialName("ending_soon")
     val endingSoon: List<AuctionCardResponse>,
-    @SerialName("recommended_live_shows")
-    val recommendedLiveShows: List<LiveShowCardResponse>,
 )

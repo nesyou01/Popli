@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_right
 import com.nesyou.popli.resources.ic_clock
-import com.nesyou.popli.resources.live_badge
 import com.nesyou.popli.resources.see_all
 import com.nesyou.popli.ui.core.mutedClickable
 import org.jetbrains.compose.resources.painterResource
@@ -27,7 +26,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun Heading(
     title: String,
-    isLive: Boolean = false,
     clock: Boolean = false,
     onSeeAllClicked: () -> Unit = {}
 ) {
@@ -50,15 +48,6 @@ fun Heading(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
-
-        if (isLive) {
-            Text(
-                stringResource(Res.string.live_badge),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
 
         Spacer(Modifier.weight(1f))
 
