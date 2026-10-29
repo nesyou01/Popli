@@ -1,6 +1,5 @@
 package com.nesyou.popli.ui.home.main
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.cart
-import com.nesyou.popli.resources.discover_products
 import com.nesyou.popli.resources.explore
 import com.nesyou.popli.resources.ic_cart
 import com.nesyou.popli.resources.ic_notification
@@ -89,24 +87,16 @@ private fun MainTopBar(
         is ProfileScreen -> Res.string.profile
         else -> null
     }
+
     TopAppBar(
         title = {
             if (title == null) {
                 AppLogo()
             } else {
-                Column {
-                    Text(
-                        text = stringResource(title),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                    if (mainScreen is ExploreScreen) {
-                        Text(
-                            text = stringResource(Res.string.discover_products),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(title),
+                    style = MaterialTheme.typography.headlineSmall
+                )
             }
         },
         actions = {
