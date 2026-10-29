@@ -1,10 +1,10 @@
 package com.nesyou.popli.ui.home.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,13 +21,19 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.ui.common.components.ListingFrame
 import com.nesyou.popli.ui.core.components.SkeletonBlock
 
-
 internal fun LazyListScope.homeCategoriesLoadingSkeleton() {
-    item(key = "loadingCategories", contentType = "loadingCategories") { CategorySkeleton() }
+    item(key = "loadingCategories", contentType = "loadingCategories") {
+        CategorySkeleton()
+    }
 }
+
 internal fun LazyListScope.homeLoadingSkeleton() {
-    item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") { EndingSoonSkeleton() }
-    item(key = "loadingAuctions", contentType = "loadingAuctions") { EndingSoonSkeleton() }
+    item(key = "loadingAuctions", contentType = "loadingAuctions") {
+        AuctionSectionSkeleton(endingSoon = false)
+    }
+    item(key = "loadingEndingSoon", contentType = "loadingEndingSoon") {
+        AuctionSectionSkeleton(endingSoon = true)
+    }
 }
 
 @Composable
@@ -40,70 +46,82 @@ private fun CategorySkeleton() {
     ) {
         items(8) {
             Column(
-                modifier = Modifier.width(52.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                SkeletonBlock(Modifier.size(42.dp))
-                SkeletonBlock(Modifier.width(40.dp).height(10.dp))
-                Spacer(Modifier.height(8.dp))
+                SkeletonBlock(modifier = Modifier.size(54.dp), shape = CircleShape)
+                Box(modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 8.dp)) {
+                    SkeletonBlock(Modifier.width(42.dp).height(16.dp))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HeadingSkeleton() {
+private fun HeadingSkeleton(endingSoon: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SkeletonBlock(Modifier.width(152.dp).height(22.dp))
-        SkeletonBlock(Modifier.width(48.dp).height(12.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (endingSoon) SkeletonBlock(Modifier.size(22.dp))
+            SkeletonBlock(Modifier.width(152.dp).height(24.dp))
+        }
+        SkeletonBlock(Modifier.width(62.dp).height(16.dp))
     }
 }
 
 @Composable
-private fun EndingSoonSkeleton() {
+private fun AuctionSectionSkeleton(endingSoon: Boolean) {
     Column(
         modifier = Modifier.clearAndSetSemantics {},
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        HeadingSkeleton()
+        HeadingSkeleton(endingSoon = endingSoon)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             userScrollEnabled = false,
         ) {
-            items(4) { AuctionSkeleton(modifier = Modifier.width(132.dp), compact = true) }
+            items(4) {
+                AuctionSkeleton(
+                    modifier = Modifier.width(150.dp),
+                    endingSoon = endingSoon,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun AuctionSkeleton(modifier: Modifier = Modifier, compact: Boolean = false) {
+private fun AuctionSkeleton(modifier: Modifier, endingSoon: Boolean) {
     ListingFrame(modifier = modifier) {
-        SkeletonBlock(Modifier.fillMaxWidth().height(if (compact) 100.dp else 116.dp))
-        Column(
-            modifier = Modifier.padding(if (compact) 8.dp else 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(14.dp))
-            SkeletonBlock(Modifier.fillMaxWidth(0.85f).height(12.dp))
-            SkeletonBlock(Modifier.fillMaxWidth(0.7f).height(10.dp))
-            SellerSkeleton()
+        Box {
+            SkeletonBlock(Modifier.fillMaxWidth().height(116.dp))
+            SkeletonBlock(
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(32.dp),
+                shape = CircleShape,
+            )
         }
-    }
-}
-
-@Composable
-private fun SellerSkeleton() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        SkeletonBlock(modifier = Modifier.size(22.dp), shape = CircleShape)
-        SkeletonBlock(Modifier.fillMaxWidth(0.65f).height(10.dp))
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (endingSoon) {
+                SkeletonBlock(
+                    modifier = Modifier.width(76.dp).height(24.dp),
+                    shape = CircleShape,
+                )
+            }
+            SkeletonBlock(Modifier.fillMaxWidth(0.9f).height(20.dp))
+            SkeletonBlock(Modifier.width(68.dp).height(16.dp))
+            SkeletonBlock(Modifier.width(88.dp).height(20.dp))
+            if (endingSoon) SkeletonBlock(Modifier.width(48.dp).height(16.dp))
+        }
     }
 }

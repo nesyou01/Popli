@@ -2,7 +2,8 @@ package com.nesyou.popli.ui.common.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.Category
@@ -33,6 +35,7 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_categories
 import com.nesyou.popli.resources.ic_grid
 import com.nesyou.popli.ui.core.components.AsyncImage
+import com.nesyou.popli.ui.core.mutedClickable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,7 +44,6 @@ fun CategoryStrip(
     categories: ImmutableList<Category>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit,
-    rounded: Boolean = false,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -49,7 +51,6 @@ fun CategoryStrip(
     ) {
         item {
             CategoryTab(
-                rounded = rounded,
                 label = stringResource(Res.string.all_categories),
                 isSelected = selectedCategoryId == null,
                 onClick = { onCategorySelected(null) },
@@ -65,7 +66,6 @@ fun CategoryStrip(
 
         items(categories) { category ->
             CategoryTab(
-                rounded = rounded,
                 label = category.name,
                 isSelected = category.id == selectedCategoryId,
                 onClick = { onCategorySelected(category.id) },
@@ -88,25 +88,26 @@ private fun CategoryTab(
     label: String,
     icon: @Composable () -> Unit,
     isSelected: Boolean,
-    rounded: Boolean,
     onClick: () -> Unit
 ) {
-    val containerColor =
-        animateColorAsState(if (isSelected && !rounded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+    val interactionSource = remember { MutableInteractionSource() }
     val contentColor =
-        animateColorAsState(if (isSelected) { if (rounded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary } else MaterialTheme.colorScheme.onSurface)
+        animateColorAsState(
+            if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else MaterialTheme.colorScheme.onSurface
+        )
     val iconContainerColor =
-        animateColorAsState(if (isSelected) { if (rounded) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary } else MaterialTheme.colorScheme.surfaceContainerLow)
+        animateColorAsState(
+            if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else MaterialTheme.colorScheme.surfaceContainerLow
+        )
 
     Box(
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
-            .drawBehind {
-                drawRect(
-                    containerColor.value
-                )
-            }
-            .clickable(onClick = onClick)
+            .mutedClickable(onClick = onClick, interactionSource = interactionSource)
     ) {
         Column(
             modifier = Modifier.widthIn(min = 52.dp),
@@ -114,11 +115,10 @@ private fun CategoryTab(
         ) {
             Box(
                 modifier = Modifier
-                    .background(
-                        iconContainerColor.value,
-                        if (rounded) CircleShape else MaterialTheme.shapes.small
-                    )
-                    .padding(if (rounded) 16.dp else 10.dp),
+                    .size(54.dp)
+                    .clip(CircleShape)
+                    .background(iconContainerColor.value)
+                    .indication(interactionSource, ripple()),
                 contentAlignment = Alignment.Center
             ) {
                 CompositionLocalProvider(LocalContentColor provides contentColor.value, icon)
