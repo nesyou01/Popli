@@ -16,6 +16,16 @@ interface UiBrowseComponent {
     @Provides
     @IntoSet
     @ActivityScope
+    fun provideProductDetailsUiFactory(impl: com.nesyou.popli.ui.browse.product.ProductDetailsUiFactory): Ui.Factory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun provideProductDetailsPresenterFactory(impl: com.nesyou.popli.ui.browse.product.ProductDetailsPresenterFactory): Presenter.Factory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
     fun provideAuctionDetailsUiFactory(impl: com.nesyou.popli.ui.browse.details.AuctionDetailsUiFactory): Ui.Factory = impl
 
     @Provides

@@ -20,14 +20,16 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.favorite
 import com.nesyou.popli.resources.ic_heart
-import com.nesyou.popli.resources.place_bid
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AuctionBottomBidBar(
+internal fun DetailBottomActionBar(
+    actionLabel: StringResource,
+    actionEnabled: Boolean = true,
     favorite: Boolean,
     favoriteEnabled: Boolean,
-    onPlaceBid: () -> Unit,
+    onAction: () -> Unit,
     onFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,8 +40,8 @@ internal fun AuctionBottomBidBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                DetailBidButton(onClick = onPlaceBid, enabled = false) {
-                    Text(text = stringResource(Res.string.place_bid))
+                DetailBidButton(onClick = onAction, enabled = actionEnabled) {
+                    Text(text = stringResource(actionLabel))
                 }
             }
             IconToggleButton(

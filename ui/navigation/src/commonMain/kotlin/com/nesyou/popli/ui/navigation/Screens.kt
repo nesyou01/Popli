@@ -52,3 +52,7 @@ data class AuctionListingsScreen(
 
 @Serializable
 data class AuctionDetailsScreen(val auctionId: Long) : AppScreen
+
+
+@Serializable
+data object ProductDetailsScreen : AppScreen
