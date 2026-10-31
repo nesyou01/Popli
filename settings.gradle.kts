@@ -59,3 +59,5 @@ include(":ui:browse")
 include(":data:auction")
 
 include(":data:notifications")
+
+include(":data:product")
