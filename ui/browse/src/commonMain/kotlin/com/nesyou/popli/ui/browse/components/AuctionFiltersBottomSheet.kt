@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.domain.home.models.ProductCondition
+import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_options
 import com.nesyou.popli.resources.any_time
@@ -291,7 +291,6 @@ private fun OptionChip(
         }
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 private val BOTTOM_SHEET_VALUES = setOf(Hidden, Expanded)

@@ -1,0 +1,24 @@
+package com.nesyou.popli.data.catalog.di
+
+import com.nesyou.popli.data.catalog.repositories.AuctionRepositoryImpl
+import com.nesyou.popli.data.catalog.repositories.DiscussionsRepositoryImpl
+import com.nesyou.popli.data.catalog.repositories.ProductRepositoryImpl
+import com.nesyou.popli.data.core.scopes.Singleton
+import com.nesyou.popli.domain.auction.repositories.AuctionRepository
+import com.nesyou.popli.domain.discussions.repositories.DiscussionsRepository
+import com.nesyou.popli.domain.product.repositories.ProductRepository
+import me.tatarka.inject.annotations.Provides
+
+interface DataCatalogComponent {
+    @Singleton
+    @Provides
+    fun provideAuctionRepository(impl: AuctionRepositoryImpl): AuctionRepository = impl
+
+    @Singleton
+    @Provides
+    fun provideProductRepository(impl: ProductRepositoryImpl): ProductRepository = impl
+
+    @Singleton
+    @Provides
+    fun provideDiscussionsRepository(impl: DiscussionsRepositoryImpl): DiscussionsRepository = impl
+}

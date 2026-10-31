@@ -24,11 +24,11 @@ import com.nesyou.popli.ui.browse.components.AuctionDescriptionSection
 import com.nesyou.popli.ui.browse.components.AuctionDetailsLoadingSkeleton
 import com.nesyou.popli.ui.browse.components.AuctionItemDetailsSection
 import com.nesyou.popli.ui.browse.components.AuctionQuestionsSection
-import com.nesyou.popli.ui.browse.components.AuctionSellerSection
 import com.nesyou.popli.ui.browse.components.AuctionSummarySection
 import com.nesyou.popli.ui.browse.components.DetailBottomActionBar
 import com.nesyou.popli.ui.browse.components.DetailGallery
 import com.nesyou.popli.ui.browse.components.DetailScaffold
+import com.nesyou.popli.ui.browse.components.ProductSellerSection
 import com.nesyou.popli.ui.common.components.remainingTime
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -130,7 +130,7 @@ private fun AuctionDetailsUi(state: AuctionDetailsState, modifier: Modifier) {
             }
 
             item(key = "seller") {
-                AuctionSellerSection(seller = auction.seller)
+                ProductSellerSection(seller = auction.seller)
             }
 
             if (auction.itemDetails.isNotEmpty()) {

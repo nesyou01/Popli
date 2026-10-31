@@ -26,8 +26,7 @@ kotlin {
                 implementation(libs.circuit.serialization)
                 api(libs.circuitx.subcircuit)
 
-                api(projects.data.product)
-                api(projects.data.auction)
+                api(projects.data.catalog)
                 api(projects.data.core)
                 api(projects.data.home)
                 api(projects.data.notifications)

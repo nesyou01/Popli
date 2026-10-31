@@ -1,6 +1,8 @@
 package com.nesyou.popli.domain.product.models
 
-import com.nesyou.popli.domain.home.models.ProductCondition
+import com.nesyou.popli.domain.catalog.models.ProductCondition
+import com.nesyou.popli.domain.catalog.models.ProductImage
+import com.nesyou.popli.domain.catalog.models.ProductSeller
 import com.nesyou.popli.domain.models.ImmutableList
 
 data class ProductDetails(

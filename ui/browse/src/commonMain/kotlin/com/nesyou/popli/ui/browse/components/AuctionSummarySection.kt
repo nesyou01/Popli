@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.auction.models.AuctionDetails
-import com.nesyou.popli.domain.home.models.ProductCondition
+import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.bidding_unavailable

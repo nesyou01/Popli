@@ -56,8 +56,6 @@ include(":data:reels")
 
 include(":ui:browse")
 
-include(":data:auction")
-
 include(":data:notifications")
 
-include(":data:product")
+include(":data:catalog")

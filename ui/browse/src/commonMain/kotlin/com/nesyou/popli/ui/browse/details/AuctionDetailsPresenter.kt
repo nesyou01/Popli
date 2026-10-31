@@ -8,8 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.auction.models.AuctionDetails
-import com.nesyou.popli.domain.auction.models.ProductQuestion
 import com.nesyou.popli.domain.auction.repositories.AuctionRepository
+import com.nesyou.popli.domain.discussions.models.ProductQuestion
+import com.nesyou.popli.domain.discussions.repositories.DiscussionsRepository
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
@@ -27,6 +28,7 @@ class AuctionDetailsPresenter(
     @Assisted private val navigator: Navigator,
     @Assisted private val auctionId: Long,
     private val repository: AuctionRepository,
+    private val discussionsRepository: DiscussionsRepository,
 ) : Presenter<AuctionDetailsState> {
     @Composable
     override fun present(): AuctionDetailsState {
@@ -48,7 +50,7 @@ class AuctionDetailsPresenter(
             loadingQuestions = true
             questionsError = null
             try {
-                val page = repository.getQuestions(productId = productId, page = nextPage, perPage = 10)
+                val page = discussionsRepository.getQuestions(productId = productId, page = nextPage, perPage = 10)
                 questions = ImmutableList((questions + page.data).distinctBy { it.id })
                 nextPage = page.currentPage + 1
                 hasMoreQuestions = page.hasNextPage
