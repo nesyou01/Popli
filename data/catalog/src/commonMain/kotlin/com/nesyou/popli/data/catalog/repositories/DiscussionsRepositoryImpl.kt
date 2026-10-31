@@ -11,6 +11,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.domain.discussions.models.DiscussionReportReason
 import com.nesyou.popli.domain.discussions.models.ProductQuestion
 import com.nesyou.popli.domain.discussions.models.ProductReply
@@ -19,7 +20,6 @@ import com.nesyou.popli.domain.models.Page
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.parameter
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpMethod
@@ -37,11 +37,11 @@ class DiscussionsRepositoryImpl(
         page: Int,
         perPage: Int,
     ): Page<ProductQuestion> = withContext(appDispatchers.io) {
-        httpClient.request("products/$productId/questions") {
-            method = HttpMethod.Get
-
-            pagination(page = page, perPage = perPage)
-        }.body<PageResponse<ProductQuestionResponse>>().toDomain(ProductQuestionResponse::toDomain)
+        httpClient.getBody<PageResponse<ProductQuestionResponse>>(
+            urlString = "products/$productId/questions",
+            page = page,
+            perPage = perPage,
+        ).toDomain(ProductQuestionResponse::toDomain)
     }
 
     override suspend fun addQuestion(productId: Long, body: String): ProductQuestion =
@@ -82,11 +82,11 @@ class DiscussionsRepositoryImpl(
         page: Int,
         perPage: Int,
     ): Page<ProductReply> = withContext(appDispatchers.io) {
-        httpClient.request("products/$productId/questions/$questionId/replies") {
-            method = HttpMethod.Get
-
-            pagination(page = page, perPage = perPage)
-        }.body<PageResponse<ProductReplyResponse>>().toDomain(ProductReplyResponse::toDomain)
+        httpClient.getBody<PageResponse<ProductReplyResponse>>(
+            urlString = "products/$productId/questions/$questionId/replies",
+            page = page,
+            perPage = perPage,
+        ).toDomain(ProductReplyResponse::toDomain)
     }
 
     override suspend fun addReply(
@@ -136,11 +136,6 @@ class DiscussionsRepositoryImpl(
         require(body.isNotBlank() && body.length <= 1000)
     }
 
-    private fun HttpRequestBuilder.pagination(page: Int, perPage: Int) {
-        require(page >= 1 && perPage in 1..30)
-        parameter(key = "page", value = page)
-        parameter(key = "per_page", value = perPage)
-    }
 
     private suspend inline fun <reified T> api(
         path: String,

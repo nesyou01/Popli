@@ -2,7 +2,11 @@ package com.nesyou.popli.data.core.utils
 
 import com.nesyou.popli.data.core.exceptions.ApiException
 import com.nesyou.popli.data.core.responses.ErrorResponse
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 
@@ -17,4 +21,25 @@ suspend fun HttpResponse.throwOnError(): Boolean {
     val responseError = body<ErrorResponse>()
 
     throw ApiException(message = responseError.message)
+}
+
+
+suspend inline fun <reified T> HttpClient.getBody(
+    urlString: String,
+    page: Int? = null,
+    perPage: Int = 20,
+    block: HttpRequestBuilder.() -> Unit = {}
+): T =
+    get(urlString) {
+        if (page != null)
+            pagination(page, perPage)
+
+        block()
+    }.body<T>()
+
+
+fun HttpRequestBuilder.pagination(page: Int, perPage: Int) {
+    require(page >= 1 && perPage in 1..30)
+    parameter(key = "page", value = page)
+    parameter(key = "per_page", value = perPage)
 }

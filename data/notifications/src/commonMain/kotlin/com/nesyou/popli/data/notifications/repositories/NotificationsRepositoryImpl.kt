@@ -4,6 +4,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.notifications.mappers.toDomain
 import com.nesyou.popli.data.notifications.requests.NotificationPreferencesRequest
 import com.nesyou.popli.data.notifications.responses.MarkAllReadResponse
@@ -17,7 +18,6 @@ import com.nesyou.popli.domain.notifications.repositories.NotificationsRepositor
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.setBody
@@ -39,11 +39,13 @@ class NotificationsRepositoryImpl(
         perPage: Int
     ): Page<Notification> =
         withContext(appDispatchers.io) {
-            val body = getResponse<PageResponse<NotificationResponse>>(path = "notifications") {
+            val body = httpClient.getBody<PageResponse<NotificationResponse>>(
+                urlString = "notifications",
+                page = page,
+                perPage = perPage,
+            ) {
                 parameter(key = "category", value = category.value)
                 parameter(key = "unread_only", value = if (unreadOnly) 1 else 0)
-                parameter(key = "page", value = page)
-                parameter(key = "per_page", value = perPage)
             }
 
             body.toDomain(NotificationResponse::toDomain)
@@ -69,7 +71,7 @@ class NotificationsRepositoryImpl(
     override suspend fun getPreferences(): NotificationPreferences =
         withContext(appDispatchers.io) {
             val body =
-                getResponse<Api<NotificationPreferencesResponse>>(path = "notifications/preferences")
+                httpClient.getBody<Api<NotificationPreferencesResponse>>(urlString = "notifications/preferences")
 
             check(body.success) { body.message }
             body.data?.toDomain() ?: error("Missing notification preferences")
@@ -93,13 +95,6 @@ class NotificationsRepositoryImpl(
 
             check(body.success) { body.message }
         }
-
-    private suspend inline fun <reified T> getResponse(
-        path: String,
-        block: HttpRequestBuilder.() -> Unit = {},
-    ): T = httpClient.get(path) {
-        block()
-    }.body()
 
     private suspend inline fun <reified T> patchResponse(
         path: String,

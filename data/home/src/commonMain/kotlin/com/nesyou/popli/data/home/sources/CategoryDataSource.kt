@@ -1,11 +1,9 @@
 package com.nesyou.popli.data.home.sources
 
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.home.responses.CategoryResponse
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import me.tatarka.inject.annotations.Inject
 
 @Inject
@@ -13,10 +11,11 @@ class CategoryDataSource(
     private val httpClient: HttpClient,
 ) {
     suspend fun getPage(page: Int): PageResponse<CategoryResponse> =
-        httpClient.get("categories") {
-            parameter(key = "page", value = page)
-            parameter(key = "per_page", value = 8)
-        }.body()
+        httpClient.getBody(
+            urlString = "categories",
+            page = page,
+            perPage = 8,
+        )
 
     suspend fun getAll(): List<CategoryResponse> = buildList {
         var page = 1

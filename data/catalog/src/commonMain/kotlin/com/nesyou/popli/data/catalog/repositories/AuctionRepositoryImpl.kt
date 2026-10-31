@@ -4,6 +4,7 @@ import com.nesyou.popli.data.catalog.mappers.toDomain
 import com.nesyou.popli.data.catalog.responses.AuctionResultResponse
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.domain.auction.models.AuctionDetails
 import com.nesyou.popli.domain.auction.repositories.AuctionRepository
 import io.ktor.client.HttpClient
@@ -22,10 +23,8 @@ class AuctionRepositoryImpl(
 
     override suspend fun getAuction(auctionId: Long): AuctionDetails =
         withContext(appDispatchers.io) {
-            api<AuctionResultResponse>(
-                path = "auctions/$auctionId",
-                method = HttpMethod.Get,
-            ).auction.toDomain()
+            val response = httpClient.getBody<Api<AuctionResultResponse>>("auctions/$auctionId")
+            requireNotNull(response.data).auction.toDomain()
         }
 
     override suspend fun setFavorite(auctionId: Long, isFavorite: Boolean) =
@@ -38,19 +37,6 @@ class AuctionRepositoryImpl(
 
     override suspend fun recordView(auctionId: Long) = withContext(appDispatchers.io) {
         emptyRequest(path = "listings/$auctionId/views", method = HttpMethod.Post)
-    }
-
-    private suspend inline fun <reified T> api(
-        path: String,
-        method: HttpMethod,
-        block: HttpRequestBuilder.() -> Unit = {},
-    ): T {
-        val response = httpClient.request(path) {
-            this.method = method
-
-            block()
-        }.body<Api<T>>()
-        return requireNotNull(response.data)
     }
 
     private suspend fun emptyRequest(

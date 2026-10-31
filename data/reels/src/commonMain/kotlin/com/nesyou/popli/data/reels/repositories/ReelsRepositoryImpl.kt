@@ -2,6 +2,7 @@ package com.nesyou.popli.data.reels.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.reels.mappers.toDomain
 import com.nesyou.popli.data.reels.requests.ReelCommentRequest
 import com.nesyou.popli.data.reels.requests.ReelReportRequest
@@ -27,7 +28,6 @@ import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
-import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.request
@@ -48,9 +48,9 @@ class ReelsRepositoryImpl(
 
     override suspend fun getFeed(cursor: String?): ReelFeed =
         withContext(appDispatchers.io) {
-            val response = httpClient.get("reels") {
+            val response = httpClient.getBody<ReelFeedResponse>("reels") {
                 pagination(cursor = cursor)
-            }.body<ReelFeedResponse>()
+            }
 
             ReelFeed(
                 data = ImmutableList(response.data.map { it.toDomain() }),
@@ -64,8 +64,9 @@ class ReelsRepositoryImpl(
 
     override suspend fun getReel(reelId: Long): ReelDetails =
         withContext(appDispatchers.io) {
-            val response = api<ReelResultResponse>(path = "reels/$reelId", method = HttpMethod.Get)
-            ReelDetails(reel = response.reel.toDomain(), serverTime = response.serverTime)
+            val response = httpClient.getBody<Api<ReelResultResponse>>("reels/$reelId")
+            val data = requireNotNull(response.data)
+            ReelDetails(reel = data.reel.toDomain(), serverTime = data.serverTime)
         }
 
     override suspend fun uploadReel(
@@ -131,9 +132,9 @@ class ReelsRepositoryImpl(
         cursor: String?,
     ): CursorPage<ReelComment> =
         withContext(appDispatchers.io) {
-            val result = httpClient.get("reels/$reelId/comments") {
+            val result = httpClient.getBody<ReelCommentsResponse>("reels/$reelId/comments") {
                 pagination(cursor = cursor)
-            }.body<ReelCommentsResponse>()
+            }
             CursorPage(
                 data = ImmutableList(result.data.map { it.toDomain() }),
                 nextCursor = result.meta.nextCursor,

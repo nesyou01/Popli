@@ -4,6 +4,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.explore.mappers.toDomain
 import com.nesyou.popli.data.explore.responses.ExploreResponse
 import com.nesyou.popli.data.home.mappers.toDomain
@@ -17,8 +18,6 @@ import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.Page
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlinx.coroutines.withContext
 import me.tatarka.inject.annotations.Inject
@@ -72,10 +71,8 @@ class ExploreRepositoryImpl(
         path: String,
         categoryId: Long?,
         page: Int,
-    ): T = httpClient.get(path) {
+    ): T = httpClient.getBody(urlString = path, page = page) {
         if (categoryId != null)
             parameter(key = "category_id", value = categoryId)
-
-        parameter(key = "page", value = page)
-    }.body()
+    }
 }

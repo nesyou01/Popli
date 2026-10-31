@@ -4,6 +4,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.mappers.toDomain
 import com.nesyou.popli.data.user.mappers.toUserResponse
@@ -28,7 +29,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
-import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -51,7 +51,7 @@ class ProfileRepositoryImpl(
 
     override suspend fun getProfile(): ProfileOverview =
         withContext(appDispatchers.io) {
-            val response = httpClient.get("profile").body<Api<ProfileOverviewResponse>>()
+            val response = httpClient.getBody<Api<ProfileOverviewResponse>>("profile")
 
             val data = requireNotNull(response.data)
 
@@ -192,10 +192,10 @@ class ProfileRepositoryImpl(
     private suspend inline fun <reified T> getCollection(path: String, page: Int, perPage: Int): T {
         require(page >= 1)
         require(perPage in 1..50)
-        return httpClient.get(path) {
+        return httpClient.getBody(path) {
             parameter(key = "page", value = page)
             parameter(key = "per_page", value = perPage)
-        }.body()
+        }
     }
 }
 
