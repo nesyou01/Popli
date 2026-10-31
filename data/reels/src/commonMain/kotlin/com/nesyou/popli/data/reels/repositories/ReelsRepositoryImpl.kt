@@ -1,7 +1,6 @@
 package com.nesyou.popli.data.reels.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.reels.mappers.toDomain
 import com.nesyou.popli.data.reels.requests.ReelCommentRequest
@@ -45,13 +44,11 @@ import me.tatarka.inject.annotations.Inject
 class ReelsRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
 ) : ReelsRepository {
 
     override suspend fun getFeed(cursor: String?): ReelFeed =
         withContext(appDispatchers.io) {
             val response = httpClient.get("reels") {
-                authDataSource.addAuthorization(this)
                 pagination(cursor = cursor)
             }.body<ReelFeedResponse>()
 
@@ -92,7 +89,6 @@ class ReelsRepositoryImpl(
             })
         })
         val response = httpClient.post("reels") {
-            authDataSource.addAuthorization(this)
             contentType(multipart.contentType)
             setBody(multipart)
         }.body<Api<ReelResultResponse>>()
@@ -136,7 +132,6 @@ class ReelsRepositoryImpl(
     ): CursorPage<ReelComment> =
         withContext(appDispatchers.io) {
             val result = httpClient.get("reels/$reelId/comments") {
-                authDataSource.addAuthorization(this)
                 pagination(cursor = cursor)
             }.body<ReelCommentsResponse>()
             CursorPage(
@@ -191,7 +186,7 @@ class ReelsRepositoryImpl(
     ): T {
         val response = httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<T>>()
         return requireNotNull(response.data)
@@ -204,7 +199,7 @@ class ReelsRepositoryImpl(
     ) {
         httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<Unit>>()
     }

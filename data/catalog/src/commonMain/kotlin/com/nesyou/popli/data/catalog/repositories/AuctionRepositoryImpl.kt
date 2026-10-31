@@ -3,7 +3,6 @@ package com.nesyou.popli.data.catalog.repositories
 import com.nesyou.popli.data.catalog.mappers.toDomain
 import com.nesyou.popli.data.catalog.responses.AuctionResultResponse
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.domain.auction.models.AuctionDetails
 import com.nesyou.popli.domain.auction.repositories.AuctionRepository
@@ -19,7 +18,6 @@ import me.tatarka.inject.annotations.Inject
 class AuctionRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
 ) : AuctionRepository {
 
     override suspend fun getAuction(auctionId: Long): AuctionDetails =
@@ -49,7 +47,7 @@ class AuctionRepositoryImpl(
     ): T {
         val response = httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<T>>()
         return requireNotNull(response.data)
@@ -62,7 +60,7 @@ class AuctionRepositoryImpl(
     ) {
         httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<Unit>>()
     }

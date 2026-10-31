@@ -8,7 +8,6 @@ import com.nesyou.popli.data.catalog.responses.ProductReplyResponse
 import com.nesyou.popli.data.catalog.responses.QuestionResultResponse
 import com.nesyou.popli.data.catalog.responses.ReplyResultResponse
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
@@ -31,7 +30,6 @@ import me.tatarka.inject.annotations.Inject
 class DiscussionsRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
 ) : DiscussionsRepository {
 
     override suspend fun getQuestions(
@@ -41,7 +39,7 @@ class DiscussionsRepositoryImpl(
     ): Page<ProductQuestion> = withContext(appDispatchers.io) {
         httpClient.request("products/$productId/questions") {
             method = HttpMethod.Get
-            authDataSource.addAuthorization(this)
+
             pagination(page = page, perPage = perPage)
         }.body<PageResponse<ProductQuestionResponse>>().toDomain(ProductQuestionResponse::toDomain)
     }
@@ -86,7 +84,7 @@ class DiscussionsRepositoryImpl(
     ): Page<ProductReply> = withContext(appDispatchers.io) {
         httpClient.request("products/$productId/questions/$questionId/replies") {
             method = HttpMethod.Get
-            authDataSource.addAuthorization(this)
+
             pagination(page = page, perPage = perPage)
         }.body<PageResponse<ProductReplyResponse>>().toDomain(ProductReplyResponse::toDomain)
     }
@@ -151,7 +149,7 @@ class DiscussionsRepositoryImpl(
     ): T {
         val response = httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<T>>()
         return requireNotNull(response.data)
@@ -164,7 +162,7 @@ class DiscussionsRepositoryImpl(
     ) {
         httpClient.request(path) {
             this.method = method
-            authDataSource.addAuthorization(this)
+
             block()
         }.body<Api<Unit>>()
     }

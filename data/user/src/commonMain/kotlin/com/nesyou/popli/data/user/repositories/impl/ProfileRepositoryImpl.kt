@@ -1,7 +1,6 @@
 package com.nesyou.popli.data.user.repositories.impl
 
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
@@ -47,15 +46,12 @@ import me.tatarka.inject.annotations.Inject
 class ProfileRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
     private val userSessionDataSource: UserSessionDataSource,
 ) : ProfileRepository {
 
     override suspend fun getProfile(): ProfileOverview =
         withContext(appDispatchers.io) {
-            val response = httpClient.get("profile") {
-                authDataSource.addAuthorization(this)
-            }.body<Api<ProfileOverviewResponse>>()
+            val response = httpClient.get("profile").body<Api<ProfileOverviewResponse>>()
 
             val data = requireNotNull(response.data)
 
@@ -137,7 +133,6 @@ class ProfileRepositoryImpl(
         withContext(appDispatchers.io) {
             httpClient.request("listings/$listingId/favorite") {
                 method = if (isFavorite) HttpMethod.Put else HttpMethod.Delete
-                authDataSource.addAuthorization(this)
             }.body<Api<Unit>>()
         }
     }
@@ -145,7 +140,6 @@ class ProfileRepositoryImpl(
     override suspend fun updateProfile(name: String?, username: String?, email: String?): User =
         withContext(appDispatchers.io) {
             val response = httpClient.put("profile") {
-                authDataSource.addAuthorization(this)
                 setBody(UpdateProfileRequest(name = name, username = username, email = email))
             }.body<Api<UpdatedUserResponse>>()
             saveUser(requireNotNull(response.data).user)
@@ -158,7 +152,6 @@ class ProfileRepositoryImpl(
     ) {
         withContext(appDispatchers.io) {
             httpClient.put("profile/password") {
-                authDataSource.addAuthorization(this)
                 setBody(
                     ChangePasswordRequest(
                         currentPassword = currentPassword,
@@ -179,7 +172,6 @@ class ProfileRepositoryImpl(
             require(bytes.isNotEmpty() && bytes.size <= 2048 * 1024)
             require(fileName.isNotBlank() && fileName.none { it == '"' || it == '\r' || it == '\n' })
             val response = httpClient.post("profile/avatar") {
-                authDataSource.addAuthorization(this)
                 val multipart = MultiPartFormDataContent(formData {
                     append("avatar", bytes, Headers.build {
                         append(HttpHeaders.ContentType, ContentType.parse(contentType).toString())
@@ -201,7 +193,6 @@ class ProfileRepositoryImpl(
         require(page >= 1)
         require(perPage in 1..50)
         return httpClient.get(path) {
-            authDataSource.addAuthorization(this)
             parameter(key = "page", value = page)
             parameter(key = "per_page", value = perPage)
         }.body()

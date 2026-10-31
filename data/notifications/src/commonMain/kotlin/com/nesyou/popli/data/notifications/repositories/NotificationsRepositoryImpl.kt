@@ -1,7 +1,6 @@
 package com.nesyou.popli.data.notifications.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
@@ -31,7 +30,6 @@ import me.tatarka.inject.annotations.Inject
 class NotificationsRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
 ) : NotificationsRepository {
 
     override suspend fun getNotifications(
@@ -100,7 +98,6 @@ class NotificationsRepositoryImpl(
         path: String,
         block: HttpRequestBuilder.() -> Unit = {},
     ): T = httpClient.get(path) {
-        authDataSource.addAuthorization(this)
         block()
     }.body()
 
@@ -108,7 +105,6 @@ class NotificationsRepositoryImpl(
         path: String,
         block: HttpRequestBuilder.() -> Unit = {},
     ): T = httpClient.patch(path) {
-        authDataSource.addAuthorization(this)
         block()
     }.body()
 }

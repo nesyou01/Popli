@@ -1,7 +1,6 @@
 package com.nesyou.popli.data.explore.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
@@ -28,7 +27,6 @@ import me.tatarka.inject.annotations.Inject
 class ExploreRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
     private val categoryDataSource: CategoryDataSource,
 ) : ExploreRepository {
 
@@ -75,8 +73,6 @@ class ExploreRepositoryImpl(
         categoryId: Long?,
         page: Int,
     ): T = httpClient.get(path) {
-        authDataSource.addAuthorization(this)
-
         if (categoryId != null)
             parameter(key = "category_id", value = categoryId)
 

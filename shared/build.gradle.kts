@@ -10,10 +10,17 @@ plugins {
 
 kotlin {
     android {
-       namespace = "com.nesyou.popli.shared"
+        namespace = "com.nesyou.popli.shared"
+        withHostTest {}
     }
     
     sourceSets {
+        named("androidHostTest") {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.ktor.client.mock)
+            }
+        }
         androidMain {
             dependencies {
                 implementation(libs.ktor.client.okhttp)
@@ -53,6 +60,7 @@ kotlin {
 
                 api(libs.ktor.client.core)
                 implementation(libs.bundles.ktor)
+                implementation(libs.ktor.client.auth)
             }
         }
 

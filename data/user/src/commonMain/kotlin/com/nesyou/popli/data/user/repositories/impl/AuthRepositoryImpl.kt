@@ -1,6 +1,5 @@
 package com.nesyou.popli.data.user.repositories.impl
 
-
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.user.local.UserSessionDataSource
@@ -26,7 +25,6 @@ class AuthRepositoryImpl(
     private val appDispatchers: AppDispatchers,
     private val userSessionDataSource: UserSessionDataSource,
 ) : AuthRepository {
-
 
     override suspend fun register(
         email: String,
@@ -55,34 +53,13 @@ class AuthRepositoryImpl(
             }.handleAuth()
         }
 
-
     override suspend fun logout() {
         withContext(appDispatchers.io) {
-//            authDataSource.clean()
-//            userSessionDataSource.updateData {
-//                it.copy(
-//                    token = null,
-//                    user = null,
-//                    isTutorialPlayed = false
-//                )
-//            }
+            userSessionDataSource.updateData {
+                it.copy(token = null, user = null)
+            }
         }
     }
-
-
-//    override suspend fun refresh(token: String?) {
-//        withContext(appDispatchers.io) {
-//            val response = httpClient.get("users/me") {
-//                authDataSource.addAuthorization(this, token)
-//            }.body<User>()
-//
-//            userSessionDataSource.updateData {
-//                it.copy(
-//                    user = response
-//                )
-//            }
-//        }
-//    }
 
     private suspend fun HttpResponse.handleAuth(): Boolean {
         val response = requireNotNull(body<Api<AuthResponse>>().data)
@@ -96,6 +73,5 @@ class AuthRepositoryImpl(
 
         return true
     }
-
 
 }

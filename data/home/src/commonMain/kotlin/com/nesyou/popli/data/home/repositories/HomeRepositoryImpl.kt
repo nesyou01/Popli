@@ -1,7 +1,6 @@
 package com.nesyou.popli.data.home.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.auth.AuthDataSource
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
@@ -28,7 +27,6 @@ import me.tatarka.inject.annotations.Inject
 class HomeRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
-    private val authDataSource: AuthDataSource,
     private val categoryDataSource: CategoryDataSource,
 ) : HomeRepository {
 
@@ -46,8 +44,6 @@ class HomeRepositoryImpl(
     ): Page<Auction> =
         withContext(appDispatchers.io) {
             val response = httpClient.get("home/auctions") {
-                authDataSource.addAuthorization(this)
-
                 parameter(key = "feed", value = feed.value)
                 if (categoryId != null)
                     parameter(key = "category_id", value = categoryId)
@@ -67,8 +63,6 @@ class HomeRepositoryImpl(
     override suspend fun getHome(categoryId: Long?): Home =
         withContext(appDispatchers.io) {
             val body = httpClient.get("home") {
-                authDataSource.addAuthorization(this)
-
                 if (categoryId != null)
                     parameter(key = "category_id", value = categoryId)
             }.body<Api<HomeResponse>>()

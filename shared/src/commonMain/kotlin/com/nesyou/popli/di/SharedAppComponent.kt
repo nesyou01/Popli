@@ -10,7 +10,9 @@ import com.nesyou.popli.data.home.di.DataHomeComponent
 import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
+import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.utils.NetworkEngineFactory
+import com.nesyou.popli.utils.installApiAuth
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -22,6 +24,7 @@ import io.ktor.client.request.accept
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Provides
 
@@ -29,7 +32,8 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedAppComponent : DataCatalogComponent, DataNotificationsComponent, DataReelsComponent, DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
+interface SharedAppComponent : DataCatalogComponent, DataNotificationsComponent, DataReelsComponent,
+    DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
 
 
     @Singleton
@@ -44,13 +48,18 @@ interface SharedAppComponent : DataCatalogComponent, DataNotificationsComponent,
 
     @Provides
     @Singleton
-    fun providesHttpClient(json: Json): HttpClient =
+    fun providesHttpClient(
+        json: Json,
+        userSessionDataSource: UserSessionDataSource,
+    ): HttpClient =
         HttpClient(NetworkEngineFactory) {
             defaultRequest {
                 contentType(ContentType.Application.Json)
                 accept(ContentType.Application.Json)
                 url(BASE_API_URL)
             }
+
+            installApiAuth { userSessionDataSource.data.firstOrNull()?.token }
 
             install(ContentNegotiation) {
                 json(json)
