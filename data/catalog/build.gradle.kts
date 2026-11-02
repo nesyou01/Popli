@@ -14,6 +14,9 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.ktor.client.mock)
+            implementation(libs.ktor.negotiation)
+            implementation(libs.ktor.serialization)
         }
         commonMain {
             dependencies {
