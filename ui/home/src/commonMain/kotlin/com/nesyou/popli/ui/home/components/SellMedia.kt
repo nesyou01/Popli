@@ -1,5 +1,7 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,9 +53,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
     var selectedPhoto by rememberSaveable { mutableIntStateOf(0) }
     val preview = selectedPhoto.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -82,11 +82,18 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
         ) {
             if (photos.isNotEmpty()) {
                 Box {
-                    AsyncImage(
-                        model = sellDemoPhotos[photos[preview] % sellDemoPhotos.size],
-                        contentDescription = stringResource(Res.string.photo_number, preview + 1),
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    Crossfade(
+                        targetState = photos[preview],
+                        animationSpec = tween(180),
+                        label = "photoPreview",
+                    ) { photo ->
+                        AsyncImage(
+                            model = sellDemoPhotos[photo % sellDemoPhotos.size],
+                            contentDescription =
+                                stringResource(Res.string.photo_number, preview + 1),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                     Surface(
                         modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
                         shape = MaterialTheme.shapes.small,
@@ -135,14 +142,12 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
             }
         }
 
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(items = photos, key = { _, id -> id }) { index, id ->
                 Surface(
                     onClick = { selectedPhoto = index },
                     modifier =
-                        Modifier.size(68.dp).semantics {
+                        Modifier.animateItem().size(68.dp).semantics {
                             role = Role.Tab
                             selected = preview == index
                         },
@@ -166,7 +171,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
                 item(key = "addPhoto") {
                     Surface(
                         onClick = onAdd,
-                        modifier = Modifier.size(68.dp),
+                        modifier = Modifier.animateItem().size(68.dp),
                         shape = MaterialTheme.shapes.small,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f),
                         border =

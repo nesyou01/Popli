@@ -1,5 +1,12 @@
 package com.nesyou.popli.ui.home.sell
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,27 +56,41 @@ fun SellUi(state: SellState, modifier: Modifier = Modifier) {
         topBar = { SellTopBar(state = state) },
         bottomBar = { SellBottomBar(state = state) },
     ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(SCREEN_CONTENT_PADDING),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            when (state.step) {
-                1 -> SellItemDetails(state = state)
-                2 -> SellSellingMethod(state = state)
-                3 -> SellDeliveryDetails(state = state)
-                4 -> SellPriceDetails(state = state)
-                5 -> SellReviewDetails(state = state)
-                else ->
-                    SellHeading(
-                        icon = Res.drawable.ic_check_circle,
-                        title = Res.string.listing_published,
-                        subtitle = Res.string.demo_publish_hint,
-                    )
+        AnimatedContent(
+            targetState = state.step,
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            transitionSpec = {
+                val direction = if (targetState > initialState) 1 else -1
+                (slideInHorizontally(animationSpec = tween(240)) { direction * it / 10 } +
+                        fadeIn(animationSpec = tween(200))) togetherWith
+                        (slideOutHorizontally(animationSpec = tween(200)) { -direction * it / 10 } +
+                                fadeOut(animationSpec = tween(150)))
+            },
+            label = "sellStep",
+        ) { step ->
+            val stepState = state.copy(step = step)
+            Column(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(SCREEN_CONTENT_PADDING),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                when (step) {
+                    1 -> SellItemDetails(state = stepState)
+                    2 -> SellSellingMethod(state = stepState)
+                    3 -> SellDeliveryDetails(state = stepState)
+                    4 -> SellPriceDetails(state = stepState)
+                    5 -> SellReviewDetails(state = stepState)
+                    else ->
+                        SellHeading(
+                            icon = Res.drawable.ic_check_circle,
+                            title = Res.string.listing_published,
+                            subtitle = Res.string.demo_publish_hint,
+                        )
+                }
             }
         }
     }

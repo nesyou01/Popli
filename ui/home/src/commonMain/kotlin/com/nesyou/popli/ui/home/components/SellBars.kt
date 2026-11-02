@@ -1,5 +1,7 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,16 +33,16 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SellTopBar(state: SellState) {
+    val progress by
+        animateFloatAsState(
+            targetValue = state.step.coerceAtMost(5) / 5f,
+            animationSpec = tween(durationMillis = 300),
+            label = "sellProgress",
+        )
     Column {
         CenterAlignedTopAppBar(
-            title = {
-                Text(stringResource(Res.string.sell_item))
-            },
-            navigationIcon = {
-                BackIconButton(
-                    onClick = { state.eventSink(SellEvent.Back) }
-                )
-            },
+            title = { Text(stringResource(Res.string.sell_item)) },
+            navigationIcon = { BackIconButton(onClick = { state.eventSink(SellEvent.Back) }) },
         )
 
         if (state.step <= 5)
@@ -49,7 +52,7 @@ internal fun SellTopBar(state: SellState) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 LinearProgressIndicator(
-                    progress = { state.step / 5f },
+                    progress = { progress },
                     modifier = Modifier.weight(1f).height(7.dp),
                     trackColor = MaterialTheme.colorScheme.primaryContainer,
                 )

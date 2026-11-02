@@ -1,5 +1,11 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -49,7 +55,11 @@ internal fun SellDelivery(
             onClick = { onShippingChange(false) },
         )
     }
-    if (shipping) {
+    AnimatedVisibility(
+        visible = shipping,
+        enter = expandVertically(animationSpec = tween(240)) + fadeIn(animationSpec = tween(180)),
+        exit = shrinkVertically(animationSpec = tween(220)) + fadeOut(animationSpec = tween(140)),
+    ) {
         SellPackageDetails(
             weight = weight,
             dimensions = dimensions,

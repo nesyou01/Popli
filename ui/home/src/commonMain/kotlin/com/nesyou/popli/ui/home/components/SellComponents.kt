@@ -1,5 +1,7 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -46,11 +49,11 @@ internal fun SellHeading(
     modifier: Modifier = Modifier,
     icon: DrawableResource,
     title: StringResource,
-    subtitle: StringResource
+    subtitle: StringResource,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(bottom = 10.dp)
+        modifier = modifier.padding(bottom = 10.dp),
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
@@ -77,7 +80,7 @@ internal fun SellHeading(
                 text = stringResource(subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
             )
         }
     }
@@ -102,6 +105,22 @@ internal fun SellChoice(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val borderColor by
+        animateColorAsState(
+            targetValue =
+                if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outlineVariant,
+            animationSpec = tween(180),
+            label = "choiceBorder",
+        )
+    val containerColor by
+        animateColorAsState(
+            targetValue =
+                if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .25f)
+                else MaterialTheme.colorScheme.surface,
+            animationSpec = tween(180),
+            label = "choiceContainer",
+        )
     Surface(
         modifier =
             Modifier.fillMaxWidth().semantics {
@@ -110,16 +129,8 @@ internal fun SellChoice(
             },
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        border =
-            BorderStroke(
-                width = 1.dp,
-                color =
-                    if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant,
-            ),
-        color =
-            if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .25f)
-            else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(width = 1.dp, color = borderColor),
+        color = containerColor,
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -142,23 +153,20 @@ internal fun SellChoice(
                 modifier = Modifier.weight(1f).padding(end = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(
-                    text = stringResource(title),
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
 
                 Text(
                     text = stringResource(subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
                 )
             }
 
             AppRadio(
                 selected = selected,
                 onClick = null,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
     }
@@ -170,24 +178,18 @@ internal fun SellNotice(text: StringResource, icon: DrawableResource = Res.drawa
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp),
             )
 
             Spacer(Modifier.width(10.dp))
 
-            Text(
-                text = stringResource(text),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Text(text = stringResource(text), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
