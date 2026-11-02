@@ -9,6 +9,7 @@ import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
 import com.nesyou.popli.ui.navigation.NotificationsScreen
+import com.nesyou.popli.ui.navigation.SellScreen
 import com.slack.circuit.foundation.onNavEvent
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -33,11 +34,10 @@ class MainPresenter(
                 MainEvent.Cart -> Unit
 
                 is MainEvent.ChangeMainScreen ->
-                    if (event.screen is com.nesyou.popli.ui.navigation.SellScreen) {
+                    if (event.screen is SellScreen)
                         navigator.goTo(event.screen)
-                    } else {
+                    else
                         mainScreen = event.screen
-                    }
 
                 MainEvent.Notifications -> navigator.goTo(NotificationsScreen)
 
@@ -53,7 +53,8 @@ class MainPresenter(
 }
 
 @Inject
-class MainPresenterFactory(private val presenter: (Navigator) -> MainPresenter) : Presenter.Factory {
+class MainPresenterFactory(private val presenter: (Navigator) -> MainPresenter) :
+    Presenter.Factory {
     override fun create(
         screen: Screen,
         navigator: Navigator,
