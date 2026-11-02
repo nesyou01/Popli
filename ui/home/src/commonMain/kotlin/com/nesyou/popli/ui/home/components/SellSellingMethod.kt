@@ -16,15 +16,20 @@ internal fun SellSellingMethod(state: SellState) {
         title = Res.string.selling_method,
         subtitle = Res.string.selling_method_hint,
     )
+
     SellMethod(
         auction = false,
         selected = !state.auction,
         onClick = { state.eventSink(SellEvent.AuctionChanged(false)) },
     )
+
     SellMethod(
         auction = true,
         selected = state.auction,
         onClick = { state.eventSink(SellEvent.AuctionChanged(true)) },
     )
-    SellNotice(text = Res.string.method_notice)
+
+    SellNotice(
+        text = Res.string.method_notice
+    )
 }

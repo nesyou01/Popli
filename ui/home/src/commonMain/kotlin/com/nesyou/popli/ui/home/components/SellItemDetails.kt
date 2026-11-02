@@ -23,19 +23,20 @@ internal fun SellItemDetails(state: SellState) {
         title = Res.string.item_details,
         subtitle = Res.string.item_information,
     )
+
     SellMedia(
         photos = state.photos,
-        video = state.video,
-        onAdd = { state.eventSink(SellEvent.PhotosChanged(state.photos + 1)) },
-        onRemove = { state.eventSink(SellEvent.PhotosChanged(state.photos - 1)) },
-        onVideo = { state.eventSink(SellEvent.VideoChanged(!state.video)) },
+        onAdd = { state.eventSink(SellEvent.AddPhoto) },
+        onRemove = { state.eventSink(SellEvent.RemovePhoto(it)) },
     )
+
     SellField(
         label = Res.string.item_title,
         value = state.title,
         onValueChange = { state.eventSink(SellEvent.TitleChanged(it)) },
         limit = 80,
     )
+
     SellField(
         label = Res.string.description,
         value = state.description,

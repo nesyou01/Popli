@@ -12,13 +12,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -35,15 +35,22 @@ import com.nesyou.popli.resources.ic_gavel
 import com.nesyou.popli.resources.ic_help
 import com.nesyou.popli.resources.ic_tag
 import com.nesyou.popli.resources.mad
+import com.nesyou.popli.ui.core.components.AppRadio
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellHeading(icon: DrawableResource, title: StringResource, subtitle: StringResource) {
+internal fun SellHeading(
+    modifier: Modifier = Modifier,
+    icon: DrawableResource,
+    title: StringResource,
+    subtitle: StringResource
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.padding(bottom = 10.dp)
     ) {
         Surface(
             shape = MaterialTheme.shapes.small,
@@ -98,7 +105,7 @@ internal fun SellChoice(
     Surface(
         modifier =
             Modifier.fillMaxWidth().semantics {
-                role = androidx.compose.ui.semantics.Role.RadioButton
+                role = Role.RadioButton
                 this.selected = selected
             },
         onClick = onClick,
@@ -130,18 +137,29 @@ internal fun SellChoice(
                     modifier = Modifier.padding(12.dp).size(28.dp),
                 )
             }
+
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f).padding(end = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(title),
+                    style = MaterialTheme.typography.titleMedium
+                )
+
                 Text(
                     text = stringResource(subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium
                 )
             }
-            RadioButton(selected = selected, onClick = null)
+
+            AppRadio(
+                selected = selected,
+                onClick = null,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
     }
 }
@@ -150,22 +168,25 @@ internal fun SellChoice(
 internal fun SellNotice(text: StringResource, icon: DrawableResource = Res.drawable.ic_help) {
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f),
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
             )
+
+            Spacer(Modifier.width(10.dp))
+
             Text(
                 text = stringResource(text),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

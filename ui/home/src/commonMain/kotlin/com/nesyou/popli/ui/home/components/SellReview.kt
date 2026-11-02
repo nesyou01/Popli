@@ -48,6 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SellReview(
     title: String,
+    coverPhoto: Int?,
     category: String,
     condition: String,
     auction: Boolean,
@@ -70,7 +71,7 @@ internal fun SellReview(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AsyncImage(
-                    model = sellDemoPhotos.first(),
+                    model = coverPhoto?.let { sellDemoPhotos[it % sellDemoPhotos.size] },
                     modifier = Modifier.size(100.dp).clip(MaterialTheme.shapes.small),
                     contentDescription = title,
                 )

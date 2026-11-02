@@ -31,7 +31,7 @@ val Typography: Typography
         ).run {
             copy(
                 bodyMedium = bodyMedium.copy(
-                    fontSize = 13.sp
+                    fontSize = 13.5.sp
                 ),
                 titleLarge = titleLarge.copy(
                     fontWeight = FontWeight.Bold
@@ -56,7 +56,8 @@ val Typography: Typography
                     fontSize = 27.sp
                 ),
                 titleMedium = titleMedium.copy(
-                    fontSize = 17.sp
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             )
         }

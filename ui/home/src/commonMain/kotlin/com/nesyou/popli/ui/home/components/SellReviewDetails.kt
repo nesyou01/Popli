@@ -18,6 +18,7 @@ internal fun SellReviewDetails(state: SellState) {
     )
     SellReview(
         title = state.title,
+        coverPhoto = state.photos.firstOrNull(),
         category = state.category,
         condition = state.condition,
         auction = state.auction,

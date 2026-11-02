@@ -301,4 +301,13 @@ extraordinary.</string>
     <string name="shipping_cost_notice">Shipping costs will be calculated and shown to the buyer.</string>
     <string name="pickup_notice">The buyer can arrange pickup from your location.</string>
     <string name="morocco">Morocco</string>
+    <string name="photos_video">Photos &amp; video</string>
+    <string name="photo_count">%1$d / 10 photos</string>
+    <string name="cover_photo">Cover photo</string>
+    <string name="photo_number">Photo %1$d</string>
+    <string name="photo_tip">Your first photo is the cover. Add different angles and close-ups of any details.</string>
+    <string name="remove_last_photo">Remove last photo</string>
+    <string name="remove_video">Remove video</string>
+    <string name="item_photos">Photos</string>
+    <string name="photo_empty">Add photos to show your item</string>
 </resources>

@@ -42,9 +42,14 @@ class SellPresenter(@Assisted private val navigator: Navigator) : Presenter<Sell
                     is SellEvent.IncrementChanged -> state = state.copy(increment = event.value)
                     is SellEvent.StartChanged -> state = state.copy(start = event.value)
                     is SellEvent.EndChanged -> state = state.copy(end = event.value)
-                    is SellEvent.PhotosChanged ->
-                        state = state.copy(photos = event.value.coerceIn(0, 10))
-                    is SellEvent.VideoChanged -> state = state.copy(video = event.value)
+                    SellEvent.AddPhoto -> {
+                        if (state.photos.size < 10) {
+                            val id = (state.photos.maxOrNull() ?: -1) + 1
+                            state = state.copy(photos = state.photos.add(id))
+                        }
+                    }
+                    is SellEvent.RemovePhoto ->
+                        state = state.copy(photos = state.photos.remove(event.id))
                     is SellEvent.ShippingChanged -> state = state.copy(shipping = event.value)
                     is SellEvent.WeightChanged -> state = state.copy(weight = event.value)
                     is SellEvent.DimensionsChanged -> state = state.copy(dimensions = event.value)

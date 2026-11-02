@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 
 @Stable
 data class SellState(
@@ -18,8 +20,7 @@ data class SellState(
     val increment: String = "50.00",
     val start: Long = 1793527200000L,
     val end: Long = 1793959200000L,
-    val photos: Int = 4,
-    val video: Boolean = false,
+    val photos: PersistentList<Int> = persistentListOf(0, 1, 2, 3),
     val shipping: Boolean = true,
     val weight: String = "1.2",
     val dimensions: String = "32 × 22 × 12",
@@ -29,7 +30,7 @@ data class SellState(
     val canContinue: Boolean
         get() =
             when (step) {
-                1 -> title.isNotBlank() && description.isNotBlank() && photos > 0
+                1 -> title.isNotBlank() && description.isNotBlank() && photos.isNotEmpty()
                 4 ->
                     (price.toDoubleOrNull() ?: 0.0) > 0 &&
                         (!auction || ((increment.toDoubleOrNull() ?: 0.0) > 0 && end > start))
@@ -70,9 +71,9 @@ sealed interface SellEvent : CircuitUiEvent {
 
     data class EndChanged(val value: Long) : SellEvent
 
-    data class PhotosChanged(val value: Int) : SellEvent
+    data object AddPhoto : SellEvent
 
-    data class VideoChanged(val value: Boolean) : SellEvent
+    data class RemovePhoto(val id: Int) : SellEvent
 
     data class ShippingChanged(val value: Boolean) : SellEvent
 

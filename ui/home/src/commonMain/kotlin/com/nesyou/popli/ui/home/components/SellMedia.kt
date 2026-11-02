@@ -5,148 +5,191 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.add_photos
-import com.nesyou.popli.resources.add_video
-import com.nesyou.popli.resources.demo_video_added
+import com.nesyou.popli.resources.cover_photo
 import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_camera
-import com.nesyou.popli.resources.ic_clapperboard
-import com.nesyou.popli.resources.photo_limit
-import com.nesyou.popli.resources.video_limit
+import com.nesyou.popli.resources.ic_trash
+import com.nesyou.popli.resources.item_photos
+import com.nesyou.popli.resources.photo_count
+import com.nesyou.popli.resources.photo_empty
+import com.nesyou.popli.resources.photo_number
+import com.nesyou.popli.resources.photo_tip
+import com.nesyou.popli.resources.remove_photo
 import com.nesyou.popli.ui.core.components.AsyncImage
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
+import com.nesyou.popli.ui.core.components.ToolbarIconButton
+import kotlinx.collections.immutable.PersistentList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellMedia(
-    photos: Int,
-    video: Boolean,
-    onAdd: () -> Unit,
-    onRemove: () -> Unit,
-    onVideo: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove: (Int) -> Unit) {
+    var selectedPhoto by rememberSaveable { mutableIntStateOf(0) }
+    val preview = selectedPhoto.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.height(184.dp),
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            Text(
+                text = stringResource(Res.string.item_photos),
+                style = MaterialTheme.typography.titleSmall,
+            )
             Surface(
-                modifier = Modifier.weight(1.7f).fillMaxHeight(),
-                shape = MaterialTheme.shapes.small,
+                shape = MaterialTheme.shapes.extraSmall,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
-                Box {
-                    if (photos > 0)
-                        AsyncImage(
-                            model = sellDemoPhotos.first(),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    if (photos > 0)
-                        FilledTonalIconButton(
-                            onClick = onRemove,
-                            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp),
-                        ) {
-                            Text(text = "×", style = MaterialTheme.typography.titleLarge)
-                        }
-                }
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                MediaAction(
-                    icon = Res.drawable.ic_camera,
-                    title = Res.string.add_photos,
-                    subtitle = Res.string.photo_limit,
-                    onClick = onAdd,
-                    modifier = Modifier.weight(1f),
-                )
-                MediaAction(
-                    icon = Res.drawable.ic_clapperboard,
-                    title = if (video) Res.string.demo_video_added else Res.string.add_video,
-                    subtitle = Res.string.video_limit,
-                    onClick = onVideo,
-                    modifier = Modifier.weight(1f),
+                Text(
+                    text = stringResource(Res.string.photo_count, photos.size),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            repeat(minOf(photos - 1, 3).coerceAtLeast(0)) { index ->
-                AsyncImage(
-                    model = sellDemoPhotos[index + 1],
-                    contentDescription = null,
-                    modifier = Modifier.weight(1f).height(64.dp).clip(MaterialTheme.shapes.small),
-                )
-            }
-            Surface(
-                onClick = onAdd,
-                modifier = Modifier.weight(1f).height(64.dp),
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().aspectRatio(1.35f),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            if (photos.isNotEmpty()) {
+                Box {
+                    AsyncImage(
+                        model = sellDemoPhotos[photos[preview] % sellDemoPhotos.size],
+                        contentDescription = stringResource(Res.string.photo_number, preview + 1),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = .94f),
+                    ) {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (preview == 0) Res.string.cover_photo
+                                    else Res.string.photo_number,
+                                    preview + 1,
+                                ),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                    ToolbarIconButton(
+                        icon = Res.drawable.ic_trash,
+                        label = stringResource(Res.string.remove_photo),
+                        overlay = true,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                        onClick = {
+                            selectedPhoto = preview.coerceAtMost((photos.size - 2).coerceAtLeast(0))
+                            onRemove(photos[preview])
+                        },
+                    )
+                }
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement =
+                        Arrangement.spacedBy(space = 12.dp, alignment = Alignment.CenterVertically),
+                ) {
                     Icon(
-                        painter = painterResource(Res.drawable.ic_add),
-                        contentDescription = stringResource(Res.string.add_photos),
+                        painter = painterResource(Res.drawable.ic_camera),
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
                         tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(Res.string.photo_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
-        if (photos > 4) Text(text = "$photos / 10", style = MaterialTheme.typography.labelMedium)
-    }
-}
 
-@Composable
-private fun MediaAction(
-    icon: DrawableResource,
-    title: StringResource,
-    subtitle: StringResource,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .15f),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(text = stringResource(title), style = MaterialTheme.typography.labelMedium)
-            Text(
-                text = stringResource(subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            itemsIndexed(items = photos, key = { _, id -> id }) { index, id ->
+                Surface(
+                    onClick = { selectedPhoto = index },
+                    modifier =
+                        Modifier.size(68.dp).semantics {
+                            role = Role.Tab
+                            selected = preview == index
+                        },
+                    shape = MaterialTheme.shapes.small,
+                    border =
+                        BorderStroke(
+                            width = if (preview == index) 2.dp else 1.dp,
+                            color =
+                                if (preview == index) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                        ),
+                ) {
+                    AsyncImage(
+                        model = sellDemoPhotos[id % sellDemoPhotos.size],
+                        contentDescription = stringResource(Res.string.photo_number, index + 1),
+                        modifier = Modifier.fillMaxSize().padding(3.dp),
+                    )
+                }
+            }
+            if (photos.size < 10) {
+                item(key = "addPhoto") {
+                    Surface(
+                        onClick = onAdd,
+                        modifier = Modifier.size(68.dp),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = .35f),
+                        border =
+                            BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_add),
+                                contentDescription = stringResource(Res.string.add_photos),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            }
         }
+        Text(
+            text = stringResource(Res.string.photo_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
