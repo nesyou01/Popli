@@ -55,5 +55,8 @@ val Typography: Typography
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 27.sp
                 ),
+                titleMedium = titleMedium.copy(
+                    fontSize = 17.sp
+                )
             )
         }

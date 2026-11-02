@@ -203,7 +203,7 @@ private val mainBottomBarItems = persistentListOf(
         label = Res.string.explore,
     ),
     MainBottomBarItem(
-        screen = null,
+        screen = com.nesyou.popli.ui.navigation.SellScreen,
         icon = Res.drawable.ic_add,
         selectedIcon = Res.drawable.ic_add_filled,
         label = Res.string.sell,

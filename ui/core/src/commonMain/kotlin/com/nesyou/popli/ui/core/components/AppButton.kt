@@ -23,12 +23,14 @@ import com.nesyou.popli.ui.core.utils.currentLoadingManager
 @Composable
 fun AppButton(
     onClick: () -> Unit,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
     val isLoading = currentLoadingManager.isLoading
 
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
             .height(60.dp),

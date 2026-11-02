@@ -33,7 +33,11 @@ class MainPresenter(
                 MainEvent.Cart -> Unit
 
                 is MainEvent.ChangeMainScreen ->
-                    mainScreen = event.screen
+                    if (event.screen is com.nesyou.popli.ui.navigation.SellScreen) {
+                        navigator.goTo(event.screen)
+                    } else {
+                        mainScreen = event.screen
+                    }
 
                 MainEvent.Notifications -> navigator.goTo(NotificationsScreen)
 

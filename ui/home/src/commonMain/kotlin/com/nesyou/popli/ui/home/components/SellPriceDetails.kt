@@ -1,0 +1,51 @@
+package com.nesyou.popli.ui.home.components
+
+import androidx.compose.runtime.Composable
+import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.auction_details
+import com.nesyou.popli.resources.auction_details_hint
+import com.nesyou.popli.resources.end_datetime
+import com.nesyou.popli.resources.fixed_price
+import com.nesyou.popli.resources.fixed_price_hint
+import com.nesyou.popli.resources.ic_gavel
+import com.nesyou.popli.resources.ic_tag
+import com.nesyou.popli.resources.minimum_increment
+import com.nesyou.popli.resources.start_datetime
+import com.nesyou.popli.resources.starting_price
+import com.nesyou.popli.ui.home.sell.SellEvent
+import com.nesyou.popli.ui.home.sell.SellState
+
+@Composable
+internal fun SellPriceDetails(state: SellState) {
+    SellHeading(
+        icon = if (state.auction) Res.drawable.ic_gavel else Res.drawable.ic_tag,
+        title = if (state.auction) Res.string.auction_details else Res.string.fixed_price,
+        subtitle =
+            if (state.auction) Res.string.auction_details_hint else Res.string.fixed_price_hint,
+    )
+    SellField(
+        label = Res.string.starting_price,
+        value = state.price,
+        onValueChange = { state.eventSink(SellEvent.PriceChanged(it)) },
+        money = true,
+    )
+    if (state.auction) {
+        SellField(
+            label = Res.string.minimum_increment,
+            value = state.increment,
+            onValueChange = { state.eventSink(SellEvent.IncrementChanged(it)) },
+            money = true,
+        )
+        SellDate(
+            label = Res.string.start_datetime,
+            value = state.start,
+            onSelect = { state.eventSink(SellEvent.StartChanged(it)) },
+        )
+        SellDate(
+            label = Res.string.end_datetime,
+            value = state.end,
+            onSelect = { state.eventSink(SellEvent.EndChanged(it)) },
+        )
+        SellDuration(days = ((state.end - state.start) / 86400000).toInt())
+    }
+}
