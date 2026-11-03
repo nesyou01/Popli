@@ -23,6 +23,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.centimeters
+import com.nesyou.popli.resources.dimensions_hint
 import com.nesyou.popli.resources.ic_map_pin
 import com.nesyou.popli.resources.ic_package
 import com.nesyou.popli.resources.kilograms
@@ -32,6 +33,7 @@ import com.nesyou.popli.resources.package_details_hint
 import com.nesyou.popli.resources.package_dimensions
 import com.nesyou.popli.resources.package_weight
 import com.nesyou.popli.resources.shipping_region
+import com.nesyou.popli.resources.weight_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -72,6 +74,7 @@ internal fun SellPackageDetails(
                         PackageField(
                             label = Res.string.package_weight,
                             state = weight,
+                            hint = Res.string.weight_hint,
                             unit = Res.string.kilograms,
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(.9f),
@@ -79,6 +82,7 @@ internal fun SellPackageDetails(
                         PackageField(
                             label = Res.string.package_dimensions,
                             state = dimensions,
+                            hint = Res.string.dimensions_hint,
                             unit = Res.string.centimeters,
                             keyboardType = KeyboardType.Text,
                             modifier = Modifier.weight(1.1f),
@@ -101,6 +105,7 @@ internal fun SellPackageDetails(
 private fun PackageField(
     label: StringResource,
     state: TextFieldState,
+    hint: StringResource,
     unit: StringResource,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
@@ -116,6 +121,7 @@ private fun PackageField(
         )
         OutlinedTextField(
             state = state,
+            placeholder = { Text(stringResource(hint)) },
             modifier = Modifier.fillMaxWidth(),
             lineLimits = TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,

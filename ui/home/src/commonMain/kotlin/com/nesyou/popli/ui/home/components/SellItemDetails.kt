@@ -10,12 +10,14 @@ import com.nesyou.popli.resources.categories_empty
 import com.nesyou.popli.resources.categories_load_failed
 import com.nesyou.popli.resources.condition
 import com.nesyou.popli.resources.description
+import com.nesyou.popli.resources.description_hint
 import com.nesyou.popli.resources.fair
 import com.nesyou.popli.resources.good
 import com.nesyou.popli.resources.ic_package
 import com.nesyou.popli.resources.item_details
 import com.nesyou.popli.resources.item_information
 import com.nesyou.popli.resources.item_title
+import com.nesyou.popli.resources.item_title_hint
 import com.nesyou.popli.resources.like_new
 import com.nesyou.popli.resources.new_label
 import com.nesyou.popli.resources.retry
@@ -32,8 +34,8 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
         onAdd = onAddPhoto,
         onRemove = { state.eventSink(SellEvent.RemovePhoto(it)) },
     )
-    SellField(label = Res.string.item_title, state = state.textFields.title, limit = 80)
-    SellField(label = Res.string.description, state = state.textFields.description, limit = 500, multiline = true)
+    SellField(label = Res.string.item_title, state = state.textFields.title, hint = Res.string.item_title_hint, limit = 80)
+    SellField(label = Res.string.description, state = state.textFields.description, hint = Res.string.description_hint, limit = 500, multiline = true)
     when {
         state.categoriesLoading -> CircularProgressIndicator()
         state.categoriesFailed || state.categories.isEmpty() -> {

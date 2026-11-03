@@ -319,4 +319,13 @@ extraordinary.</string>
     <string name="invalid_listing">Check your listing details. Auction dates must be in the future.</string>
     <string name="photo_upload_error">Choose JPEG, PNG or WebP photos up to 5 MB and 4096 × 4096 pixels.</string>
     <string name="selling_price">Price</string>
+    <string name="item_title_hint">e.g. Nike Air Max 90, size 42</string>
+    <string name="description_hint">Describe the condition, features, and what is included</string>
+    <string name="price_hint">e.g. 250.00</string>
+    <string name="increment_hint">e.g. 10.00</string>
+    <string name="weight_hint">e.g. 1.2</string>
+    <string name="dimensions_hint">32 × 22 × 12</string>
+    <string name="attribute_hint">Enter %1$s</string>
+    <string name="integer_hint">e.g. 42</string>
+    <string name="decimal_hint">e.g. 12.5</string>
 </resources>

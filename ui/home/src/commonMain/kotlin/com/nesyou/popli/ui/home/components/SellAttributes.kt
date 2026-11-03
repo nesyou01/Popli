@@ -12,7 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.attribute_hint
 import com.nesyou.popli.resources.category
+import com.nesyou.popli.resources.decimal_hint
+import com.nesyou.popli.resources.integer_hint
 import com.nesyou.popli.resources.select_category
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
@@ -46,6 +49,15 @@ internal fun SellAttributes(state: SellState) {
                 state = field,
                 inputTransformation = InputTransformation.maxLength(255),
                 label = { Text(label) },
+                placeholder = {
+                    Text(
+                        text = when (definition.type) {
+                            "integer" -> stringResource(Res.string.integer_hint)
+                            "decimal" -> stringResource(Res.string.decimal_hint)
+                            else -> stringResource(Res.string.attribute_hint, definition.label)
+                        },
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 isError = value.isNotEmpty() && !definition.isValidValue(value),

@@ -9,7 +9,9 @@ import com.nesyou.popli.resources.fixed_price
 import com.nesyou.popli.resources.fixed_price_hint
 import com.nesyou.popli.resources.ic_gavel
 import com.nesyou.popli.resources.ic_tag
+import com.nesyou.popli.resources.increment_hint
 import com.nesyou.popli.resources.minimum_increment
+import com.nesyou.popli.resources.price_hint
 import com.nesyou.popli.resources.selling_price
 import com.nesyou.popli.resources.start_datetime
 import com.nesyou.popli.resources.starting_price
@@ -27,12 +29,14 @@ internal fun SellPriceDetails(state: SellState) {
     SellField(
         label = if (state.auction) Res.string.starting_price else Res.string.selling_price,
         state = state.textFields.price,
+        hint = Res.string.price_hint,
         money = true,
     )
     if (state.auction) {
         SellField(
             label = Res.string.minimum_increment,
             state = state.textFields.increment,
+            hint = Res.string.increment_hint,
             money = true,
         )
         SellDate(

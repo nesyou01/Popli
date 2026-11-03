@@ -1,5 +1,4 @@
 [versions]
-filekit = "0.16.0"
 agp = "9.5.0"
 android-compileSdk = "37"
 android-minSdk = "24"
@@ -10,6 +9,7 @@ composeMultiplatform = "1.12.2"
 kotlin = "2.4.21"
 material3 = "1.12.0-alpha03"
 jetbrainsKotlinJvm = "2.4.21"
+filekit = "0.17.0"
 kotlininject = "0.9.0"
 ksp = "2.3.9"
 circuit = "0.39.0"

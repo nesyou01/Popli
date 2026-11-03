@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SellField(
     label: StringResource,
     state: TextFieldState,
+    hint: StringResource,
     limit: Int? = null,
     multiline: Boolean = false,
     money: Boolean = false,
@@ -53,6 +54,7 @@ internal fun SellField(
         Text(text = stringResource(label) + " *", style = MaterialTheme.typography.labelLarge)
         OutlinedTextField(
             state = state,
+            placeholder = { Text(stringResource(hint)) },
             inputTransformation = limit?.let { InputTransformation.maxLength(it) },
             modifier =
                 Modifier.fillMaxWidth().then(if (multiline) Modifier.height(112.dp) else Modifier),
