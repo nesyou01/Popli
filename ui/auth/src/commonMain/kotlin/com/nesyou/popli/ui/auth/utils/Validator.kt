@@ -1,7 +1,6 @@
 package com.nesyou.popli.ui.auth.utils
 
 
-import androidx.compose.runtime.Composable
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.email_cannot_be_empty
@@ -16,23 +15,8 @@ import com.nesyou.popli.resources.password_digit
 import com.nesyou.popli.resources.password_do_not_match
 import com.nesyou.popli.resources.password_length_must_be
 import com.nesyou.popli.resources.password_letter
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import com.nesyou.popli.ui.common.validation.ValidationResult
 
-
-sealed class ValidationResult {
-    data object Valid : ValidationResult()
-    data class Invalid(val messageId: StringResource) : ValidationResult()
-
-    val isValid: Boolean get() = this is Valid
-
-    val errorMsgId: StringResource? get() = (this as? Invalid)?.messageId
-
-
-    @Composable
-    fun errorMsg(): String? =
-        errorMsgId?.let { stringResource(it) }
-}
 
 enum class PasswordStrength {
     Length,

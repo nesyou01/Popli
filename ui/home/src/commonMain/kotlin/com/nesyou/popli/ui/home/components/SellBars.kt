@@ -75,7 +75,7 @@ internal fun SellBottomBar(state: SellState) {
                 onClick = {
                     state.eventSink(if (state.step == 6) SellEvent.Done else SellEvent.Continue)
                 },
-                enabled = state.canContinue,
+                enabled = !state.isPublishing && !state.isReadingMedia,
             ) {
                 if (state.isPublishing || state.isReadingMedia) {
                     CircularProgressIndicator(modifier = Modifier.height(24.dp))

@@ -6,6 +6,9 @@ import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.domain.sell.models.ListingDelivery
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.domain.sell.models.ListingPricing
+import com.nesyou.popli.ui.home.models.SellTextFields
+import com.nesyou.popli.ui.home.utils.parsePriceMinor
+import com.nesyou.popli.ui.home.utils.toListing
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals

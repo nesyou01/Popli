@@ -22,6 +22,7 @@ import com.nesyou.popli.domain.sell.repositories.SellRepository
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.LocalLoadingManager
+import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.navigation.SellScreen
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.test.CircuitReceiveTurbine
@@ -41,12 +42,66 @@ import kotlin.time.Clock
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SellPresenterTest {
     @Test
-    fun textEditsUpdateValidationAndSubmissionWithoutChangeEvents() = runTest {
+    fun editingInvalidTextClearsOnlyThatErrorUntilContinue() = runTest {
+        presenter().test {
+            val state = awaitState { it.categories.size == 2 && !it.categoriesLoading }
+            state.eventSink(SellEvent.Continue)
+            runCurrent()
+            assertNotNull(state.validation.result(field = SellInput.Title)?.errorMsgId)
+            state.textFields.title.setTextAndPlaceCursorAtEnd(" ")
+            runCurrent()
+            assertNull(state.validation.result(field = SellInput.Title))
+            assertNotNull(state.validation.result(field = SellInput.Description)?.errorMsgId)
+            state.eventSink(SellEvent.Continue)
+            runCurrent()
+            assertNotNull(state.validation.result(field = SellInput.Title)?.errorMsgId)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun invalidContinueRevealsErrorsAndDoesNotPublish() = runTest {
+        var calls = 0
+        presenter(sell = PresenterSellRepositoryFake { calls++; receipt() }).test {
+            val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
+            loaded.eventSink(SellEvent.Continue)
+            runCurrent()
+            assertEquals(1, loaded.step)
+            assertNotNull(loaded.validation.result(field = SellInput.Title)?.errorMsgId)
+            assertNotNull(loaded.validation.result(field = SellInput.Description)?.errorMsgId)
+            assertEquals(0, calls)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun invalidReviewReturnsToTheInputStepAndDoesNotPublish() = runTest {
+        var calls = 0
+        presenter(sell = PresenterSellRepositoryFake { calls++; receipt() }).test {
+            val review = prepareReview()
+            review.textFields.price.setTextAndPlaceCursorAtEnd("0")
+            review.eventSink(SellEvent.Continue)
+            val pricing = awaitState { it.step == 4 }
+            assertNotNull(pricing.validation.result(field = SellInput.Price)?.errorMsgId)
+            assertEquals(0, calls)
+            pricing.textFields.price.setTextAndPlaceCursorAtEnd("25")
+            runCurrent()
+            assertNull(pricing.validation.result(field = SellInput.Price))
+            pricing.eventSink(SellEvent.Continue)
+            awaitState { it.step == 5 }.eventSink(SellEvent.Continue)
+            awaitState { it.step == 6 }
+            assertEquals(1, calls)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun textEditsAreValidatedAndSubmittedOnContinue() = runTest {
         var submitted: CreateListing? = null
         presenter(sell = PresenterSellRepositoryFake { submitted = it; receipt() }).test {
             val review = prepareReview()
             review.textFields.title.setTextAndPlaceCursorAtEnd(" ")
-            assertFalse(review.canContinue)
+            assertTrue(review.canContinue)
             review.textFields.title.setTextAndPlaceCursorAtEnd(" Updated shoes ")
             review.textFields.price.setTextAndPlaceCursorAtEnd("42.50")
             review.textFields.attributes.getValue("size").setTextAndPlaceCursorAtEnd("40")

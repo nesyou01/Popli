@@ -22,6 +22,7 @@ import com.nesyou.popli.resources.pickup_notice
 import com.nesyou.popli.resources.ship_item
 import com.nesyou.popli.resources.ship_item_hint
 import com.nesyou.popli.resources.shipping_cost_notice
+import com.nesyou.popli.ui.common.validation.ValidationResult
 
 @Composable
 internal fun SellDelivery(
@@ -29,6 +30,8 @@ internal fun SellDelivery(
     weight: TextFieldState,
     dimensions: TextFieldState,
     region: String,
+    weightValidation: ValidationResult? = null,
+    dimensionsValidation: ValidationResult? = null,
     onShippingChange: (Boolean) -> Unit,
     onRegionChange: (String) -> Unit,
 ) {
@@ -63,6 +66,10 @@ internal fun SellDelivery(
             weight = weight,
             dimensions = dimensions,
             region = region,
+            weightValidation = weightValidation,
+            dimensionsValidation = dimensionsValidation,
+
+
             onRegionChange = onRegionChange,
         )
     }

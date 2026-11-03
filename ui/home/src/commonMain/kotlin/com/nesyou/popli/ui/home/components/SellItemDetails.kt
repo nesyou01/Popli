@@ -22,28 +22,60 @@ import com.nesyou.popli.resources.like_new
 import com.nesyou.popli.resources.new_label
 import com.nesyou.popli.resources.retry
 import com.nesyou.popli.resources.used
+import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
-    SellHeading(icon = Res.drawable.ic_package, title = Res.string.item_details, subtitle = Res.string.item_information)
+    SellHeading(
+        icon = Res.drawable.ic_package,
+        title = Res.string.item_details,
+        subtitle = Res.string.item_information
+    )
+
     SellMedia(
         photos = state.photos,
         onAdd = onAddPhoto,
         onRemove = { state.eventSink(SellEvent.RemovePhoto(it)) },
     )
-    SellField(label = Res.string.item_title, state = state.textFields.title, hint = Res.string.item_title_hint, limit = 80)
-    SellField(label = Res.string.description, state = state.textFields.description, hint = Res.string.description_hint, limit = 500, multiline = true)
+
+    FieldHint(validationResult = state.validation.result(field = SellInput.Photos))
+
+    SellField(
+        label = Res.string.item_title,
+        state = state.textFields.title,
+        hint = Res.string.item_title_hint,
+        validationResult = state.validation.result(field = SellInput.Title),
+        limit = 80,
+    )
+
+    SellField(
+        label = Res.string.description,
+        state = state.textFields.description,
+        hint = Res.string.description_hint,
+        validationResult = state.validation.result(field = SellInput.Description),
+
+        limit = 500,
+        multiline = true,
+    )
+
     when {
         state.categoriesLoading -> CircularProgressIndicator()
         state.categoriesFailed || state.categories.isEmpty() -> {
             Text(stringResource(if (state.categoriesFailed) Res.string.categories_load_failed else Res.string.categories_empty))
-            TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) { Text(stringResource(Res.string.retry)) }
+            TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) {
+                Text(
+                    stringResource(Res.string.retry)
+                )
+            }
         }
+
         else -> SellCategoryDropdown(state)
     }
+    FieldHint(validationResult = state.validation.result(field = SellInput.Category))
     val conditions = ProductCondition.entries
     val labels = conditions.map { conditionLabel(it) }
     SellDropdown(
@@ -54,10 +86,12 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
 }
 
 @Composable
-internal fun conditionLabel(condition: ProductCondition): String = stringResource(when (condition) {
-    ProductCondition.New -> Res.string.new_label
-    ProductCondition.LikeNew -> Res.string.like_new
-    ProductCondition.Good -> Res.string.good
-    ProductCondition.Fair -> Res.string.fair
-    ProductCondition.Used -> Res.string.used
-})
+internal fun conditionLabel(condition: ProductCondition): String = stringResource(
+    when (condition) {
+        ProductCondition.New -> Res.string.new_label
+        ProductCondition.LikeNew -> Res.string.like_new
+        ProductCondition.Good -> Res.string.good
+        ProductCondition.Fair -> Res.string.fair
+        ProductCondition.Used -> Res.string.used
+    }
+)

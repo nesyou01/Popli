@@ -33,6 +33,8 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_down
 import com.nesyou.popli.resources.kilograms
 import com.nesyou.popli.resources.mad
+import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.core.components.AppDropdownMenu
 import com.nesyou.popli.ui.core.components.AppDropdownMenuItem
 import org.jetbrains.compose.resources.DrawableResource
@@ -45,19 +47,26 @@ internal fun SellField(
     label: StringResource,
     state: TextFieldState,
     hint: StringResource,
+    validationResult: ValidationResult? = null,
     limit: Int? = null,
     multiline: Boolean = false,
     money: Boolean = false,
     unit: StringResource? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = stringResource(label) + " *", style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = stringResource(label) + " *",
+            style = MaterialTheme.typography.labelLarge
+        )
+
         OutlinedTextField(
             state = state,
             placeholder = { Text(stringResource(hint)) },
+            isError = validationResult?.isValid == false,
             inputTransformation = limit?.let { InputTransformation.maxLength(it) },
             modifier =
-                Modifier.fillMaxWidth().then(if (multiline) Modifier.height(112.dp) else Modifier),
+                Modifier.fillMaxWidth()
+                    .then(if (multiline) Modifier.height(112.dp) else Modifier),
             lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
             keyboardOptions =
@@ -85,6 +94,8 @@ internal fun SellField(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
         )
+
+        FieldHint(validationResult = validationResult)
     }
 }
 
@@ -161,9 +172,20 @@ internal fun <T> SellDropdownOptions(
         Text(text = label, style = MaterialTheme.typography.labelLarge)
         Box {
             OutlinedCard(onClick = { expanded = true }, shape = MaterialTheme.shapes.small) {
-                Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = value, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-                    Icon(painter = painterResource(Res.drawable.ic_chevron_down), contentDescription = null, modifier = Modifier.size(18.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = value,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_chevron_down),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
             AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

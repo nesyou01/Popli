@@ -34,6 +34,8 @@ import com.nesyou.popli.resources.package_dimensions
 import com.nesyou.popli.resources.package_weight
 import com.nesyou.popli.resources.shipping_region
 import com.nesyou.popli.resources.weight_hint
+import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.validation.ValidationResult
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -42,6 +44,8 @@ internal fun SellPackageDetails(
     weight: TextFieldState,
     dimensions: TextFieldState,
     region: String,
+    weightValidation: ValidationResult? = null,
+    dimensionsValidation: ValidationResult? = null,
     onRegionChange: (String) -> Unit,
 ) {
     Surface(
@@ -74,6 +78,8 @@ internal fun SellPackageDetails(
                         PackageField(
                             label = Res.string.package_weight,
                             state = weight,
+                            validationResult = weightValidation,
+
                             hint = Res.string.weight_hint,
                             unit = Res.string.kilograms,
                             keyboardType = KeyboardType.Decimal,
@@ -82,6 +88,8 @@ internal fun SellPackageDetails(
                         PackageField(
                             label = Res.string.package_dimensions,
                             state = dimensions,
+                            validationResult = dimensionsValidation,
+
                             hint = Res.string.dimensions_hint,
                             unit = Res.string.centimeters,
                             keyboardType = KeyboardType.Text,
@@ -106,6 +114,7 @@ private fun PackageField(
     label: StringResource,
     state: TextFieldState,
     hint: StringResource,
+    validationResult: ValidationResult?,
     unit: StringResource,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
@@ -122,6 +131,7 @@ private fun PackageField(
         OutlinedTextField(
             state = state,
             placeholder = { Text(stringResource(hint)) },
+            isError = validationResult?.isValid == false,
             modifier = Modifier.fillMaxWidth(),
             lineLimits = TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
@@ -145,5 +155,6 @@ private fun PackageField(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
         )
+        FieldHint(validationResult = validationResult)
     }
 }

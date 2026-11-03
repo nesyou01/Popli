@@ -1,5 +1,6 @@
 package com.nesyou.popli.ui.home.sell
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -25,6 +26,11 @@ import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
+import com.nesyou.popli.ui.home.controllers.SellValidationController
+import com.nesyou.popli.ui.home.models.SellInput
+import com.nesyou.popli.ui.home.models.SellTextFields
+import com.nesyou.popli.ui.home.utils.isValidUpload
+import com.nesyou.popli.ui.home.utils.toListing
 import com.nesyou.popli.ui.navigation.SellScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -33,7 +39,6 @@ import com.slack.circuit.runtime.screen.Screen
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
@@ -71,7 +76,8 @@ class SellPresenter(
         var serverMessage by remember { mutableStateOf<String?>(null) }
         val loadingManager = currentLoadingManager
         val snackbarHostState = LocalSnackbarHostState.current
-        val textFields = retain { SellTextFields() }
+        var textFields by retain { mutableStateOf(SellTextFields()) }
+        val validation = remember { SellValidationController() }
 
         LaunchedEffect(homeRepository, categoryAttempt) {
             categoriesLoading = true
@@ -89,27 +95,23 @@ class SellPresenter(
 
 
         LaunchedEffect(textFields) {
+            var previous: Map<SellInput, String>? = null
             snapshotFlow {
-                (listOf(
-                    textFields.title,
-                    textFields.description,
-                    textFields.price,
-                    textFields.increment,
-                    textFields.weight,
-                    textFields.dimensions
-                ) + textFields.attributes.values)
-                    .map { it.text.toString() }
-            }.drop(1).collect {
-                if (!isPublishing && createdListing == null) {
+                textFields.inputs().mapValues { it.value.text.toString() }
+            }.collect { values ->
+                values.forEach { (field, text) -> validation.onTextChanged(field = field, text = text) }
+                if (previous != null && previous != values && !isPublishing && createdListing == null) {
                     error = null
                     serverMessage = null
                 }
+                previous = values
             }
         }
 
         return SellState(
             step = step,
             textFields = textFields,
+            validation = validation,
             categoryId = categoryId,
             categories = categories,
             categoriesLoading = categoriesLoading,
@@ -144,6 +146,7 @@ class SellPresenter(
                     val input = SellState(
                         step = step,
                         textFields = textFields,
+                        validation = validation,
                         categoryId = categoryId,
                         categories = categories,
                         condition = condition,
@@ -155,6 +158,10 @@ class SellPresenter(
                         isReadingMedia = isReadingMedia,
                         eventSink = {},
                     )
+                    if (!validation.validateStep(input)) {
+                        if (step == 5) step = validation.firstInvalidStep() ?: step
+                        return@SellState
+                    }
                     if (step == 5 && !isReadingMedia) {
                         val listing = input.toListing(Clock.System.now())
                         if (listing == null) {
@@ -185,6 +192,11 @@ class SellPresenter(
 
                 is SellEvent.CategoryChanged -> {
                     if (event.id != categoryId && categories.any { it.id == event.id }) {
+                        textFields = textFields.copy(
+                            attributes = categories.first { it.id == event.id }.attributes
+                                .associate { it.key to TextFieldState() },
+                        )
+                        validation.resetAttributes()
                         categoryId = event.id
                     }
                 }

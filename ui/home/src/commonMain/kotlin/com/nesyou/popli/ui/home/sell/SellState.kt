@@ -6,6 +6,8 @@ import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
+import com.nesyou.popli.ui.home.controllers.SellValidationController
+import com.nesyou.popli.ui.home.models.SellTextFields
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import kotlinx.collections.immutable.PersistentList
@@ -15,6 +17,7 @@ import kotlin.time.Clock
 @Stable
 data class SellState(
     val step: Int = 1,
+    val validation: SellValidationController = SellValidationController(),
     val textFields: SellTextFields = SellTextFields(),
     val categoryId: Long? = null,
     val categories: PersistentList<Category> = persistentListOf(),
@@ -36,13 +39,8 @@ data class SellState(
     val selectedCategory: Category? get() = categories.firstOrNull { it.id == categoryId }
     val category: String get() = selectedCategory?.name.orEmpty()
     val canContinue: Boolean
-        get() = !isPublishing && !isReadingMedia && when (step) {
-            1 -> validItemDetails()
-            3 -> deliveryOrNull() != null
-            4 -> pricingOrNull(Clock.System.now()) != null
-            5 -> toListing(Clock.System.now()) != null
-            else -> true
-        }
+        get() = !isPublishing && !isReadingMedia
+
 }
 
 enum class SellError { InvalidDraft, Media, Publish }

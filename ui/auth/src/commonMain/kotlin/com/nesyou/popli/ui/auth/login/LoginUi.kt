@@ -40,8 +40,8 @@ import com.nesyou.popli.ui.auth.components.BackTopBar
 import com.nesyou.popli.ui.auth.components.FormField
 import com.nesyou.popli.ui.auth.components.Prompt
 import com.nesyou.popli.ui.auth.oauth.OAuthSubScreen
-import com.nesyou.popli.ui.auth.utils.ValidationResult
 import com.nesyou.popli.ui.auth.utils.Validator
+import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.core.components.AppButton
 import com.nesyou.popli.ui.core.components.LargeLayout
 import com.nesyou.popli.ui.core.components.MediumLayout

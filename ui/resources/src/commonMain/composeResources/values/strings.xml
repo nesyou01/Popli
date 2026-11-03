@@ -328,4 +328,18 @@ extraordinary.</string>
     <string name="attribute_hint">Enter %1$s</string>
     <string name="integer_hint">e.g. 42</string>
     <string name="decimal_hint">e.g. 12.5</string>
+    <string name="field_required">This field is required</string>
+    <string name="title_too_long">Use 80 characters or fewer</string>
+    <string name="description_too_long">Use 500 characters or fewer</string>
+    <string name="attribute_too_long">Use 255 characters or fewer</string>
+    <string name="category_required">Choose a category</string>
+    <string name="photos_required">Add 1 to 10 valid photos</string>
+    <string name="invalid_price">Enter an amount above 0, up to 9,999,999,999.99, with at most 2 decimal places</string>
+    <string name="invalid_weight">Enter a weight above 0 and up to 99,999.999 kg, with at most 3 decimal places</string>
+    <string name="invalid_dimensions">Enter length × width × height in cm. Each must be above 0 and up to 999,999.99, with at most 2 decimal places</string>
+    <string name="invalid_integer">Enter a whole number from 0 to 2,147,483,647</string>
+    <string name="invalid_decimal">Enter a number from 0 to 999,999,999 using a decimal point</string>
+    <string name="invalid_option">Choose one of the available options</string>
+    <string name="start_must_be_future">Choose a start time in the future</string>
+    <string name="end_must_follow_start">Choose an end time after the start time</string>
 </resources>
