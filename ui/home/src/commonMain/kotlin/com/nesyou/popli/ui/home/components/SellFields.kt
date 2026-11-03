@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -39,8 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SellField(
     label: StringResource,
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     limit: Int? = null,
     multiline: Boolean = false,
     money: Boolean = false,
@@ -49,11 +52,11 @@ internal fun SellField(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text = stringResource(label) + " *", style = MaterialTheme.typography.labelLarge)
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
+            inputTransformation = limit?.let { InputTransformation.maxLength(it) },
             modifier =
                 Modifier.fillMaxWidth().then(if (multiline) Modifier.height(112.dp) else Modifier),
-            singleLine = !multiline,
+            lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
             keyboardOptions =
                 KeyboardOptions(
@@ -68,7 +71,7 @@ internal fun SellField(
                             text =
                                 if (unit != null) stringResource(unit)
                                 else if (money) stringResource(Res.string.mad)
-                                else "${value.length}/$limit",
+                                else "${state.text.length}/$limit",
                             modifier = Modifier.padding(horizontal = 12.dp),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -138,6 +141,32 @@ internal fun SellDropdown(
                             expanded = false
                         },
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun <T> SellDropdownOptions(
+    label: String,
+    value: String,
+    options: List<Pair<T, String>>,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text = label, style = MaterialTheme.typography.labelLarge)
+        Box {
+            OutlinedCard(onClick = { expanded = true }, shape = MaterialTheme.shapes.small) {
+                Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = value, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                    Icon(painter = painterResource(Res.drawable.ic_chevron_down), contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
+            AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (id, text) ->
+                    AppDropdownMenuItem(text = text, onClick = { onSelect(id); expanded = false })
                 }
             }
         }

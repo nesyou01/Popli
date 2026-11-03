@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -35,11 +37,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SellPackageDetails(
-    weight: String,
-    dimensions: String,
+    weight: TextFieldState,
+    dimensions: TextFieldState,
     region: String,
-    onWeightChange: (String) -> Unit,
-    onDimensionsChange: (String) -> Unit,
     onRegionChange: (String) -> Unit,
 ) {
     Surface(
@@ -71,16 +71,14 @@ internal fun SellPackageDetails(
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         PackageField(
                             label = Res.string.package_weight,
-                            value = weight,
-                            onValueChange = onWeightChange,
+                            state = weight,
                             unit = Res.string.kilograms,
                             keyboardType = KeyboardType.Decimal,
                             modifier = Modifier.weight(.9f),
                         )
                         PackageField(
                             label = Res.string.package_dimensions,
-                            value = dimensions,
-                            onValueChange = onDimensionsChange,
+                            state = dimensions,
                             unit = Res.string.centimeters,
                             keyboardType = KeyboardType.Text,
                             modifier = Modifier.weight(1.1f),
@@ -102,8 +100,7 @@ internal fun SellPackageDetails(
 @Composable
 private fun PackageField(
     label: StringResource,
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     unit: StringResource,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
@@ -118,10 +115,9 @@ private fun PackageField(
             style = MaterialTheme.typography.labelLarge,
         )
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
             textStyle = MaterialTheme.typography.bodyMedium,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),

@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
@@ -25,12 +26,10 @@ import com.nesyou.popli.resources.shipping_cost_notice
 @Composable
 internal fun SellDelivery(
     shipping: Boolean,
-    weight: String,
-    dimensions: String,
+    weight: TextFieldState,
+    dimensions: TextFieldState,
     region: String,
     onShippingChange: (Boolean) -> Unit,
-    onWeightChange: (String) -> Unit,
-    onDimensionsChange: (String) -> Unit,
     onRegionChange: (String) -> Unit,
 ) {
     SellHeading(
@@ -64,8 +63,6 @@ internal fun SellDelivery(
             weight = weight,
             dimensions = dimensions,
             region = region,
-            onWeightChange = onWeightChange,
-            onDimensionsChange = onDimensionsChange,
             onRegionChange = onRegionChange,
         )
     }

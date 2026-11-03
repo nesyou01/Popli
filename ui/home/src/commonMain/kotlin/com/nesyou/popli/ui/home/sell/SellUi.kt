@@ -10,18 +10,22 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.demo_publish_hint
 import com.nesyou.popli.resources.ic_check_circle
+import com.nesyou.popli.resources.invalid_listing
 import com.nesyou.popli.resources.listing_published
+import com.nesyou.popli.resources.photo_upload_error
+import com.nesyou.popli.resources.publish_failed
+import com.nesyou.popli.resources.published_hint
 import com.nesyou.popli.ui.core.theme.SCREEN_CONTENT_PADDING
 import com.nesyou.popli.ui.home.components.SellBottomBar
 import com.nesyou.popli.ui.home.components.SellDeliveryDetails
@@ -37,22 +41,27 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
 import me.tatarka.inject.annotations.Inject
+import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class SellUiFactory : Ui.Factory {
     override fun create(screen: Screen, context: CircuitContext): Ui<*>? =
         when (screen) {
             is SellScreen ->
-                ui<SellState> { state, modifier -> SellUi(state = state, modifier = modifier) }
+                ui<SellState> { state, modifier -> SellRoute(state = state, modifier = modifier) }
 
             else -> null
         }
 }
 
 @Composable
-fun SellUi(state: SellState, modifier: Modifier = Modifier) {
+fun SellUi(
+    state: SellState,
+    modifier: Modifier = Modifier,
+    onAddPhoto: () -> Unit = {}
+) {
     Scaffold(
-        modifier = modifier.fillMaxSize().imePadding(),
+        modifier = modifier,
         topBar = { SellTopBar(state = state) },
         bottomBar = { SellBottomBar(state = state) },
     ) { padding ->
@@ -71,6 +80,7 @@ fun SellUi(state: SellState, modifier: Modifier = Modifier) {
             label = "sellStep",
         ) { step ->
             val stepState = state.copy(step = step)
+
             Column(
                 modifier =
                     Modifier.fillMaxSize()
@@ -78,8 +88,27 @@ fun SellUi(state: SellState, modifier: Modifier = Modifier) {
                         .padding(SCREEN_CONTENT_PADDING),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
+                state.error?.let { error ->
+                    Text(
+                        text = state.serverMessage ?: stringResource(
+                            when (error) {
+                                SellError.InvalidDraft -> Res.string.invalid_listing
+                                SellError.Media -> Res.string.photo_upload_error
+                                SellError.Publish -> Res.string.publish_failed
+                            }
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+
+                if (step in 4..5 && !state.canContinue && !state.isPublishing) {
+                    Text(
+                        text = stringResource(Res.string.invalid_listing),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 when (step) {
-                    1 -> SellItemDetails(state = stepState)
+                    1 -> SellItemDetails(state = stepState, onAddPhoto = onAddPhoto)
                     2 -> SellSellingMethod(state = stepState)
                     3 -> SellDeliveryDetails(state = stepState)
                     4 -> SellPriceDetails(state = stepState)
@@ -88,7 +117,7 @@ fun SellUi(state: SellState, modifier: Modifier = Modifier) {
                         SellHeading(
                             icon = Res.drawable.ic_check_circle,
                             title = Res.string.listing_published,
-                            subtitle = Res.string.demo_publish_hint,
+                            subtitle = Res.string.published_hint,
                         )
                 }
             }

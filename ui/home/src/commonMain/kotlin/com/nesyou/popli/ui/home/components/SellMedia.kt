@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.add_photos
 import com.nesyou.popli.resources.cover_photo
@@ -49,7 +50,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove: (Int) -> Unit) {
+internal fun SellMedia(photos: PersistentList<ListingMedia>, onAdd: () -> Unit, onRemove: (Int) -> Unit) {
     var selectedPhoto by rememberSaveable { mutableIntStateOf(0) }
     val preview = selectedPhoto.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
 
@@ -88,7 +89,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
                         label = "photoPreview",
                     ) { photo ->
                         AsyncImage(
-                            model = sellDemoPhotos[photo % sellDemoPhotos.size],
+                            model = photo.bytes,
                             contentDescription =
                                 stringResource(Res.string.photo_number, preview + 1),
                             modifier = Modifier.fillMaxSize(),
@@ -117,7 +118,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
                         modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
                         onClick = {
                             selectedPhoto = preview.coerceAtMost((photos.size - 2).coerceAtLeast(0))
-                            onRemove(photos[preview])
+                            onRemove(preview)
                         },
                     )
                 }
@@ -143,7 +144,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
         }
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            itemsIndexed(items = photos, key = { _, id -> id }) { index, id ->
+            itemsIndexed(items = photos) { index, photo ->
                 Surface(
                     onClick = { selectedPhoto = index },
                     modifier =
@@ -161,7 +162,7 @@ internal fun SellMedia(photos: PersistentList<Int>, onAdd: () -> Unit, onRemove:
                         ),
                 ) {
                     AsyncImage(
-                        model = sellDemoPhotos[id % sellDemoPhotos.size],
+                        model = photo.bytes,
                         contentDescription = stringResource(Res.string.photo_number, index + 1),
                         modifier = Modifier.fillMaxSize().padding(3.dp),
                     )

@@ -35,6 +35,7 @@ import com.nesyou.popli.resources.kilograms
 import com.nesyou.popli.resources.local_pickup
 import com.nesyou.popli.resources.minimum_increment
 import com.nesyou.popli.resources.package_details
+import com.nesyou.popli.resources.selling_price
 import com.nesyou.popli.resources.ship_item
 import com.nesyou.popli.resources.shipping_region
 import com.nesyou.popli.resources.starting_price
@@ -48,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SellReview(
     title: String,
-    coverPhoto: Int?,
+    coverPhoto: ByteArray?,
     category: String,
     condition: String,
     auction: Boolean,
@@ -71,7 +72,7 @@ internal fun SellReview(
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 AsyncImage(
-                    model = coverPhoto?.let { sellDemoPhotos[it % sellDemoPhotos.size] },
+                    model = coverPhoto,
                     modifier = Modifier.size(100.dp).clip(MaterialTheme.shapes.small),
                     contentDescription = title,
                 )
@@ -115,7 +116,7 @@ internal fun SellReview(
             )
             ReviewLine(
                 icon = Res.drawable.ic_tag,
-                label = Res.string.starting_price,
+                label = if (auction) Res.string.starting_price else Res.string.selling_price,
                 value = "$price MAD",
             )
             ReviewLine(

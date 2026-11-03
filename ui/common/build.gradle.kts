@@ -17,6 +17,8 @@ kotlin {
         commonMain {
             dependencies {
                 api(libs.paging.compose)
+                implementation(libs.filekit.core)
+                implementation(libs.filekit.dialogs.compose)
 
                 implementation(projects.ui.core)
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,6 +24,8 @@ import com.nesyou.popli.resources.continue_
 import com.nesyou.popli.resources.done
 import com.nesyou.popli.resources.publish_auction
 import com.nesyou.popli.resources.publish_listing
+import com.nesyou.popli.resources.publishing
+import com.nesyou.popli.resources.reading_photos
 import com.nesyou.popli.resources.sell_item
 import com.nesyou.popli.resources.step_progress
 import com.nesyou.popli.ui.core.components.AppButton
@@ -74,10 +77,15 @@ internal fun SellBottomBar(state: SellState) {
                 },
                 enabled = state.canContinue,
             ) {
+                if (state.isPublishing || state.isReadingMedia) {
+                    CircularProgressIndicator(modifier = Modifier.height(24.dp))
+                }
                 Text(
                     text =
                         stringResource(
                             when {
+                                state.isPublishing -> Res.string.publishing
+                                state.isReadingMedia -> Res.string.reading_photos
                                 state.step == 6 -> Res.string.done
                                 state.step == 5 && state.auction -> Res.string.publish_auction
                                 state.step == 5 -> Res.string.publish_listing

@@ -6,4 +6,13 @@ data class Category(
     val slug: String,
     val icon: String,
     val iconUrl: String,
+    val attributes: List<CategoryAttribute> = emptyList(),
+)
+
+data class CategoryAttribute(
+    val key: String,
+    val label: String,
+    val type: String,
+    val options: List<String> = emptyList(),
+    val isRequired: Boolean = false,
 )

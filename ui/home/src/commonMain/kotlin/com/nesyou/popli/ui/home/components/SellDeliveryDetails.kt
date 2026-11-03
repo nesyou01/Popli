@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.home.components
 
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.resources.morocco
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
 
@@ -8,12 +9,10 @@ import com.nesyou.popli.ui.home.sell.SellState
 internal fun SellDeliveryDetails(state: SellState) {
     SellDelivery(
         shipping = state.shipping,
-        weight = state.weight,
-        dimensions = state.dimensions,
-        region = state.region,
+        weight = state.textFields.weight,
+        dimensions = state.textFields.dimensions,
+        region = org.jetbrains.compose.resources.stringResource(com.nesyou.popli.resources.Res.string.morocco),
         onShippingChange = { state.eventSink(SellEvent.ShippingChanged(it)) },
-        onWeightChange = { state.eventSink(SellEvent.WeightChanged(it)) },
-        onDimensionsChange = { state.eventSink(SellEvent.DimensionsChanged(it)) },
-        onRegionChange = { state.eventSink(SellEvent.RegionChanged(it)) },
+        onRegionChange = {},
     )
 }

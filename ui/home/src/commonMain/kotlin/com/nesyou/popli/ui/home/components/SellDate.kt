@@ -33,13 +33,18 @@ import com.nesyou.popli.resources.cancel
 import com.nesyou.popli.resources.confirm
 import com.nesyou.popli.resources.ic_chevron_down
 import com.nesyou.popli.resources.ic_document
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SellDate(label: StringResource, value: Long, onSelect: (Long) -> Unit) {
+    val zone = TimeZone.currentSystemDefault()
+    val local = Instant.fromEpochMilliseconds(value).toLocalDateTime(zone)
     var show by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     var selectedDate by remember { mutableLongStateOf(value) }
@@ -66,7 +71,7 @@ internal fun SellDate(label: StringResource, value: Long, onSelect: (Long) -> Un
         }
     }
     if (show) {
-        val picker = rememberDatePickerState(initialSelectedDateMillis = value)
+        val picker = rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis(value = value, zone = zone))
         DatePickerDialog(
             onDismissRequest = { show = false },
             confirmButton = {
@@ -90,8 +95,8 @@ internal fun SellDate(label: StringResource, value: Long, onSelect: (Long) -> Un
     if (showTime) {
         val time =
             rememberTimePickerState(
-                initialHour = ((value % 86400000L) / 3600000L).toInt(),
-                initialMinute = ((value % 3600000L) / 60000L).toInt(),
+                initialHour = local.hour,
+                initialMinute = local.minute,
             )
         AlertDialog(
             onDismissRequest = { showTime = false },
@@ -99,9 +104,7 @@ internal fun SellDate(label: StringResource, value: Long, onSelect: (Long) -> Un
                 TextButton(
                     onClick = {
                         onSelect(
-                            selectedDate - selectedDate % 86400000L +
-                                time.hour * 3600000L +
-                                time.minute * 60000L
+                            selectedDateInstant(dateMillis = selectedDate, hour = time.hour, minute = time.minute, zone = zone)
                         )
                         showTime = false
                     }
@@ -122,13 +125,15 @@ internal fun SellDate(label: StringResource, value: Long, onSelect: (Long) -> Un
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun sellDateText(value: Long): String {
-    val hours = ((value % 86400000L) / 3600000L).toInt()
-    val minutes = ((value % 3600000L) / 60000L).toString().padStart(length = 2, padChar = '0')
+    val zone = TimeZone.currentSystemDefault()
+    val local = Instant.fromEpochMilliseconds(value).toLocalDateTime(zone)
+    val hours = local.hour
+    val minutes = local.minute.toString().padStart(length = 2, padChar = '0')
     val time =
         "${if (hours % 12 == 0) 12 else hours % 12}:$minutes ${if (hours < 12) "AM" else "PM"}"
     return (DatePickerDefaults.dateFormatter()
         .formatDate(
-            dateMillis = value,
+            dateMillis = selectedDateMillis(value = value, zone = zone),
             locale = rememberDatePickerState().locale,
             forContentDescription = false,
         ) ?: "") + " · $time"

@@ -275,8 +275,7 @@ extraordinary.</string>
     <string name="publish_auction">Publish auction</string>
     <string name="publish_listing">Publish listing</string>
     <string name="selling_policy_notice">By publishing, you agree to our Selling Policy and Auction Rules.</string>
-    <string name="listing_published">Your demo listing is published</string>
-    <string name="demo_publish_hint">This is a preview using dummy data.</string>
+    <string name="listing_published">Your listing is published</string>
     <string name="done">Done</string>
     <string name="auction">Auction</string>
     <string name="starts_at">Starts at</string>
@@ -310,4 +309,14 @@ extraordinary.</string>
     <string name="remove_video">Remove video</string>
     <string name="item_photos">Photos</string>
     <string name="photo_empty">Add photos to show your item</string>
+    <string name="select_category">Select a category</string>
+    <string name="categories_load_failed">Could not load categories.</string>
+    <string name="categories_empty">No categories are available yet.</string>
+    <string name="published_hint">Your listing was created successfully.</string>
+    <string name="publishing">Publishing…</string>
+    <string name="reading_photos">Loading photos…</string>
+    <string name="publish_failed">Could not publish. Your draft is saved here; try again.</string>
+    <string name="invalid_listing">Check your listing details. Auction dates must be in the future.</string>
+    <string name="photo_upload_error">Choose JPEG, PNG or WebP photos up to 5 MB and 4096 × 4096 pixels.</string>
+    <string name="selling_price">Price</string>
 </resources>

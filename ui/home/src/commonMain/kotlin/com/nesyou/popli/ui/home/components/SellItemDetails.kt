@@ -1,65 +1,61 @@
 package com.nesyou.popli.ui.home.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.category
+import com.nesyou.popli.resources.categories_empty
+import com.nesyou.popli.resources.categories_load_failed
 import com.nesyou.popli.resources.condition
 import com.nesyou.popli.resources.description
+import com.nesyou.popli.resources.fair
+import com.nesyou.popli.resources.good
 import com.nesyou.popli.resources.ic_package
 import com.nesyou.popli.resources.item_details
 import com.nesyou.popli.resources.item_information
 import com.nesyou.popli.resources.item_title
+import com.nesyou.popli.resources.like_new
+import com.nesyou.popli.resources.new_label
+import com.nesyou.popli.resources.retry
+import com.nesyou.popli.resources.used
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellItemDetails(state: SellState) {
-    SellHeading(
-        icon = Res.drawable.ic_package,
-        title = Res.string.item_details,
-        subtitle = Res.string.item_information,
-    )
-
+internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
+    SellHeading(icon = Res.drawable.ic_package, title = Res.string.item_details, subtitle = Res.string.item_information)
     SellMedia(
         photos = state.photos,
-        onAdd = { state.eventSink(SellEvent.AddPhoto) },
+        onAdd = onAddPhoto,
         onRemove = { state.eventSink(SellEvent.RemovePhoto(it)) },
     )
-
-    SellField(
-        label = Res.string.item_title,
-        value = state.title,
-        onValueChange = { state.eventSink(SellEvent.TitleChanged(it)) },
-        limit = 80,
-    )
-
-    SellField(
-        label = Res.string.description,
-        value = state.description,
-        onValueChange = { state.eventSink(SellEvent.DescriptionChanged(it)) },
-        limit = 500,
-        multiline = true,
-    )
-
-    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        SellDropdown(
-            label = Res.string.category,
-            value = state.category,
-            options = listOf("Sneakers", "Clothing", "Accessories", "Electronics"),
-            onSelect = { state.eventSink(SellEvent.CategoryChanged(it)) },
-            modifier = Modifier.weight(1f),
-        )
-
-        SellDropdown(
-            label = Res.string.condition,
-            value = state.condition,
-            options = listOf("New", "Like new", "Good", "Fair"),
-            onSelect = { state.eventSink(SellEvent.ConditionChanged(it)) },
-            modifier = Modifier.weight(1f),
-        )
+    SellField(label = Res.string.item_title, state = state.textFields.title, limit = 80)
+    SellField(label = Res.string.description, state = state.textFields.description, limit = 500, multiline = true)
+    when {
+        state.categoriesLoading -> CircularProgressIndicator()
+        state.categoriesFailed || state.categories.isEmpty() -> {
+            Text(stringResource(if (state.categoriesFailed) Res.string.categories_load_failed else Res.string.categories_empty))
+            TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) { Text(stringResource(Res.string.retry)) }
+        }
+        else -> SellCategoryDropdown(state)
     }
+    val conditions = ProductCondition.entries
+    val labels = conditions.map { conditionLabel(it) }
+    SellDropdown(
+        label = Res.string.condition, value = conditionLabel(state.condition), options = labels,
+        onSelect = { state.eventSink(SellEvent.ConditionChanged(conditions[labels.indexOf(it)])) },
+    )
+    SellAttributes(state)
 }
+
+@Composable
+internal fun conditionLabel(condition: ProductCondition): String = stringResource(when (condition) {
+    ProductCondition.New -> Res.string.new_label
+    ProductCondition.LikeNew -> Res.string.like_new
+    ProductCondition.Good -> Res.string.good
+    ProductCondition.Fair -> Res.string.fair
+    ProductCondition.Used -> Res.string.used
+})

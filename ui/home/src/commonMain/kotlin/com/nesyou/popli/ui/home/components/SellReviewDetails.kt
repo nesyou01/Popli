@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_document
 import com.nesyou.popli.resources.ic_shield_check
+import com.nesyou.popli.resources.morocco
 import com.nesyou.popli.resources.review_hint
 import com.nesyou.popli.resources.review_publish
 import com.nesyou.popli.resources.selling_policy_notice
@@ -17,19 +18,24 @@ internal fun SellReviewDetails(state: SellState) {
         subtitle = Res.string.review_hint,
     )
     SellReview(
-        title = state.title,
-        coverPhoto = state.photos.firstOrNull(),
+        title = state.textFields.title.text.toString(),
+        coverPhoto = state.photos.firstOrNull()?.bytes,
         category = state.category,
-        condition = state.condition,
+        condition = conditionLabel(state.condition),
         auction = state.auction,
-        price = state.price,
-        increment = state.increment,
+        price = state.textFields.price.text.toString(),
+        increment = state.textFields.increment.text.toString(),
         start = state.start,
         end = state.end,
         shipping = state.shipping,
-        weight = state.weight,
-        dimensions = state.dimensions,
-        region = state.region,
+        weight = state.textFields.weight.text.toString(),
+        dimensions = state.textFields.dimensions.text.toString(),
+        region = org.jetbrains.compose.resources.stringResource(Res.string.morocco),
     )
+    state.selectedCategory?.attributes?.forEach { attribute ->
+        state.textFields.attributes[attribute.key]?.text?.toString()?.takeIf { it.isNotBlank() }?.let { value ->
+            androidx.compose.material3.Text(text = "${attribute.label}: $value")
+        }
+    }
     SellNotice(text = Res.string.selling_policy_notice, icon = Res.drawable.ic_shield_check)
 }
