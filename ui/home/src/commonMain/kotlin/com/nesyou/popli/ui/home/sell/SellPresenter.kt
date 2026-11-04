@@ -7,9 +7,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.snapshotFlow
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
 import androidx.paging.cachedIn
 import com.nesyou.popli.data.core.exceptions.ApiException
 import com.nesyou.popli.data.home.paging.CategoryPager
+import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.repositories.SellRepository
@@ -27,6 +30,7 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
@@ -48,6 +52,13 @@ class SellPresenter(
 
         val categories = remember(categoryPager, scope) {
             categoryPager().flow.cachedIn(scope)
+        }
+
+        LaunchedEffect(categories) {
+            val prefetcher = object : PagingDataPresenter<Category>(mainContext = coroutineContext) {
+                override suspend fun presentPagingDataEvent(event: PagingDataEvent<Category>) = Unit
+            }
+            categories.collectLatest(prefetcher::collectFrom)
         }
 
         LaunchedEffect(form.textFields) {

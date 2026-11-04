@@ -51,12 +51,13 @@ class SellPresenterTest {
     private lateinit var overlayHost: OverlayHost
 
     @Test
-    fun openingSellDoesNotFetchEveryCategory() = runTest {
+    fun openingSellPrefetchesOnlyFirstCategoryPage() = runTest {
         val home = PresenterHomeRepositoryFake()
         presenter(home = home).test {
             awaitItem()
             runCurrent()
             assertEquals(0, home.allCategoryCalls)
+            assertEquals(listOf(1), home.requestedPages)
             cancelAndIgnoreRemainingEvents()
         }
     }
