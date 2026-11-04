@@ -5,6 +5,7 @@ import androidx.datastore.core.okio.OkioSerializer
 import androidx.datastore.core.okio.OkioStorage
 import com.nesyou.popli.data.core.utils.DataStoreFactory
 import kotlinx.cinterop.ExperimentalForeignApi
+import me.tatarka.inject.annotations.Inject
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import platform.Foundation.NSDocumentDirectory
@@ -16,6 +17,7 @@ import platform.Foundation.NSUserDomainMask
 // Created by Youness Lagmah on 10/17/26.
 //
 
+@Inject
 class IOSDataStoreFactory : DataStoreFactory {
 
     @OptIn(ExperimentalForeignApi::class)
