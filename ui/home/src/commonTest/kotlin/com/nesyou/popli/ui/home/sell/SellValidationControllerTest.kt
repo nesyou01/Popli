@@ -3,10 +3,12 @@ package com.nesyou.popli.ui.home.sell
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.mutableStateMapOf
+import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.condition_required
 import com.nesyou.popli.resources.field_required
 import com.nesyou.popli.resources.invalid_dimensions
 import com.nesyou.popli.resources.invalid_integer
@@ -24,6 +26,37 @@ import kotlin.time.Instant
 
 class SellValidationControllerTest {
     private val now = Instant.fromEpochMilliseconds(1000)
+
+    @Test
+    fun aDraftWithoutAnExplicitConditionCannotBePublished() {
+        val initial = SellState(eventSink = {})
+        val draft = validDraft().copy(condition = initial.condition)
+        assertNull(draft.toListing(now))
+        assertFalse(draft.validation.validateStep(state = draft, now = now))
+        assertEquals(
+            ValidationResult.Invalid(Res.string.condition_required),
+            draft.validation.result(SellInput.Condition),
+        )
+        assertTrue(draft.validation.validateStep(state = draft.copy(condition = ProductCondition.New), now = now))
+    }
+
+    @Test
+    fun selectingAConditionClearsOnlyItsErrorAndDismissalPreservesIt() {
+        val form = SellFormState()
+        form.validation.validateStep(state = form.state(eventSink = {}), now = now)
+        form.onConditionChanged(null)
+        assertEquals(
+            ValidationResult.Invalid(Res.string.condition_required),
+            form.validation.result(SellInput.Condition),
+        )
+        form.onConditionChanged(ProductCondition.Good)
+        assertNull(form.validation.result(SellInput.Condition))
+        assertEquals(ProductCondition.Good, form.condition)
+        assertEquals(
+            ValidationResult.Invalid(Res.string.field_required),
+            form.validation.result(SellInput.Title),
+        )
+    }
 
     @Test
     fun editingInputsBeforeContinueDoesNotValidate() {

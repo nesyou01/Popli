@@ -4,6 +4,7 @@ import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.attribute_too_long
 import com.nesyou.popli.resources.category_required
+import com.nesyou.popli.resources.condition_required
 import com.nesyou.popli.resources.description_too_long
 import com.nesyou.popli.resources.end_must_follow_start
 import com.nesyou.popli.resources.field_required
@@ -87,6 +88,8 @@ internal object SellValidator {
                 Res.string.category_required
             )
 
+            SellInput.Condition -> result(state.condition != null, Res.string.condition_required)
+
             SellInput.Photos -> result(
                 valid = state.photos.size in 1..10 && state.photos.all { it.isValidUpload() },
                 message = Res.string.photos_required,
@@ -121,6 +124,7 @@ internal object SellValidator {
         SellValidation(
             title = validate(field = SellInput.Title, state = state, now = now),
             description = validate(field = SellInput.Description, state = state, now = now),
+            condition = validate(field = SellInput.Condition, state = state, now = now),
             category = validate(field = SellInput.Category, state = state, now = now),
             photos = validate(field = SellInput.Photos, state = state, now = now),
             price = validate(field = SellInput.Price, state = state, now = now),

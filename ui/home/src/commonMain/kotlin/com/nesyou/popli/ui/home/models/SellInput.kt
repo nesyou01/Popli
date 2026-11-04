@@ -8,6 +8,7 @@ sealed interface SellInput {
 
     data object Title : SellInput { override val step: Int = 1 }
     data object Description : SellInput { override val step: Int = 1 }
+    data object Condition : SellInput { override val step: Int = 1 }
     data object Category : SellInput { override val step: Int = 1 }
     data object Photos : SellInput { override val step: Int = 1 }
     data object Price : SellInput { override val step: Int = 4 }

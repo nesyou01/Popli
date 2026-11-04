@@ -16,7 +16,6 @@ import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.home.models.SellInput
-import com.nesyou.popli.ui.home.models.SellTextFields
 import com.nesyou.popli.ui.home.overlays.SellCategoryOverlay
 import com.nesyou.popli.ui.home.overlays.SellConditionOverlay
 import com.nesyou.popli.ui.navigation.SellScreen
@@ -43,7 +42,6 @@ class SellPresenter(
         val form = retain { SellFormState() }
         val loadingManager = currentLoadingManager
         val snackbarHostState = LocalSnackbarHostState.current
-        val textFields = retain { SellTextFields() }
 
         LaunchedEffect(homeRepository, form.categoryAttempt) {
             form.categoriesLoading = true
@@ -57,35 +55,28 @@ class SellPresenter(
             }
         }
 
-        LaunchedEffect(textFields) {
+        LaunchedEffect(form.textFields) {
             var previous: Map<SellInput, String>? = null
 
             snapshotFlow {
-                textFields.inputs().mapValues { it.value.text.toString() }
+                form.textFields.inputs()
+                    .mapValues { it.value.text.toString() }
             }.collect { values ->
                 form.onTextChanged(values = values, previous = previous)
                 previous = values
             }
         }
 
-        return form.state(textFields = textFields) { event ->
+        return form.state { event ->
             form.onEvent(
                 event = event,
-                textFields = textFields,
                 navigator = navigator,
                 onShowConditions = {
                     scope.launch {
-                        val result = overlayHost.show(SellConditionOverlay(selected = form.condition))
-                        result.condition?.let { condition ->
-                            form.onEvent(
-                                event = SellEvent.ConditionChanged(condition),
-                                textFields = textFields,
-                                navigator = navigator,
-                                onPublish = {},
-                                onShowCategories = {},
-                                onShowConditions = {},
-                            )
-                        }
+                        val result =
+                            overlayHost.show(SellConditionOverlay(selected = form.condition))
+
+                        form.onConditionChanged(result.condition)
                     }
                 },
                 onShowCategories = {
@@ -97,16 +88,7 @@ class SellPresenter(
                             )
                         )
 
-                        result.categoryId?.let { categoryId ->
-                            form.onEvent(
-                                event = SellEvent.CategoryChanged(categoryId),
-                                textFields = textFields,
-                                navigator = navigator,
-                                onPublish = {},
-                                onShowCategories = {},
-                                onShowConditions = {},
-                            )
-                        }
+                        form.onCategoryChanged(result.categoryId)
                     }
                 },
                 onPublish = { listing ->

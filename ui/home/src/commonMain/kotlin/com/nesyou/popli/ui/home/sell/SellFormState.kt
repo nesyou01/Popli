@@ -29,7 +29,7 @@ internal class SellFormState {
     var categoriesLoading by mutableStateOf(false)
     var categoriesFailed by mutableStateOf(false)
     var categoryAttempt by mutableIntStateOf(0)
-    var condition by mutableStateOf(ProductCondition.LikeNew)
+    var condition by mutableStateOf<ProductCondition?>(null)
     var auction by mutableStateOf(true)
     var start by mutableLongStateOf(currentTimeMillis() + 3600000L)
     var end by mutableLongStateOf(start + 7 * 86400000L)
@@ -42,8 +42,9 @@ internal class SellFormState {
     var serverMessage by mutableStateOf<String?>(null)
     val validation = SellValidationController()
 
+    val textFields = SellTextFields()
+
     fun state(
-        textFields: SellTextFields,
         eventSink: (SellEvent) -> Unit,
     ): SellState = SellState(
         step = step,
@@ -75,9 +76,28 @@ internal class SellFormState {
         }
     }
 
+
+    fun onCategoryChanged(id: Long?) {
+        if (id != categoryId && categories.any { it.id == id }) {
+            textFields.attributes.clear()
+            textFields.attributes.putAll(
+                categories.first { it.id == id }.attributes
+                    .associate { it.key to TextFieldState() }
+            )
+            validation.resetAttributes()
+            categoryId = id
+            validation.clear(SellInput.Category)
+        }
+    }
+
+
+    fun onConditionChanged(value: ProductCondition?) {
+        condition = value ?: return
+        validation.clear(SellInput.Condition)
+    }
+
     fun onEvent(
         event: SellEvent,
-        textFields: SellTextFields,
         navigator: Navigator,
         onPublish: (CreateListing) -> Unit,
         onShowCategories: () -> Unit,
@@ -100,7 +120,8 @@ internal class SellFormState {
             SellEvent.ShowCategories -> onShowCategories()
             SellEvent.RetryCategories -> if (!categoriesLoading) categoryAttempt++
             SellEvent.Continue -> {
-                val input = state(textFields = textFields, eventSink = {})
+                val input = state(eventSink = {})
+
                 if (!validation.validateStep(input)) {
                     if (step == 5) step = validation.firstInvalidStep() ?: step
                     return
@@ -118,28 +139,16 @@ internal class SellFormState {
                 }
             }
 
-            is SellEvent.CategoryChanged -> {
-                if (event.id != categoryId && categories.any { it.id == event.id }) {
-                    textFields.attributes.clear()
-                    textFields.attributes.putAll(
-                        categories.first { it.id == event.id }.attributes
-                            .associate { it.key to TextFieldState() }
-                    )
-                    validation.resetAttributes()
-                    categoryId = event.id
-                }
-            }
-
             is SellEvent.AttributeChanged ->
                 textFields.attributes[event.key]?.setTextAndPlaceCursorAtEnd(
                     event.value.take(255)
                 )
 
-            is SellEvent.ConditionChanged -> condition = event.value
             is SellEvent.AuctionChanged -> auction = event.value
             is SellEvent.StartChanged -> start = event.value
             is SellEvent.EndChanged -> end = event.value
             is SellEvent.PhotosSelected -> {
+                validation.clear(SellInput.Photos)
                 if (event.photos.all { it.isValidUpload() }) {
                     photos = ImmutableList(photos + event.photos.take(10 - photos.size))
                 } else {

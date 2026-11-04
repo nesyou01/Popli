@@ -22,7 +22,7 @@ data class SellState(
     val categories: ImmutableList<Category> = ImmutableList(),
     val categoriesLoading: Boolean = false,
     val categoriesFailed: Boolean = false,
-    val condition: ProductCondition = ProductCondition.LikeNew,
+    val condition: ProductCondition? = null,
     val auction: Boolean = true,
     val start: Long = currentTimeMillis() + 3600000L,
     val end: Long = start + 7 * 86400000L,
@@ -54,9 +54,7 @@ sealed interface SellEvent : CircuitUiEvent {
     data object RetryCategories : SellEvent
     data object MediaFailed : SellEvent
     data class MediaLoadingChanged(val loading: Boolean) : SellEvent
-    data class CategoryChanged(val id: Long) : SellEvent
     data class AttributeChanged(val key: String, val value: String) : SellEvent
-    data class ConditionChanged(val value: ProductCondition) : SellEvent
     data class AuctionChanged(val value: Boolean) : SellEvent
     data class StartChanged(val value: Long) : SellEvent
     data class EndChanged(val value: Long) : SellEvent

@@ -20,6 +20,7 @@ class SellValidationController {
             SellInput.Title to validation.title,
             SellInput.Description to validation.description,
             SellInput.Category to validation.category,
+            SellInput.Condition to validation.condition,
             SellInput.Photos to validation.photos,
             SellInput.Price to validation.price,
             SellInput.Increment to validation.increment,
@@ -40,6 +41,10 @@ class SellValidationController {
             results.remove(field)
             validatedText.remove(field)
         }
+    }
+
+    fun clear(field: SellInput) {
+        results.remove(field)
     }
 
     fun resetAttributes() {

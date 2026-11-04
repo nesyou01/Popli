@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 internal data class SellConditionResult(val condition: ProductCondition? = null)
 
 internal class SellConditionOverlay(
-    private val selected: ProductCondition,
+    private val selected: ProductCondition?,
 ) : Overlay<SellConditionResult> {
 
     @Composable

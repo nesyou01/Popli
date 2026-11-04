@@ -201,6 +201,7 @@ internal fun SellMedia(
                 }
             }
         }
+
         Text(
             text = stringResource(Res.string.photo_tip),
             style = MaterialTheme.typography.bodySmall,

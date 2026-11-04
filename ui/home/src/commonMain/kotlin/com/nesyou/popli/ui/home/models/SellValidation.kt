@@ -7,6 +7,7 @@ internal data class SellValidation(
     val title: ValidationResult,
     val description: ValidationResult,
     val category: ValidationResult,
+    val condition: ValidationResult,
     val photos: ValidationResult,
     val price: ValidationResult,
     val increment: ValidationResult,
@@ -17,7 +18,7 @@ internal data class SellValidation(
     val attributes: Map<String, ValidationResult>,
 ) {
     fun isStepValid(step: Int): Boolean = when (step) {
-        1 -> allValid(title, description, category, photos) && attributes.values.all { it.isValid }
+        1 -> allValid(title, description, category, condition, photos) && attributes.values.all { it.isValid }
         3 -> allValid(weight, dimensions)
         4 -> allValid(price, increment, start, end)
         5 -> listOf(1, 3, 4).all(::isStepValid)

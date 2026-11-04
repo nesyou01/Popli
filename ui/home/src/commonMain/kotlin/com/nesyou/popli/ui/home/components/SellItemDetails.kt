@@ -1,9 +1,13 @@
 package com.nesyou.popli.ui.home.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.categories_empty
@@ -21,15 +25,16 @@ import com.nesyou.popli.resources.item_title_hint
 import com.nesyou.popli.resources.like_new
 import com.nesyou.popli.resources.new_label
 import com.nesyou.popli.resources.retry
+import com.nesyou.popli.resources.select_condition
 import com.nesyou.popli.resources.used
-import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.components.FieldError
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
+internal fun ColumnScope.SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
     SellHeading(
         icon = Res.drawable.ic_package,
         title = Res.string.item_details,
@@ -42,7 +47,9 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
         onRemove = { state.eventSink(SellEvent.RemovePhoto(it)) },
     )
 
-    FieldHint(validationResult = state.validation.result(field = SellInput.Photos))
+    FieldError(
+        validationResult = state.validation.result(field = SellInput.Photos)
+    )
 
     SellField(
         label = Res.string.item_title,
@@ -61,35 +68,42 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
         multiline = true,
     )
 
-    when {
-        state.categoriesLoading -> CircularProgressIndicator()
-        state.categoriesFailed || state.categories.isEmpty() -> {
-            Text(stringResource(if (state.categoriesFailed) Res.string.categories_load_failed else Res.string.categories_empty))
-            TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) {
-                Text(
-                    stringResource(Res.string.retry)
-                )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        when {
+            state.categoriesLoading -> CircularProgressIndicator()
+            state.categoriesFailed || state.categories.isEmpty() -> {
+                Text(stringResource(if (state.categoriesFailed) Res.string.categories_load_failed else Res.string.categories_empty))
+                TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) {
+                    Text(
+                        stringResource(Res.string.retry)
+                    )
+                }
             }
+
+            else -> SellCategoryPicker(state)
         }
 
-        else -> SellCategoryPicker(state)
+        FieldError(validationResult = state.validation.result(field = SellInput.Category))
     }
 
-    FieldHint(validationResult = state.validation.result(field = SellInput.Category))
-
-    SellPickerField(
-        label = stringResource(Res.string.condition),
-        value = conditionLabel(state.condition),
-        enabled = !state.isPublishing && state.createdListing == null,
-        onClick = { state.eventSink(SellEvent.ShowConditions) },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SellPickerField(
+            label = stringResource(Res.string.condition),
+            value = conditionLabel(state.condition),
+            enabled = !state.isPublishing && state.createdListing == null,
+            isError = state.validation.result(field = SellInput.Condition)?.isValid == false,
+            onClick = { state.eventSink(SellEvent.ShowConditions) },
+        )
+        FieldError(validationResult = state.validation.result(field = SellInput.Condition))
+    }
 
     SellAttributes(state)
 }
 
 @Composable
-internal fun conditionLabel(condition: ProductCondition): String = stringResource(
+internal fun conditionLabel(condition: ProductCondition?): String = stringResource(
     when (condition) {
+        null -> Res.string.select_condition
         ProductCondition.New -> Res.string.new_label
         ProductCondition.LikeNew -> Res.string.like_new
         ProductCondition.Good -> Res.string.good

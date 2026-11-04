@@ -35,7 +35,7 @@ internal fun SellState.toListing(now: Instant): CreateListing? {
     if (!SellValidator.validate(state = this, now = now).isStepValid(5)) return null
     return CreateListing(
         categoryId = categoryId ?: return null, title = textFields.title.text.toString().trim(), description = textFields.description.text.toString().trim(),
-        condition = condition, pricing = pricingOrNull(now) ?: return null,
+        condition = condition ?: return null, pricing = pricingOrNull(now) ?: return null,
         images = photos, delivery = deliveryOrNull() ?: return null,
         attributes = selectedCategory!!.attributes.mapNotNull { definition ->
             textFields.attributes[definition.key]?.text?.toString()?.takeIf { it.isNotBlank() }?.let { definition.key to it }

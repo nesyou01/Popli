@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.home.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -18,14 +19,14 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.attribute_hint
 import com.nesyou.popli.resources.decimal_hint
 import com.nesyou.popli.resources.integer_hint
-import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.components.FieldError
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellAttributes(state: SellState) {
+internal fun ColumnScope.SellAttributes(state: SellState) {
     state.selectedCategory?.attributes?.forEach { definition ->
         val field = state.textFields.attributes[definition.key] ?: return@forEach
         val value = field.text.toString()
@@ -38,7 +39,8 @@ internal fun SellAttributes(state: SellState) {
                 options = (if (definition.isRequired) definition.options else listOf("") + definition.options).map { it to it },
                 onSelect = { state.eventSink(SellEvent.AttributeChanged(definition.key, it)) },
             )
-            FieldHint(validationResult = validationResult)
+
+            FieldError(validationResult = validationResult)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
@@ -64,7 +66,7 @@ internal fun SellAttributes(state: SellState) {
                     }),
                     shape = MaterialTheme.shapes.small,
                 )
-                FieldHint(validationResult = validationResult)
+                FieldError(validationResult = validationResult)
             }
         }
     }

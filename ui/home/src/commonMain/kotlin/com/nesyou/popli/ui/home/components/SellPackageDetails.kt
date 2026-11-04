@@ -34,7 +34,7 @@ import com.nesyou.popli.resources.package_dimensions
 import com.nesyou.popli.resources.package_weight
 import com.nesyou.popli.resources.shipping_region
 import com.nesyou.popli.resources.weight_hint
-import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.components.FieldError
 import com.nesyou.popli.ui.common.validation.ValidationResult
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -155,6 +155,6 @@ private fun PackageField(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                 ),
         )
-        FieldHint(validationResult = validationResult)
+        FieldError(validationResult = validationResult)
     }
 }

@@ -24,8 +24,12 @@ import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.LocalLoadingManager
 import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.models.SellInput
+import com.nesyou.popli.ui.home.overlays.SellCategoryResult
+import com.nesyou.popli.ui.home.overlays.SellConditionResult
 import com.nesyou.popli.ui.navigation.SellScreen
 import com.slack.circuit.overlay.LocalOverlayHost
+import com.slack.circuit.overlay.OverlayHost
+import com.slack.circuit.overlay.ReadOnlyOverlayApi
 import com.slack.circuit.overlay.rememberOverlayHost
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.test.CircuitReceiveTurbine
@@ -43,6 +47,8 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SellPresenterTest {
+    private lateinit var overlayHost: OverlayHost
+
     @Test
     fun editingInvalidTextClearsOnlyThatErrorUntilContinue() = runTest {
         presenter().test {
@@ -253,11 +259,11 @@ class SellPresenterTest {
             failed.eventSink(SellEvent.RetryCategories)
             val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
             assertFalse(loaded.categoriesFailed)
-            loaded.eventSink(SellEvent.CategoryChanged(9))
+            selectCategory(state = loaded, id = 9)
             val selected = awaitState { it.categoryId == 9L }
             selected.textFields.attributes.getValue("size").setTextAndPlaceCursorAtEnd("40")
             assertEquals("40", selected.textFields.attributes.getValue("size").text.toString())
-            loaded.eventSink(SellEvent.CategoryChanged(10))
+            selectCategory(state = loaded, id = 10)
             assertTrue(awaitState { it.categoryId == 10L }.textFields.attributes.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
@@ -311,13 +317,31 @@ class SellPresenterTest {
         return object : Presenter<SellState> {
             @Composable
             override fun present(): SellState = withCompositionLocals(
-                LocalOverlayHost provides rememberOverlayHost(),
+                LocalOverlayHost provides rememberOverlayHost().also { overlayHost = it },
                 LocalLoadingManager provides loadingManager,
                 LocalSnackbarHostState provides snackbarHostState,
             ) {
                 presenter.present()
             }
         }
+    }
+
+    @OptIn(ReadOnlyOverlayApi::class)
+    private suspend fun selectCategory(state: SellState, id: Long) {
+        state.eventSink(SellEvent.ShowCategories)
+        kotlinx.coroutines.yield()
+        overlayHost.currentOverlayData!!.finish(SellCategoryResult(categoryId = id))
+        kotlinx.coroutines.yield()
+    }
+
+    @OptIn(ReadOnlyOverlayApi::class)
+    private suspend fun selectCondition(state: SellState) {
+        state.eventSink(SellEvent.ShowConditions)
+        kotlinx.coroutines.yield()
+        overlayHost.currentOverlayData!!.finish(
+            SellConditionResult(condition = com.nesyou.popli.domain.catalog.models.ProductCondition.LikeNew)
+        )
+        kotlinx.coroutines.yield()
     }
 
     private suspend fun CircuitReceiveTurbine<SellState>.prepareReview(): SellState {
@@ -329,8 +353,9 @@ class SellPresenterTest {
         loaded.textFields.increment.setTextAndPlaceCursorAtEnd("1")
         loaded.textFields.weight.setTextAndPlaceCursorAtEnd("1.2")
         loaded.textFields.dimensions.setTextAndPlaceCursorAtEnd("32 × 22 × 12")
+        selectCategory(state = loaded, id = 9)
+        selectCondition(state = loaded)
         val events = listOf(
-            SellEvent.CategoryChanged(9),
             SellEvent.PhotosSelected(listOf(ListingMedia("photo.jpg", "image/jpeg", byteArrayOf(1)))),
             SellEvent.StartChanged(now + 3600000), SellEvent.EndChanged(now + 7200000),
         )

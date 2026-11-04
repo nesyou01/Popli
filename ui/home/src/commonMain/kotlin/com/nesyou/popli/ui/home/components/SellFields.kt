@@ -33,7 +33,7 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_down
 import com.nesyou.popli.resources.kilograms
 import com.nesyou.popli.resources.mad
-import com.nesyou.popli.ui.common.components.FieldHint
+import com.nesyou.popli.ui.common.components.FieldError
 import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.core.components.AppDropdownMenu
 import com.nesyou.popli.ui.core.components.AppDropdownMenuItem
@@ -95,7 +95,7 @@ internal fun SellField(
                 ),
         )
 
-        FieldHint(validationResult = validationResult)
+        FieldError(validationResult = validationResult)
     }
 }
 

@@ -310,6 +310,8 @@ extraordinary.</string>
     <string name="item_photos">Photos</string>
     <string name="photo_empty">Add photos to show your item</string>
     <string name="category_selection_hint">Select the most relevant category for your item</string>
+    <string name="condition_required">Select the item condition</string>
+    <string name="select_condition">Select a condition</string>
     <string name="select_category">Select a category</string>
     <string name="categories_load_failed">Could not load categories.</string>
     <string name="categories_empty">No categories are available yet.</string>

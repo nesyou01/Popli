@@ -61,6 +61,7 @@ class SellDraftTest {
 }
 
 internal fun validDraft() = SellState(
+    condition = com.nesyou.popli.domain.catalog.models.ProductCondition.LikeNew,
     textFields = SellTextFields(
         title = TextFieldState("Shoes"),
         description = TextFieldState("Original box"),
