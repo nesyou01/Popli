@@ -18,10 +18,7 @@ data class SellState(
     val step: Int = 1,
     val validation: SellValidationController = SellValidationController(),
     val textFields: SellTextFields = SellTextFields(),
-    val categoryId: Long? = null,
-    val categories: ImmutableList<Category> = ImmutableList(),
-    val categoriesLoading: Boolean = false,
-    val categoriesFailed: Boolean = false,
+    val selectedCategory: Category? = null,
     val condition: ProductCondition? = null,
     val auction: Boolean = true,
     val start: Long = currentTimeMillis() + 3600000L,
@@ -35,7 +32,7 @@ data class SellState(
     val serverMessage: String? = null,
     val eventSink: (SellEvent) -> Unit,
 ) : CircuitUiState {
-    val selectedCategory: Category? get() = categories.firstOrNull { it.id == categoryId }
+    val categoryId: Long? get() = selectedCategory?.id
     val category: String get() = selectedCategory?.name.orEmpty()
     val canContinue: Boolean
         get() = !isPublishing && !isReadingMedia
@@ -51,7 +48,6 @@ sealed interface SellEvent : CircuitUiEvent {
     data object Done : SellEvent
     data object ShowConditions : SellEvent
     data object ShowCategories : SellEvent
-    data object RetryCategories : SellEvent
     data object MediaFailed : SellEvent
     data class MediaLoadingChanged(val loading: Boolean) : SellEvent
     data class AttributeChanged(val key: String, val value: String) : SellEvent

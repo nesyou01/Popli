@@ -24,11 +24,8 @@ import kotlin.time.Clock
 
 internal class SellFormState {
     var step by mutableIntStateOf(1)
-    var categoryId by mutableStateOf<Long?>(null)
-    var categories by mutableStateOf(ImmutableList<Category>())
-    var categoriesLoading by mutableStateOf(false)
-    var categoriesFailed by mutableStateOf(false)
-    var categoryAttempt by mutableIntStateOf(0)
+    var selectedCategory by mutableStateOf<Category?>(null)
+    val categoryId: Long? get() = selectedCategory?.id
     var condition by mutableStateOf<ProductCondition?>(null)
     var auction by mutableStateOf(true)
     var start by mutableLongStateOf(currentTimeMillis() + 3600000L)
@@ -50,10 +47,7 @@ internal class SellFormState {
         step = step,
         textFields = textFields,
         validation = validation,
-        categoryId = categoryId,
-        categories = categories,
-        categoriesLoading = categoriesLoading,
-        categoriesFailed = categoriesFailed,
+        selectedCategory = selectedCategory,
         condition = condition,
         auction = auction,
         start = start,
@@ -77,17 +71,15 @@ internal class SellFormState {
     }
 
 
-    fun onCategoryChanged(id: Long?) {
-        if (id != categoryId && categories.any { it.id == id }) {
-            textFields.attributes.clear()
-            textFields.attributes.putAll(
-                categories.first { it.id == id }.attributes
-                    .associate { it.key to TextFieldState() }
-            )
-            validation.resetAttributes()
-            categoryId = id
-            validation.clear(SellInput.Category)
-        }
+    fun onCategoryChanged(category: Category?) {
+        if (category == null || category.id == categoryId || isPublishing || createdListing != null) return
+        textFields.attributes.clear()
+        textFields.attributes.putAll(
+            category.attributes.associate { it.key to TextFieldState() }
+        )
+        validation.resetAttributes()
+        selectedCategory = category
+        validation.clear(SellInput.Category)
     }
 
 
@@ -105,7 +97,7 @@ internal class SellFormState {
     ) {
         if (isPublishing) return
         if (createdListing != null && event != SellEvent.Back && event != SellEvent.Done) return
-        if (event !is SellEvent.MediaLoadingChanged && event != SellEvent.RetryCategories) {
+        if (event !is SellEvent.MediaLoadingChanged) {
             error = null
             serverMessage = null
         }
@@ -118,7 +110,6 @@ internal class SellFormState {
             SellEvent.Done -> navigator.pop()
             SellEvent.ShowConditions -> onShowConditions()
             SellEvent.ShowCategories -> onShowCategories()
-            SellEvent.RetryCategories -> if (!categoriesLoading) categoryAttempt++
             SellEvent.Continue -> {
                 val input = state(eventSink = {})
 

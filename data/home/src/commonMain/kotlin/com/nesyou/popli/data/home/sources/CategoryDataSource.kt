@@ -10,11 +10,11 @@ import me.tatarka.inject.annotations.Inject
 class CategoryDataSource(
     private val httpClient: HttpClient,
 ) {
-    suspend fun getPage(page: Int): PageResponse<CategoryResponse> =
+    suspend fun getPage(page: Int, perPage: Int = 8): PageResponse<CategoryResponse> =
         httpClient.getBody(
             urlString = "categories",
             page = page,
-            perPage = 8,
+            perPage = perPage,
         )
 
     suspend fun getAll(): List<CategoryResponse> = buildList {

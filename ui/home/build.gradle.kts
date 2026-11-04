@@ -23,6 +23,7 @@ kotlin {
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.androidx.navigationevent.compose)
                 implementation(projects.data.core)
+                implementation(projects.data.home)
                 implementation(projects.domain)
                 implementation(projects.ui.core)
                 implementation(projects.ui.common)

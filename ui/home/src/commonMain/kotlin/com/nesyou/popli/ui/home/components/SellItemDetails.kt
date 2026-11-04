@@ -3,15 +3,10 @@ package com.nesyou.popli.ui.home.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.categories_empty
-import com.nesyou.popli.resources.categories_load_failed
 import com.nesyou.popli.resources.condition
 import com.nesyou.popli.resources.description
 import com.nesyou.popli.resources.description_hint
@@ -24,7 +19,6 @@ import com.nesyou.popli.resources.item_title
 import com.nesyou.popli.resources.item_title_hint
 import com.nesyou.popli.resources.like_new
 import com.nesyou.popli.resources.new_label
-import com.nesyou.popli.resources.retry
 import com.nesyou.popli.resources.select_condition
 import com.nesyou.popli.resources.used
 import com.nesyou.popli.ui.common.components.FieldError
@@ -69,20 +63,7 @@ internal fun ColumnScope.SellItemDetails(state: SellState, onAddPhoto: () -> Uni
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        when {
-            state.categoriesLoading -> CircularProgressIndicator()
-            state.categoriesFailed || state.categories.isEmpty() -> {
-                Text(stringResource(if (state.categoriesFailed) Res.string.categories_load_failed else Res.string.categories_empty))
-                TextButton(onClick = { state.eventSink(SellEvent.RetryCategories) }) {
-                    Text(
-                        stringResource(Res.string.retry)
-                    )
-                }
-            }
-
-            else -> SellCategoryPicker(state)
-        }
-
+        SellCategoryPicker(state)
         FieldError(validationResult = state.validation.result(field = SellInput.Category))
     }
 

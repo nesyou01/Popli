@@ -12,6 +12,8 @@ interface HomeRepository {
 
     suspend fun getCategories(): ImmutableList<Category>
 
+    suspend fun getCategories(page: Int, perPage: Int): Page<Category>
+
     suspend fun getAuctions(
         feed: AuctionFeed,
         categoryId: Long? = null,

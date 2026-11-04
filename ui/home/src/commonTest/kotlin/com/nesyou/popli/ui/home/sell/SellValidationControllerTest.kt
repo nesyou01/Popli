@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
-import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.condition_required
 import com.nesyou.popli.resources.field_required
@@ -135,7 +134,7 @@ class SellValidationControllerTest {
     fun categoryAttributesUseTheirDeclaredRulesAndClearAfterCorrection() {
         val definition = CategoryAttribute("size", "Size", "integer", emptyList(), true)
         val state = validDraft().copy(
-            categories = ImmutableList(Category(9, "Shoes", "shoes", "", "", listOf(definition))),
+            selectedCategory = Category(9, "Shoes", "shoes", "", "", listOf(definition)),
             textFields = validDraft().textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("1.5"))),
         )
         assertFalse(state.validation.validateStep(state = state, now = now))

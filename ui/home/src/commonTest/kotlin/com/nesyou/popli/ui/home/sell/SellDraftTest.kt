@@ -43,7 +43,7 @@ class SellDraftTest {
 
     @Test fun rejectsIncompleteAndInvalidDrafts() {
         val draft = validDraft()
-        listOf(draft.copy(textFields = draft.textFields.copy(title = TextFieldState(" "))), draft.copy(categoryId = null), draft.copy(photos = ImmutableList()),
+        listOf(draft.copy(textFields = draft.textFields.copy(title = TextFieldState(" "))), draft.copy(selectedCategory = null), draft.copy(photos = ImmutableList()),
             draft.copy(start = 1000), draft.copy(end = draft.start), draft.copy(textFields = draft.textFields.copy(weight = TextFieldState("Infinity"))),
             draft.copy(textFields = draft.textFields.copy(weight = TextFieldState("1.0001"))), draft.copy(textFields = draft.textFields.copy(dimensions = TextFieldState("1 x 2 x NaN"))),
             draft.copy(textFields = draft.textFields.copy(dimensions = TextFieldState("1 x 2 x 9999999"))), draft.copy(textFields = draft.textFields.copy(price = TextFieldState("1.001")))).forEach {
@@ -53,7 +53,7 @@ class SellDraftTest {
 
     @Test fun validatesCategoryAttributesAndUsesApiKeys() {
         val category = Category(9, "Shoes", "shoes", "", "", listOf(CategoryAttribute("size", "Size", "select", listOf("40", "41"), true)))
-        val draft = validDraft().copy(categories = ImmutableList(category))
+        val draft = validDraft().copy(selectedCategory = category)
         assertNull(draft.toListing(now))
         assertNull(draft.copy(textFields = draft.textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("99")))).toListing(now))
         assertEquals(mapOf("size" to "40"), assertNotNull(draft.copy(textFields = draft.textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("40")))).toListing(now)).attributes)
@@ -70,8 +70,7 @@ internal fun validDraft() = SellState(
         weight = TextFieldState("1.2"),
         dimensions = TextFieldState("32 × 22 × 12"),
     ),
-    categoryId = 9,
-    categories = ImmutableList(Category(9, "Shoes", "shoes", "", "")),
+    selectedCategory = Category(9, "Shoes", "shoes", "", ""),
     start = 2000,
     end = 3000,
     photos = ImmutableList(ListingMedia("photo.jpg", "image/jpeg", byteArrayOf(1))),

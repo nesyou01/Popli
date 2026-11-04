@@ -3,11 +3,13 @@ package com.nesyou.popli.ui.home.sell
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.snapshotFlow
+import androidx.paging.cachedIn
 import com.nesyou.popli.data.core.exceptions.ApiException
-import com.nesyou.popli.domain.home.repositories.HomeRepository
+import com.nesyou.popli.data.home.paging.CategoryPager
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.repositories.SellRepository
@@ -32,9 +34,10 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class SellPresenter(
     @Assisted private val navigator: Navigator,
-    private val homeRepository: HomeRepository,
+    private val categoryPager: CategoryPager,
     private val sellRepository: SellRepository,
 ) : Presenter<SellState> {
+
     @Composable
     override fun present(): SellState {
         val scope = rememberCoroutineScope()
@@ -43,16 +46,8 @@ class SellPresenter(
         val loadingManager = currentLoadingManager
         val snackbarHostState = LocalSnackbarHostState.current
 
-        LaunchedEffect(homeRepository, form.categoryAttempt) {
-            form.categoriesLoading = true
-            form.categoriesFailed = false
-            try {
-                form.categories = homeRepository.getCategories()
-            } catch (_: Exception) {
-                form.categoriesFailed = true
-            } finally {
-                form.categoriesLoading = false
-            }
+        val categories = remember(categoryPager, scope) {
+            categoryPager().flow.cachedIn(scope)
         }
 
         LaunchedEffect(form.textFields) {
@@ -83,12 +78,12 @@ class SellPresenter(
                     scope.launch {
                         val result = overlayHost.show(
                             SellCategoryOverlay(
-                                categories = form.categories,
+                                categories = categories,
                                 selectedId = form.categoryId,
                             )
                         )
 
-                        form.onCategoryChanged(result.categoryId)
+                        form.onCategoryChanged(result.category)
                     }
                 },
                 onPublish = { listing ->

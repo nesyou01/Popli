@@ -5,6 +5,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.withCompositionLocals
 import com.nesyou.popli.data.core.exceptions.ApiException
+import com.nesyou.popli.data.home.paging.CategoryPager
 import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.domain.home.models.AuctionFilters
@@ -50,9 +51,20 @@ class SellPresenterTest {
     private lateinit var overlayHost: OverlayHost
 
     @Test
+    fun openingSellDoesNotFetchEveryCategory() = runTest {
+        val home = PresenterHomeRepositoryFake()
+        presenter(home = home).test {
+            awaitItem()
+            runCurrent()
+            assertEquals(0, home.allCategoryCalls)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun editingInvalidTextClearsOnlyThatErrorUntilContinue() = runTest {
         presenter().test {
-            val state = awaitState { it.categories.size == 2 && !it.categoriesLoading }
+            val state = awaitItem()
             state.eventSink(SellEvent.Continue)
             runCurrent()
             assertNotNull(state.validation.result(field = SellInput.Title)?.errorMsgId)
@@ -71,7 +83,7 @@ class SellPresenterTest {
     fun invalidContinueRevealsErrorsAndDoesNotPublish() = runTest {
         var calls = 0
         presenter(sell = PresenterSellRepositoryFake { calls++; receipt() }).test {
-            val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
+            val loaded = awaitItem()
             loaded.eventSink(SellEvent.Continue)
             runCurrent()
             assertEquals(1, loaded.step)
@@ -237,33 +249,27 @@ class SellPresenterTest {
     }
 
     @Test
-    fun categoryLoadingPreservesEditsMadeWhileWaiting() = runTest {
-        val categoriesReady = CompletableDeferred<Unit>()
-        val home = PresenterHomeRepositoryFake().apply { beforeLoad = { categoriesReady.await() } }
-        presenter(home = home).test {
-            val loading = awaitState { it.categoriesLoading }
-            loading.textFields.title.setTextAndPlaceCursorAtEnd("My draft")
-            categoriesReady.complete(Unit)
-            val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
-            assertEquals("My draft", loaded.textFields.title.text.toString())
+    fun categorySelectionPreservesDraftEdits() = runTest {
+        presenter().test {
+            val initial = awaitItem()
+            initial.textFields.title.setTextAndPlaceCursorAtEnd("My draft")
+            selectCategory(state = initial, id = 9)
+            val selected = awaitState { it.categoryId == 9L }
+            assertEquals("My draft", selected.textFields.title.text.toString())
+            assertTrue(initial.textFields === selected.textFields)
+            assertEquals("Shoes", selected.category)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun categoriesCanRetryAndChangingCategoryClearsAttributes() = runTest {
-        val home = PresenterHomeRepositoryFake().apply { fail = true }
-        presenter(home = home).test {
-            val failed = awaitState { it.categoriesFailed && !it.categoriesLoading }
-            home.fail = false
-            failed.eventSink(SellEvent.RetryCategories)
-            val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
-            assertFalse(loaded.categoriesFailed)
-            selectCategory(state = loaded, id = 9)
+    fun changingCategoryClearsAttributes() = runTest {
+        presenter().test {
+            val initial = awaitItem()
+            selectCategory(state = initial, id = 9)
             val selected = awaitState { it.categoryId == 9L }
             selected.textFields.attributes.getValue("size").setTextAndPlaceCursorAtEnd("40")
-            assertEquals("40", selected.textFields.attributes.getValue("size").text.toString())
-            selectCategory(state = loaded, id = 10)
+            selectCategory(state = selected, id = 10)
             assertTrue(awaitState { it.categoryId == 10L }.textFields.attributes.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
@@ -272,7 +278,7 @@ class SellPresenterTest {
     @Test
     fun invalidMediaAndReadFailurePreservePhotosAndValidSelectionIsCapped() = runTest {
         presenter().test {
-            val loaded = awaitState { it.categories.size == 2 }
+            val loaded = awaitItem()
             val photo = ListingMedia("photo.jpg", "image/jpeg", byteArrayOf(1))
             loaded.eventSink(SellEvent.PhotosSelected(listOf(photo)))
             val selected = awaitState { it.photos.size == 1 }
@@ -313,7 +319,7 @@ class SellPresenterTest {
         loadingManager: LoadingManager = LoadingManager(),
         snackbarHostState: SnackbarHostState = SnackbarHostState(),
     ): Presenter<SellState> {
-        val presenter = SellPresenter(navigator = navigator, homeRepository = home, sellRepository = sell)
+        val presenter = SellPresenter(navigator = navigator, categoryPager = CategoryPager(repository = home), sellRepository = sell)
         return object : Presenter<SellState> {
             @Composable
             override fun present(): SellState = withCompositionLocals(
@@ -330,7 +336,7 @@ class SellPresenterTest {
     private suspend fun selectCategory(state: SellState, id: Long) {
         state.eventSink(SellEvent.ShowCategories)
         kotlinx.coroutines.yield()
-        overlayHost.currentOverlayData!!.finish(SellCategoryResult(categoryId = id))
+        overlayHost.currentOverlayData!!.finish(SellCategoryResult(category = testCategory(id)))
         kotlinx.coroutines.yield()
     }
 
@@ -345,7 +351,7 @@ class SellPresenterTest {
     }
 
     private suspend fun CircuitReceiveTurbine<SellState>.prepareReview(): SellState {
-        val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
+        val loaded = awaitItem()
         val now = currentTimeMillis()
         loaded.textFields.title.setTextAndPlaceCursorAtEnd("Shoes")
         loaded.textFields.description.setTextAndPlaceCursorAtEnd("Original box")
@@ -378,14 +384,34 @@ private class PresenterSellRepositoryFake(val create: suspend (CreateListing) ->
     override suspend fun createListing(listing: CreateListing) = create(listing)
 }
 
-private class PresenterHomeRepositoryFake : HomeRepository {
-    var fail = false
-    var beforeLoad: suspend () -> Unit = {}
+internal class PresenterHomeRepositoryFake : HomeRepository {
+    var allCategoryCalls = 0
+    val requestedPages = mutableListOf<Int>()
+    var failedPage: Int? = null
     override suspend fun getCategories(): ImmutableList<Category> {
-        beforeLoad()
-        if (fail) error("Offline")
-        return ImmutableList(Category(9, "Shoes", "shoes", "", "", listOf(CategoryAttribute("size", "Size", "text", emptyList(), false))), Category(10, "Other", "other", "", ""))
+        allCategoryCalls++
+        return ImmutableList(testCategory(9), testCategory(10))
+    }
+    override suspend fun getCategories(page: Int, perPage: Int): Page<Category> {
+        requestedPages += page
+        if (page == failedPage) error("Offline")
+        return Page(
+            data = ImmutableList((1L..10L).map(::testCategory).drop((page - 1) * perPage).take(perPage)),
+            currentPage = page,
+            lastPage = (10 + perPage - 1) / perPage,
+            perPage = perPage,
+            total = 10,
+        )
     }
     override suspend fun getHome(categoryId: Long?): Home = error("unused")
     override suspend fun getAuctions(feed: AuctionFeed, categoryId: Long?, filters: AuctionFilters, page: Int, perPage: Int): Page<Auction> = error("unused")
 }
+
+internal fun testCategory(id: Long): Category = Category(
+    id = id,
+    name = if (id == 9L) "Shoes" else "Category $id",
+    slug = "category-$id",
+    icon = "",
+    iconUrl = "",
+    attributes = if (id == 9L) listOf(CategoryAttribute("size", "Size", "text", emptyList(), false)) else emptyList(),
+)

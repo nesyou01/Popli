@@ -34,6 +34,11 @@ class HomeRepositoryImpl(
             ImmutableList(categoryDataSource.getAll().map { it.toDomain() })
         }
 
+    override suspend fun getCategories(page: Int, perPage: Int): Page<Category> =
+        withContext(appDispatchers.io) {
+            categoryDataSource.getPage(page = page, perPage = perPage).toDomain { it.toDomain() }
+        }
+
     override suspend fun getAuctions(
         feed: AuctionFeed,
         categoryId: Long?,
