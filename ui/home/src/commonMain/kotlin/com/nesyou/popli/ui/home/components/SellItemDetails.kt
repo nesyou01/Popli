@@ -57,7 +57,6 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
         state = state.textFields.description,
         hint = Res.string.description_hint,
         validationResult = state.validation.result(field = SellInput.Description),
-
         limit = 500,
         multiline = true,
     )
@@ -75,13 +74,18 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
 
         else -> SellCategoryDropdown(state)
     }
+
     FieldHint(validationResult = state.validation.result(field = SellInput.Category))
+
     val conditions = ProductCondition.entries
     val labels = conditions.map { conditionLabel(it) }
+
     SellDropdown(
-        label = Res.string.condition, value = conditionLabel(state.condition), options = labels,
+        label = Res.string.condition,
+        value = conditionLabel(state.condition), options = labels,
         onSelect = { state.eventSink(SellEvent.ConditionChanged(conditions[labels.indexOf(it)])) },
     )
+
     SellAttributes(state)
 }
 

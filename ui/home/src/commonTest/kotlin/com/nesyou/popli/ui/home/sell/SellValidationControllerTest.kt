@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.mutableStateMapOf
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.field_required
 import com.nesyou.popli.resources.invalid_dimensions
@@ -14,7 +15,6 @@ import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.utils.SellValidator
 import com.nesyou.popli.ui.home.utils.toListing
-import kotlinx.collections.immutable.persistentListOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -102,7 +102,7 @@ class SellValidationControllerTest {
     fun categoryAttributesUseTheirDeclaredRulesAndClearAfterCorrection() {
         val definition = CategoryAttribute("size", "Size", "integer", emptyList(), true)
         val state = validDraft().copy(
-            categories = persistentListOf(Category(9, "Shoes", "shoes", "", "", listOf(definition))),
+            categories = ImmutableList(Category(9, "Shoes", "shoes", "", "", listOf(definition))),
             textFields = validDraft().textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("1.5"))),
         )
         assertFalse(state.validation.validateStep(state = state, now = now))

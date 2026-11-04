@@ -111,6 +111,7 @@ fun SellUi(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
+
                 when (step) {
                     1 -> SellItemDetails(state = stepState, onAddPhoto = onAddPhoto)
                     2 -> SellSellingMethod(state = stepState)

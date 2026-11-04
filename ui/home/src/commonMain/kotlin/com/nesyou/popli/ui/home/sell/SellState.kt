@@ -4,14 +4,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellTextFields
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
-import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.persistentListOf
 import kotlin.time.Clock
 
 @Stable
@@ -20,14 +19,14 @@ data class SellState(
     val validation: SellValidationController = SellValidationController(),
     val textFields: SellTextFields = SellTextFields(),
     val categoryId: Long? = null,
-    val categories: PersistentList<Category> = persistentListOf(),
+    val categories: ImmutableList<Category> = ImmutableList(),
     val categoriesLoading: Boolean = false,
     val categoriesFailed: Boolean = false,
     val condition: ProductCondition = ProductCondition.LikeNew,
     val auction: Boolean = true,
     val start: Long = Clock.System.now().toEpochMilliseconds() + 3600000L,
     val end: Long = start + 7 * 86400000L,
-    val photos: PersistentList<ListingMedia> = persistentListOf(),
+    val photos: ImmutableList<ListingMedia> = ImmutableList(),
     val shipping: Boolean = true,
     val isPublishing: Boolean = false,
     val isReadingMedia: Boolean = false,

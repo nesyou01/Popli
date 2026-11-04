@@ -20,7 +20,6 @@ kotlin {
         }
         commonMain {
             dependencies {
-                implementation(libs.kotlinx.collections)
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.androidx.navigationevent.compose)
                 implementation(projects.data.core)

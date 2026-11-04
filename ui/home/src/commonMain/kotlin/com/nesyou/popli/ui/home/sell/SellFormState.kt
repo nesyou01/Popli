@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
@@ -18,14 +19,12 @@ import com.nesyou.popli.ui.home.models.SellTextFields
 import com.nesyou.popli.ui.home.utils.isValidUpload
 import com.nesyou.popli.ui.home.utils.toListing
 import com.slack.circuit.runtime.Navigator
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
 import kotlin.time.Clock
 
 internal class SellFormState {
     var step by mutableIntStateOf(1)
     var categoryId by mutableStateOf<Long?>(null)
-    var categories by mutableStateOf(persistentListOf<Category>())
+    var categories by mutableStateOf(ImmutableList<Category>())
     var categoriesLoading by mutableStateOf(false)
     var categoriesFailed by mutableStateOf(false)
     var categoryAttempt by mutableIntStateOf(0)
@@ -33,7 +32,7 @@ internal class SellFormState {
     var auction by mutableStateOf(true)
     var start by mutableLongStateOf(Clock.System.now().toEpochMilliseconds() + 3600000L)
     var end by mutableLongStateOf(start + 7 * 86400000L)
-    var photos by mutableStateOf(persistentListOf<ListingMedia>())
+    var photos by mutableStateOf(ImmutableList<ListingMedia>())
     var shipping by mutableStateOf(true)
     var isPublishing by mutableStateOf(false)
     var isReadingMedia by mutableStateOf(false)
@@ -137,14 +136,14 @@ internal class SellFormState {
             is SellEvent.EndChanged -> end = event.value
             is SellEvent.PhotosSelected -> {
                 if (event.photos.all { it.isValidUpload() }) {
-                    photos = (photos + event.photos.take(10 - photos.size)).toPersistentList()
+                    photos = ImmutableList(photos + event.photos.take(10 - photos.size))
                 } else {
                     error = SellError.Media
                 }
             }
 
             is SellEvent.RemovePhoto -> photos =
-                photos.filterIndexed { index, _ -> index != event.index }.toPersistentList()
+                ImmutableList(photos.filterIndexed { index, _ -> index != event.index })
 
             is SellEvent.ShippingChanged -> shipping = event.value
             is SellEvent.MediaLoadingChanged -> isReadingMedia = event.loading

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.explore
 import com.nesyou.popli.resources.home
@@ -53,7 +54,6 @@ import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.navigation.ReelsScreen
 import com.slack.circuit.runtime.screen.Screen
-import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -189,7 +189,7 @@ private data class MainBottomBarItem(
     val isPrimary: Boolean = false
 )
 
-private val mainBottomBarItems = persistentListOf(
+private val mainBottomBarItems = ImmutableList(
     MainBottomBarItem(
         screen = HomeScreen,
         icon = Res.drawable.ic_home,

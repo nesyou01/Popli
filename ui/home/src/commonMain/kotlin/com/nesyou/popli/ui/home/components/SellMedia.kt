@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.add_photos
@@ -45,12 +46,16 @@ import com.nesyou.popli.resources.photo_tip
 import com.nesyou.popli.resources.remove_photo
 import com.nesyou.popli.ui.core.components.AsyncImage
 import com.nesyou.popli.ui.core.components.ToolbarIconButton
-import kotlinx.collections.immutable.PersistentList
+import com.nesyou.popli.ui.core.mutedClickable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SellMedia(photos: PersistentList<ListingMedia>, onAdd: () -> Unit, onRemove: (Int) -> Unit) {
+internal fun SellMedia(
+    photos: ImmutableList<ListingMedia>,
+    onAdd: () -> Unit,
+    onRemove: (Int) -> Unit
+) {
     var selectedPhoto by rememberSaveable { mutableIntStateOf(0) }
     val preview = selectedPhoto.coerceIn(0, (photos.size - 1).coerceAtLeast(0))
 
@@ -127,6 +132,7 @@ internal fun SellMedia(photos: PersistentList<ListingMedia>, onAdd: () -> Unit, 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement =
                         Arrangement.spacedBy(space = 12.dp, alignment = Alignment.CenterVertically),
+                    modifier = Modifier.mutedClickable(onClick = onAdd)
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_camera),
@@ -148,10 +154,13 @@ internal fun SellMedia(photos: PersistentList<ListingMedia>, onAdd: () -> Unit, 
                 Surface(
                     onClick = { selectedPhoto = index },
                     modifier =
-                        Modifier.animateItem().size(68.dp).semantics {
-                            role = Role.Tab
-                            selected = preview == index
-                        },
+                        Modifier
+                            .animateItem()
+                            .size(68.dp)
+                            .semantics {
+                                role = Role.Tab
+                                selected = preview == index
+                            },
                     shape = MaterialTheme.shapes.small,
                     border =
                         BorderStroke(
@@ -164,7 +173,7 @@ internal fun SellMedia(photos: PersistentList<ListingMedia>, onAdd: () -> Unit, 
                     AsyncImage(
                         model = photo.bytes,
                         contentDescription = stringResource(Res.string.photo_number, index + 1),
-                        modifier = Modifier.fillMaxSize().padding(3.dp),
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }

@@ -22,7 +22,6 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
@@ -46,7 +45,7 @@ class SellPresenter(
             form.categoriesLoading = true
             form.categoriesFailed = false
             try {
-                form.categories = homeRepository.getCategories().toPersistentList()
+                form.categories = homeRepository.getCategories()
             } catch (_: Exception) {
                 form.categoriesFailed = true
             } finally {
