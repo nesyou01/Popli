@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.home.sell
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.mutableStateMapOf
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.domain.sell.models.ListingDelivery
@@ -54,8 +55,8 @@ class SellDraftTest {
         val category = Category(9, "Shoes", "shoes", "", "", listOf(CategoryAttribute("size", "Size", "select", listOf("40", "41"), true)))
         val draft = validDraft().copy(categories = persistentListOf(category))
         assertNull(draft.toListing(now))
-        assertNull(draft.copy(textFields = draft.textFields.copy(attributes = mapOf("size" to TextFieldState("99")))).toListing(now))
-        assertEquals(mapOf("size" to "40"), assertNotNull(draft.copy(textFields = draft.textFields.copy(attributes = mapOf("size" to TextFieldState("40")))).toListing(now)).attributes)
+        assertNull(draft.copy(textFields = draft.textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("99")))).toListing(now))
+        assertEquals(mapOf("size" to "40"), assertNotNull(draft.copy(textFields = draft.textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("40")))).toListing(now)).attributes)
     }
 }
 

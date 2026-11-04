@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.home.sell
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.mutableStateMapOf
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.resources.Res
@@ -102,7 +103,7 @@ class SellValidationControllerTest {
         val definition = CategoryAttribute("size", "Size", "integer", emptyList(), true)
         val state = validDraft().copy(
             categories = persistentListOf(Category(9, "Shoes", "shoes", "", "", listOf(definition))),
-            textFields = validDraft().textFields.copy(attributes = mapOf("size" to TextFieldState("1.5"))),
+            textFields = validDraft().textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("1.5"))),
         )
         assertFalse(state.validation.validateStep(state = state, now = now))
         assertEquals(Res.string.invalid_integer, state.validation.result(field = SellInput.Attribute("size"))?.errorMsgId)
