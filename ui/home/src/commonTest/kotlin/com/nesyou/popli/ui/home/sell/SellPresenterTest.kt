@@ -22,8 +22,11 @@ import com.nesyou.popli.domain.sell.repositories.SellRepository
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.LocalLoadingManager
+import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.navigation.SellScreen
+import com.slack.circuit.overlay.LocalOverlayHost
+import com.slack.circuit.overlay.rememberOverlayHost
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.test.CircuitReceiveTurbine
 import com.slack.circuit.test.FakeNavigator
@@ -37,7 +40,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SellPresenterTest {
@@ -309,6 +311,7 @@ class SellPresenterTest {
         return object : Presenter<SellState> {
             @Composable
             override fun present(): SellState = withCompositionLocals(
+                LocalOverlayHost provides rememberOverlayHost(),
                 LocalLoadingManager provides loadingManager,
                 LocalSnackbarHostState provides snackbarHostState,
             ) {
@@ -319,7 +322,7 @@ class SellPresenterTest {
 
     private suspend fun CircuitReceiveTurbine<SellState>.prepareReview(): SellState {
         val loaded = awaitState { it.categories.size == 2 && !it.categoriesLoading }
-        val now = Clock.System.now().toEpochMilliseconds()
+        val now = currentTimeMillis()
         loaded.textFields.title.setTextAndPlaceCursorAtEnd("Shoes")
         loaded.textFields.description.setTextAndPlaceCursorAtEnd("Original box")
         loaded.textFields.price.setTextAndPlaceCursorAtEnd("123.45")

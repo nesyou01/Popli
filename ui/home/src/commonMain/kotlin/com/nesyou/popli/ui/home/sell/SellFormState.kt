@@ -13,6 +13,7 @@ import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
+import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.models.SellTextFields
@@ -30,7 +31,7 @@ internal class SellFormState {
     var categoryAttempt by mutableIntStateOf(0)
     var condition by mutableStateOf(ProductCondition.LikeNew)
     var auction by mutableStateOf(true)
-    var start by mutableLongStateOf(Clock.System.now().toEpochMilliseconds() + 3600000L)
+    var start by mutableLongStateOf(currentTimeMillis() + 3600000L)
     var end by mutableLongStateOf(start + 7 * 86400000L)
     var photos by mutableStateOf(ImmutableList<ListingMedia>())
     var shipping by mutableStateOf(true)
@@ -79,6 +80,8 @@ internal class SellFormState {
         textFields: SellTextFields,
         navigator: Navigator,
         onPublish: (CreateListing) -> Unit,
+        onShowCategories: () -> Unit,
+        onShowConditions: () -> Unit,
     ) {
         if (isPublishing) return
         if (createdListing != null && event != SellEvent.Back && event != SellEvent.Done) return
@@ -93,6 +96,8 @@ internal class SellFormState {
             }
 
             SellEvent.Done -> navigator.pop()
+            SellEvent.ShowConditions -> onShowConditions()
+            SellEvent.ShowCategories -> onShowCategories()
             SellEvent.RetryCategories -> if (!categoriesLoading) categoryAttempt++
             SellEvent.Continue -> {
                 val input = state(textFields = textFields, eventSink = {})

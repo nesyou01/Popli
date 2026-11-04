@@ -16,25 +16,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.attribute_hint
-import com.nesyou.popli.resources.category
 import com.nesyou.popli.resources.decimal_hint
 import com.nesyou.popli.resources.integer_hint
-import com.nesyou.popli.resources.select_category
 import com.nesyou.popli.ui.common.components.FieldHint
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun SellCategoryDropdown(state: SellState) {
-    SellDropdownOptions(
-        label = stringResource(Res.string.category),
-        value = state.category.ifEmpty { stringResource(Res.string.select_category) },
-        options = state.categories.map { it.id to it.name },
-        onSelect = { state.eventSink(SellEvent.CategoryChanged(it)) },
-    )
-}
 
 @Composable
 internal fun SellAttributes(state: SellState) {

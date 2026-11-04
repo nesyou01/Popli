@@ -17,7 +17,10 @@ import com.nesyou.popli.ui.core.utils.LoadingManager
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.models.SellTextFields
+import com.nesyou.popli.ui.home.overlays.SellCategoryOverlay
+import com.nesyou.popli.ui.home.overlays.SellConditionOverlay
 import com.nesyou.popli.ui.navigation.SellScreen
+import com.slack.circuit.overlay.LocalOverlayHost
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -36,6 +39,7 @@ class SellPresenter(
     @Composable
     override fun present(): SellState {
         val scope = rememberCoroutineScope()
+        val overlayHost = LocalOverlayHost.current
         val form = retain { SellFormState() }
         val loadingManager = currentLoadingManager
         val snackbarHostState = LocalSnackbarHostState.current
@@ -55,6 +59,7 @@ class SellPresenter(
 
         LaunchedEffect(textFields) {
             var previous: Map<SellInput, String>? = null
+
             snapshotFlow {
                 textFields.inputs().mapValues { it.value.text.toString() }
             }.collect { values ->
@@ -68,6 +73,42 @@ class SellPresenter(
                 event = event,
                 textFields = textFields,
                 navigator = navigator,
+                onShowConditions = {
+                    scope.launch {
+                        val result = overlayHost.show(SellConditionOverlay(selected = form.condition))
+                        result.condition?.let { condition ->
+                            form.onEvent(
+                                event = SellEvent.ConditionChanged(condition),
+                                textFields = textFields,
+                                navigator = navigator,
+                                onPublish = {},
+                                onShowCategories = {},
+                                onShowConditions = {},
+                            )
+                        }
+                    }
+                },
+                onShowCategories = {
+                    scope.launch {
+                        val result = overlayHost.show(
+                            SellCategoryOverlay(
+                                categories = form.categories,
+                                selectedId = form.categoryId,
+                            )
+                        )
+
+                        result.categoryId?.let { categoryId ->
+                            form.onEvent(
+                                event = SellEvent.CategoryChanged(categoryId),
+                                textFields = textFields,
+                                navigator = navigator,
+                                onPublish = {},
+                                onShowCategories = {},
+                                onShowConditions = {},
+                            )
+                        }
+                    }
+                },
                 onPublish = { listing ->
                     scope.launch {
                         publish(

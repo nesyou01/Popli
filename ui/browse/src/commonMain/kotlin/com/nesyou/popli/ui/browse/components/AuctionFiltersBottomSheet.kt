@@ -11,19 +11,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SheetValue.Expanded
-import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberRangeSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -54,6 +48,7 @@ import com.nesyou.popli.resources.reset
 import com.nesyou.popli.resources.used
 import com.nesyou.popli.resources.within_hours
 import com.nesyou.popli.resources.within_minutes
+import com.nesyou.popli.ui.core.components.AppBottomSheet
 import com.nesyou.popli.ui.core.components.AppRangeSlider
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -71,7 +66,6 @@ data class AuctionFilterSelection(
                 (if (endingInMinutes != null) 1 else 0)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AuctionFiltersBottomSheet(
     selection: AuctionFilterSelection,
@@ -85,21 +79,7 @@ internal fun AuctionFiltersBottomSheet(
         activeRangeEnd = draft.maximumPrice
     )
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = Expanded,
-            enabledValues = BOTTOM_SHEET_VALUES
-        ),
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.extraLarge,
-        tonalElevation = 0.dp,
-        dragHandle = {
-            BottomSheetDefaults.DragHandle(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    ) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.fillMaxWidth().heightIn(max = 760.dp)
         ) {
@@ -291,6 +271,3 @@ private fun OptionChip(
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-private val BOTTOM_SHEET_VALUES = setOf(Hidden, Expanded)

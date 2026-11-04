@@ -72,18 +72,16 @@ internal fun SellItemDetails(state: SellState, onAddPhoto: () -> Unit) {
             }
         }
 
-        else -> SellCategoryDropdown(state)
+        else -> SellCategoryPicker(state)
     }
 
     FieldHint(validationResult = state.validation.result(field = SellInput.Category))
 
-    val conditions = ProductCondition.entries
-    val labels = conditions.map { conditionLabel(it) }
-
-    SellDropdown(
-        label = Res.string.condition,
-        value = conditionLabel(state.condition), options = labels,
-        onSelect = { state.eventSink(SellEvent.ConditionChanged(conditions[labels.indexOf(it)])) },
+    SellPickerField(
+        label = stringResource(Res.string.condition),
+        value = conditionLabel(state.condition),
+        enabled = !state.isPublishing && state.createdListing == null,
+        onClick = { state.eventSink(SellEvent.ShowConditions) },
     )
 
     SellAttributes(state)

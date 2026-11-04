@@ -7,11 +7,11 @@ import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
+import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellTextFields
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
-import kotlin.time.Clock
 
 @Stable
 data class SellState(
@@ -24,7 +24,7 @@ data class SellState(
     val categoriesFailed: Boolean = false,
     val condition: ProductCondition = ProductCondition.LikeNew,
     val auction: Boolean = true,
-    val start: Long = Clock.System.now().toEpochMilliseconds() + 3600000L,
+    val start: Long = currentTimeMillis() + 3600000L,
     val end: Long = start + 7 * 86400000L,
     val photos: ImmutableList<ListingMedia> = ImmutableList(),
     val shipping: Boolean = true,
@@ -49,6 +49,8 @@ sealed interface SellEvent : CircuitUiEvent {
     data object Back : SellEvent
     data object Continue : SellEvent
     data object Done : SellEvent
+    data object ShowConditions : SellEvent
+    data object ShowCategories : SellEvent
     data object RetryCategories : SellEvent
     data object MediaFailed : SellEvent
     data class MediaLoadingChanged(val loading: Boolean) : SellEvent
