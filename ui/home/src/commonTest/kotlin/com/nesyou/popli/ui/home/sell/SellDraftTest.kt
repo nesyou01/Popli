@@ -8,6 +8,7 @@ import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.ListingDelivery
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.domain.sell.models.ListingPricing
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.ui.home.models.SellTextFields
 import com.nesyou.popli.ui.home.utils.parsePriceMinor
 import com.nesyou.popli.ui.home.utils.toListing
@@ -36,7 +37,7 @@ class SellDraftTest {
         assertEquals(9L, auction.categoryId)
         assertEquals(12345L, assertIs<ListingPricing.Auction>(auction.pricing).startingPriceMinor)
         assertIs<ListingDelivery.Shipping>(auction.delivery)
-        val fixed = assertNotNull(validDraft().copy(auction = false, shipping = false, start = 0, end = 0, textFields = validDraft().textFields.copy(increment = TextFieldState(""), dimensions = TextFieldState(""))).toListing(now))
+        val fixed = assertNotNull(validDraft().copy(sellingMethod = SellingMethod.FixedPrice, shipping = false, start = 0, end = 0, textFields = validDraft().textFields.copy(increment = TextFieldState(""), dimensions = TextFieldState(""))).toListing(now))
         assertEquals(12345L, assertIs<ListingPricing.FixedPrice>(fixed.pricing).priceMinor)
         assertEquals(ListingDelivery.LocalPickup, fixed.delivery)
     }
@@ -61,6 +62,7 @@ class SellDraftTest {
 }
 
 internal fun validDraft() = SellState(
+    sellingMethod = SellingMethod.Auction,
     condition = com.nesyou.popli.domain.catalog.models.ProductCondition.LikeNew,
     textFields = SellTextFields(
         title = TextFieldState("Shoes"),

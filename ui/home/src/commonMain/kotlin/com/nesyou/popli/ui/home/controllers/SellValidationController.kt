@@ -22,6 +22,7 @@ class SellValidationController {
             SellInput.Category to validation.category,
             SellInput.Condition to validation.condition,
             SellInput.Photos to validation.photos,
+            SellInput.SellingMethod to validation.sellingMethod,
             SellInput.Price to validation.price,
             SellInput.Increment to validation.increment,
             SellInput.Start to validation.start,

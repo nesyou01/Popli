@@ -6,16 +6,20 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.nesyou.popli.domain.catalog.models.ProductCondition
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.condition_required
 import com.nesyou.popli.resources.field_required
 import com.nesyou.popli.resources.invalid_dimensions
 import com.nesyou.popli.resources.invalid_integer
 import com.nesyou.popli.resources.invalid_price
+import com.nesyou.popli.resources.selling_method_required
 import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.utils.SellValidator
 import com.nesyou.popli.ui.home.utils.toListing
+import com.nesyou.popli.ui.navigation.SellScreen
+import com.slack.circuit.test.FakeNavigator
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,6 +29,42 @@ import kotlin.time.Instant
 
 class SellValidationControllerTest {
     private val now = Instant.fromEpochMilliseconds(1000)
+
+    @Test
+    fun sellingMethodMustBeSelectedBeforeContinuing() {
+        val state = SellState(step = 2, eventSink = {})
+        assertNull(state.sellingMethod)
+        assertFalse(state.validation.validateStep(state = state, now = now))
+        assertEquals(Res.string.selling_method_required, state.validation.result(SellInput.SellingMethod)?.errorMsgId)
+        SellingMethod.entries.forEach { method ->
+            assertTrue(state.validation.validateStep(state = state.copy(sellingMethod = method), now = now))
+        }
+        assertNull(validDraft().copy(sellingMethod = null).toListing(now))
+    }
+
+    @Test
+    fun selectingSellingMethodClearsErrorAndAllowsContinue() {
+        val form = SellFormState()
+        val navigator = FakeNavigator(SellScreen)
+        form.step = 2
+        fun send(event: SellEvent) = form.onEvent(
+            event = event,
+            navigator = navigator,
+            onPublish = { error("Unexpected publication") },
+            onShowCategories = {},
+            onShowConditions = {},
+        )
+        assertNull(form.sellingMethod)
+        send(SellEvent.Continue)
+        assertEquals(2, form.step)
+        assertEquals(Res.string.selling_method_required, form.validation.result(SellInput.SellingMethod)?.errorMsgId)
+        send(SellEvent.SellingMethodChanged(SellingMethod.FixedPrice))
+        assertNull(form.validation.result(SellInput.SellingMethod))
+        send(SellEvent.Continue)
+        assertEquals(3, form.step)
+        send(SellEvent.Back)
+        assertEquals(SellingMethod.FixedPrice, form.sellingMethod)
+    }
 
     @Test
     fun aDraftWithoutAnExplicitConditionCannotBePublished() {
@@ -117,7 +157,7 @@ class SellValidationControllerTest {
     fun fixedPriceDoesNotRequireAuctionInputs() {
         val state = validDraft().copy(
             step = 4,
-            auction = false,
+            sellingMethod = SellingMethod.FixedPrice,
             start = 0,
             end = 0,
             textFields = validDraft().textFields.copy(price = TextFieldState("1.001"), increment = TextFieldState()),

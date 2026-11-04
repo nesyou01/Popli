@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.home.utils
 
 import com.nesyou.popli.domain.home.models.CategoryAttribute
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.attribute_too_long
 import com.nesyou.popli.resources.category_required
@@ -15,6 +16,7 @@ import com.nesyou.popli.resources.invalid_option
 import com.nesyou.popli.resources.invalid_price
 import com.nesyou.popli.resources.invalid_weight
 import com.nesyou.popli.resources.photos_required
+import com.nesyou.popli.resources.selling_method_required
 import com.nesyou.popli.resources.start_must_be_future
 import com.nesyou.popli.resources.title_too_long
 import com.nesyou.popli.ui.common.validation.ValidationResult
@@ -95,14 +97,15 @@ internal object SellValidator {
                 message = Res.string.photos_required,
             )
 
+            SellInput.SellingMethod -> result(state.sellingMethod != null, Res.string.selling_method_required)
             SellInput.Price -> validateAmount(fields.price.text.toString())
-            SellInput.Increment -> if (state.auction) validateAmount(fields.increment.text.toString()) else ValidationResult.Valid
-            SellInput.Start -> if (state.auction) result(
+            SellInput.Increment -> if (state.sellingMethod == SellingMethod.Auction) validateAmount(fields.increment.text.toString()) else ValidationResult.Valid
+            SellInput.Start -> if (state.sellingMethod == SellingMethod.Auction) result(
                 valid = state.start > now.toEpochMilliseconds(),
                 message = Res.string.start_must_be_future,
             ) else ValidationResult.Valid
 
-            SellInput.End -> if (state.auction) result(
+            SellInput.End -> if (state.sellingMethod == SellingMethod.Auction) result(
                 valid = state.end > state.start,
                 message = Res.string.end_must_follow_start,
             ) else ValidationResult.Valid
@@ -122,6 +125,7 @@ internal object SellValidator {
 
     fun validate(state: SellState, now: Instant = Clock.System.now()): SellValidation =
         SellValidation(
+            sellingMethod = validate(field = SellInput.SellingMethod, state = state, now = now),
             title = validate(field = SellInput.Title, state = state, now = now),
             description = validate(field = SellInput.Description, state = state, now = now),
             condition = validate(field = SellInput.Condition, state = state, now = now),

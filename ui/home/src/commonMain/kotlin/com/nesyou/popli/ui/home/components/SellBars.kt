@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.continue_
 import com.nesyou.popli.resources.done
@@ -87,7 +88,7 @@ internal fun SellBottomBar(state: SellState) {
                                 state.isPublishing -> Res.string.publishing
                                 state.isReadingMedia -> Res.string.reading_photos
                                 state.step == 6 -> Res.string.done
-                                state.step == 5 && state.auction -> Res.string.publish_auction
+                                state.step == 5 && state.sellingMethod == SellingMethod.Auction -> Res.string.publish_auction
                                 state.step == 5 -> Res.string.publish_listing
                                 else -> Res.string.continue_
                             }

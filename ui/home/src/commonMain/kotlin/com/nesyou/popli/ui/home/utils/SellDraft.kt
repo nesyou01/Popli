@@ -4,6 +4,7 @@ import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.ListingDelivery
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.domain.sell.models.ListingPricing
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.ui.home.sell.SellState
 import kotlin.time.Instant
 
@@ -16,7 +17,11 @@ internal fun ListingMedia.isValidUpload(): Boolean = bytes.isNotEmpty() && bytes
 internal fun SellState.pricingOrNull(now: Instant): ListingPricing? {
     if (!SellValidator.validate(state = this, now = now).isStepValid(4)) return null
     val amount = parsePriceMinor(textFields.price.text.toString()) ?: return null
-    if (!auction) return ListingPricing.FixedPrice(amount)
+    when (sellingMethod) {
+        null -> return null
+        SellingMethod.FixedPrice -> return ListingPricing.FixedPrice(amount)
+        SellingMethod.Auction -> Unit
+    }
     val incrementMinor = parsePriceMinor(textFields.increment.text.toString()) ?: return null
     return ListingPricing.Auction(
         startingPriceMinor = amount, minimumIncrementMinor = incrementMinor,

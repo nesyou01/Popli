@@ -367,6 +367,7 @@ class SellPresenterTest {
             SellEvent.StartChanged(now + 3600000), SellEvent.EndChanged(now + 7200000),
         )
         events.forEach(loaded.eventSink)
+        loaded.eventSink(SellEvent.SellingMethodChanged(SellingMethod.Auction))
         repeat(4) { loaded.eventSink(SellEvent.Continue) }
         return awaitState { it.step == 5 }
     }

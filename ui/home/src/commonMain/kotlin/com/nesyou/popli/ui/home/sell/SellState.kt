@@ -7,6 +7,7 @@ import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellTextFields
@@ -20,7 +21,7 @@ data class SellState(
     val textFields: SellTextFields = SellTextFields(),
     val selectedCategory: Category? = null,
     val condition: ProductCondition? = null,
-    val auction: Boolean = true,
+    val sellingMethod: SellingMethod? = null,
     val start: Long = currentTimeMillis() + 3600000L,
     val end: Long = start + 7 * 86400000L,
     val photos: ImmutableList<ListingMedia> = ImmutableList(),
@@ -51,7 +52,7 @@ sealed interface SellEvent : CircuitUiEvent {
     data object MediaFailed : SellEvent
     data class MediaLoadingChanged(val loading: Boolean) : SellEvent
     data class AttributeChanged(val key: String, val value: String) : SellEvent
-    data class AuctionChanged(val value: Boolean) : SellEvent
+    data class SellingMethodChanged(val value: SellingMethod) : SellEvent
     data class StartChanged(val value: Long) : SellEvent
     data class EndChanged(val value: Long) : SellEvent
     data class PhotosSelected(val photos: List<ListingMedia>) : SellEvent

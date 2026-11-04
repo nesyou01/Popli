@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.home.components
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.auction_details
 import com.nesyou.popli.resources.auction_details_hint
@@ -24,14 +25,14 @@ import com.nesyou.popli.ui.home.sell.SellState
 @Composable
 internal fun ColumnScope.SellPriceDetails(state: SellState) {
     SellHeading(
-        icon = if (state.auction) Res.drawable.ic_gavel else Res.drawable.ic_tag,
-        title = if (state.auction) Res.string.auction_details else Res.string.fixed_price,
+        icon = if (state.sellingMethod == SellingMethod.Auction) Res.drawable.ic_gavel else Res.drawable.ic_tag,
+        title = if (state.sellingMethod == SellingMethod.Auction) Res.string.auction_details else Res.string.fixed_price,
         subtitle =
-            if (state.auction) Res.string.auction_details_hint else Res.string.fixed_price_hint,
+            if (state.sellingMethod == SellingMethod.Auction) Res.string.auction_details_hint else Res.string.fixed_price_hint,
     )
 
     SellField(
-        label = if (state.auction) Res.string.starting_price else Res.string.selling_price,
+        label = if (state.sellingMethod == SellingMethod.Auction) Res.string.starting_price else Res.string.selling_price,
         state = state.textFields.price,
         validationResult = state.validation.result(field = SellInput.Price),
 
@@ -39,7 +40,7 @@ internal fun ColumnScope.SellPriceDetails(state: SellState) {
         money = true,
     )
 
-    if (state.auction) {
+    if (state.sellingMethod == SellingMethod.Auction) {
         SellField(
             label = Res.string.minimum_increment,
             state = state.textFields.increment,

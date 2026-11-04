@@ -13,6 +13,7 @@ import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellInput
@@ -27,7 +28,7 @@ internal class SellFormState {
     var selectedCategory by mutableStateOf<Category?>(null)
     val categoryId: Long? get() = selectedCategory?.id
     var condition by mutableStateOf<ProductCondition?>(null)
-    var auction by mutableStateOf(true)
+    var sellingMethod by mutableStateOf<SellingMethod?>(null)
     var start by mutableLongStateOf(currentTimeMillis() + 3600000L)
     var end by mutableLongStateOf(start + 7 * 86400000L)
     var photos by mutableStateOf(ImmutableList<ListingMedia>())
@@ -49,7 +50,7 @@ internal class SellFormState {
         validation = validation,
         selectedCategory = selectedCategory,
         condition = condition,
-        auction = auction,
+        sellingMethod = sellingMethod,
         start = start,
         end = end,
         photos = photos,
@@ -135,7 +136,10 @@ internal class SellFormState {
                     event.value.take(255)
                 )
 
-            is SellEvent.AuctionChanged -> auction = event.value
+            is SellEvent.SellingMethodChanged -> {
+                sellingMethod = event.value
+                validation.clear(SellInput.SellingMethod)
+            }
             is SellEvent.StartChanged -> start = event.value
             is SellEvent.EndChanged -> end = event.value
             is SellEvent.PhotosSelected -> {

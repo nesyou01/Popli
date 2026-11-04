@@ -247,6 +247,7 @@ extraordinary.</string>
     <string name="sell_item">Sell an item</string>
     <string name="item_information">Information about your item</string>
     <string name="selling_method">Choose selling method</string>
+    <string name="selling_method_required">Choose fixed price or auction to continue</string>
     <string name="selling_method_hint">How do you want to sell your item?</string>
     <string name="auction_details">Auction details</string>
     <string name="auction_details_hint">Set the rules for your auction</string>

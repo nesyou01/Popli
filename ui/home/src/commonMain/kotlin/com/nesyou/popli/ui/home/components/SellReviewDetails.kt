@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.home.components
 
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_document
 import com.nesyou.popli.resources.ic_shield_check
@@ -22,7 +23,7 @@ internal fun SellReviewDetails(state: SellState) {
         coverPhoto = state.photos.firstOrNull()?.bytes,
         category = state.category,
         condition = conditionLabel(state.condition),
-        auction = state.auction,
+        auction = state.sellingMethod == SellingMethod.Auction,
         price = state.textFields.price.text.toString(),
         increment = state.textFields.increment.text.toString(),
         start = state.start,
