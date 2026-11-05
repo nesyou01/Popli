@@ -59,3 +59,6 @@ data object ProductDetailsScreen : AppScreen
 
 @Serializable
 data object SellScreen : AppScreen
+
+@Serializable
+data object SavedItemsScreen : AppScreen

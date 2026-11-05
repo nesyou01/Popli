@@ -346,4 +346,26 @@ extraordinary.</string>
     <string name="invalid_option">Choose one of the available options</string>
     <string name="start_must_be_future">Choose a start time in the future</string>
     <string name="end_must_follow_start">Choose an end time after the start time</string>
+    <string name="saved_subtitle">Items you’ve saved for later</string>
+    <string name="saved_all_count">All (%1$d)</string>
+    <string name="saved_auctions_count">Auctions (%1$d)</string>
+    <string name="saved_products_count">Products (%1$d)</string>
+    <string name="saved_winning">Winning</string>
+    <string name="saved_outbid">Outbid</string>
+    <string name="saved_ending_soon">Ending soon</string>
+    <string name="saved_not_winning">Not winning</string>
+    <string name="saved_ends_in">Ends in %1$s</string>
+    <string name="saved_your_bid">Your bid</string>
+    <string name="saved_current_bid">Current bid</string>
+    <string name="saved_view_auction">View auction</string>
+    <string name="saved_bid_again">Bid again</string>
+    <string name="saved_buy_now">Buy it now</string>
+    <string name="saved_add_cart">Add to cart</string>
+    <string name="saved_in_cart">Added to cart</string>
+    <string name="saved_remove">Remove saved item</string>
+    <string name="saved_more">More options for %1$s</string>
+    <string name="saved_empty">No saved items here yet</string>
+    <string name="saved_demo_title">Demo auction</string>
+    <string name="saved_demo_message">This is a sample auction. Bid and cart changes stay on this screen.</string>
+    <string name="saved_close">Close</string>
 </resources>

@@ -10,14 +10,19 @@ import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.ProfileScreen
+import com.nesyou.popli.ui.navigation.SavedItemsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
-class ProfilePresenter(private val repository: ProfileRepository) : Presenter<ProfileState> {
+class ProfilePresenter(
+    private val repository: ProfileRepository,
+    @Assisted private val navigator: Navigator,
+) : Presenter<ProfileState> {
     @Composable
     override fun present(): ProfileState {
         var profile by remember { mutableStateOf<ProfileOverview?>(null) }
@@ -44,12 +49,13 @@ class ProfilePresenter(private val repository: ProfileRepository) : Presenter<Pr
             hasProfileError = profileError,
         ) { event ->
             when (event) {
+                ProfileEvent.SavedItems -> { navigator.goTo(SavedItemsScreen) }
                 ProfileEvent.RetryProfile -> if (!profileLoading) profileAttempt++
                 ProfileEvent.EditProfile,
                 ProfileEvent.MyReviews,
                 ProfileEvent.MyOrders,
                 ProfileEvent.MyBids,
-                ProfileEvent.SavedItems,
+
                 ProfileEvent.ReturnsDisputes,
                 ProfileEvent.Addresses,
                 ProfileEvent.PaymentsPayouts,
@@ -63,12 +69,12 @@ class ProfilePresenter(private val repository: ProfileRepository) : Presenter<Pr
 
 @Inject
 class ProfilePresenterFactory(
-    private val presenter: () -> ProfilePresenter,
+    private val presenter: (Navigator) -> ProfilePresenter,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,
         navigator: Navigator,
         context: CircuitContext
     ): Presenter<*>? =
-        if (screen is ProfileScreen) presenter() else null
+        if (screen is ProfileScreen) presenter(navigator) else null
 }
