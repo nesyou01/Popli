@@ -54,6 +54,7 @@ private fun SavedItemsUi(
         Column(
             modifier = Modifier
                 .padding(padding)
+                .padding(top = 10.dp)
                 .fillMaxSize()
         ) {
             val auctionCount = state.items.count { it.isAuction }

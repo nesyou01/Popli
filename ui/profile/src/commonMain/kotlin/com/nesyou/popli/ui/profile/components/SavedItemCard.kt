@@ -36,6 +36,7 @@ import com.nesyou.popli.resources.ic_trophy
 import com.nesyou.popli.resources.saved_add_cart
 import com.nesyou.popli.resources.saved_bid_again
 import com.nesyou.popli.resources.saved_buy_now
+import com.nesyou.popli.resources.saved_current_bid
 import com.nesyou.popli.resources.saved_ending_soon
 import com.nesyou.popli.resources.saved_ends_in
 import com.nesyou.popli.resources.saved_in_cart
@@ -145,22 +146,33 @@ internal fun SavedItemCard(
                         2 -> Res.string.saved_ending_soon
                         else -> Res.string.saved_not_winning
                     }
-                val tint = when {
-                    !item.isAuction -> colors.primary
-                    item.status == 0 -> Color(0xFF00A548)
-                    item.status == 1 -> colors.error
-                    item.status == 2 -> Color(0xFFFF9800)
-                    else -> colors.onSurfaceVariant
-                }
+
                 val icon = when {
                     !item.isAuction -> Res.drawable.ic_cart
                     item.status == 0 -> Res.drawable.ic_trophy
                     item.status == 1 -> Res.drawable.ic_arrow_up
                     else -> Res.drawable.ic_clock
                 }
+                val badgeColor = when {
+                    !item.isAuction -> colors.primaryContainer
+                    item.status == 0 -> Color(0xFFDCFCE7)
+                    item.status == 1 -> colors.errorContainer
+                    item.status == 2 -> colors.secondaryContainer
+                    else -> colors.surfaceContainer
+                }
+                val badgeContentColor = when {
+                    !item.isAuction -> colors.primary
+                    item.status == 0 -> Color(0xFF008C45)
+                    item.status == 1 -> colors.error
+                    item.status == 2 -> colors.onSecondaryContainer
+                    else -> colors.onSurfaceVariant
+                }
+
                 SavedBadge(
                     text = stringResource(label),
                     icon = icon,
+                    color = badgeColor,
+                    contentColor = badgeContentColor,
                 )
 
 
@@ -187,17 +199,41 @@ internal fun SavedItemCard(
                 modifier = Modifier
                     .fillMaxHeight()
                     .padding(vertical = 5.dp),
-                horizontalAlignment = Alignment.End,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (item.isAuction) {
                     SavedBadge(
                         text = stringResource(Res.string.saved_ends_in, item.endsIn),
                         icon = Res.drawable.ic_clock,
+                        color = if (item.status == 3) colors.surfaceContainer else colors.errorContainer,
+                        contentColor = if (item.status == 3) colors.onSurfaceVariant else colors.error,
                     )
+
+                    Spacer(Modifier.weight(1F))
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.saved_current_bid),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = item.price,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+
+                    Spacer(Modifier.weight(1F))
                 }
 
                 Spacer(Modifier.weight(1f))
+
                 val prominent = !item.isAuction || item.status == 1
+
                 val action = when {
                     item.inCart -> Res.string.saved_in_cart
                     !item.isAuction -> Res.string.saved_add_cart
@@ -255,8 +291,8 @@ internal fun SavedItemCard(
 private fun SavedBadge(
     text: String,
     icon: DrawableResource,
-    color: Color = MaterialTheme.colorScheme.errorContainer,
-    contentColor: Color = MaterialTheme.colorScheme.error
+    color: Color,
+    contentColor: Color
 ) {
     Surface(
         shape = MaterialTheme.shapes.small,
