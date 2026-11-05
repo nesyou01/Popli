@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.questions_total
-import com.nesyou.popli.resources.retry
 import com.nesyou.popli.resources.view_all
 import com.nesyou.popli.ui.browse.details.AuctionDetailsEvent
 import com.nesyou.popli.ui.browse.details.AuctionDetailsState
+import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.utils.formatRelativeDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,10 +49,15 @@ internal fun AuctionQuestionsSection(state: AuctionDetailsState) {
         }
 
         if (state.isLoadingQuestions) CircularProgressIndicator()
-        state.questionsError?.let { Text(text = it) }
-        if (!state.isLoadingQuestions && (state.hasMoreQuestions || state.questionsError != null)) {
+        state.questionsError?.let { message ->
+            ErrorState(
+                description = message,
+                onRetry = { state.eventSink(AuctionDetailsEvent.LoadQuestions) },
+            )
+        }
+        if (!state.isLoadingQuestions && state.hasMoreQuestions && state.questionsError == null) {
             TextButton(onClick = { state.eventSink(AuctionDetailsEvent.LoadQuestions) }) {
-                Text(text = stringResource(if (state.questionsError != null) Res.string.retry else Res.string.view_all))
+                Text(text = stringResource(Res.string.view_all))
             }
         }
     }

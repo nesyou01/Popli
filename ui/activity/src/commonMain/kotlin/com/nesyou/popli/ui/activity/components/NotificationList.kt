@@ -11,9 +11,9 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.empty_collection
 import com.nesyou.popli.resources.load_more
-import com.nesyou.popli.resources.retry
 import com.nesyou.popli.ui.activity.notifications.NotificationsEvent
 import com.nesyou.popli.ui.activity.notifications.NotificationsState
+import com.nesyou.popli.ui.common.components.ErrorState
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -46,10 +46,10 @@ internal fun NotificationList(state: NotificationsState) {
             when {
                 state.loading -> Unit
                 state.error != null -> {
-                    Text(text = state.error)
-                    TextButton(onClick = { state.eventSink(NotificationsEvent.Retry) }) {
-                        Text(text = stringResource(Res.string.retry))
-                    }
+                    ErrorState(
+                        description = state.error,
+                        onRetry = { state.eventSink(NotificationsEvent.Retry) },
+                    )
                 }
                 state.notifications.isEmpty() -> Text(text = stringResource(Res.string.empty_collection))
                 state.hasMore -> TextButton(

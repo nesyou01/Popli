@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.load_more
-import com.nesyou.popli.resources.retry
+import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.StatusBarStyle
 import com.nesyou.popli.ui.navigation.ReelsScreen
@@ -80,6 +80,12 @@ fun ReelsUi(state: ReelsState, modifier: Modifier = Modifier) {
         ) {
             if (state.reels.isEmpty() && state.isLoading) {
                 ReelsLoadingSkeleton()
+            } else if (state.reels.isEmpty() && state.feedError != null) {
+                ErrorState(
+                    description = state.feedError,
+                    onRetry = { state.eventSink(ReelsEvent.LoadMore) },
+                    modifier = Modifier.fillMaxSize(),
+                )
             } else {
                 VerticalPager(
                     state = pager,
@@ -151,17 +157,18 @@ fun ReelsUi(state: ReelsState, modifier: Modifier = Modifier) {
                                 if (state.isLoading) {
                                     CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                                 } else if (state.hasMore) {
-                                    state.feedError?.let {
-                                        Text(
-                                            text = it,
-                                            modifier = Modifier.padding(top = 8.dp)
+                                    if (state.feedError != null) {
+                                        ErrorState(
+                                            description = state.feedError,
+                                            onRetry = { state.eventSink(ReelsEvent.LoadMore) },
                                         )
-                                    }
-                                    TextButton(
-                                        onClick = { state.eventSink(ReelsEvent.LoadMore) },
-                                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                                    ) {
-                                        Text(stringResource(if (state.feedError != null) Res.string.retry else Res.string.load_more))
+                                    } else {
+                                        TextButton(
+                                            onClick = { state.eventSink(ReelsEvent.LoadMore) },
+                                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                                        ) {
+                                            Text(stringResource(Res.string.load_more))
+                                        }
                                     }
                                 }
                             }

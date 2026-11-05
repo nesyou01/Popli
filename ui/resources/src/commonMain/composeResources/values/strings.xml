@@ -373,4 +373,9 @@ extraordinary.</string>
     <string name="saved_lost">Lost</string>
     <string name="saved_ended">Ended</string>
     <string name="saved_unavailable">Unavailable</string>
+    <string name="empty_state_title">Nothing here yet</string>
+    <string name="empty_state_description">There’s no data to display at the moment.</string>
+    <string name="refresh">Refresh</string>
+    <string name="error_state_title">Something went wrong</string>
+    <string name="error_state_description">We couldn’t load the data. Please try again.</string>
 </resources>

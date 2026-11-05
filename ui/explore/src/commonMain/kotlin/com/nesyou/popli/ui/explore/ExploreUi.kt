@@ -13,6 +13,7 @@ import com.nesyou.popli.resources.featured_auctions
 import com.nesyou.popli.resources.trending_auctions
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.common.components.DiscoveryHero
+import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.explore.components.ListingSection
 import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
@@ -52,6 +53,13 @@ fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
 
             if (state.isLoading) {
                 exploreLoadingSkeleton()
+            } else if (data == null && state.error != null) {
+                item(key = "error") {
+                    ErrorState(
+                        description = state.error,
+                        onRetry = { state.eventSink(ExploreEvent.Retry) },
+                    )
+                }
             } else if (data != null) {
                 item(key = "categories", contentType = "categories") {
                     CategoryStrip(

@@ -24,7 +24,7 @@ internal fun SavedItemSkeleton(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().clearAndSetSemantics {},
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(170.dp).padding(6.dp),
+            modifier = Modifier.fillMaxWidth().height(150.dp).padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SkeletonBlock(

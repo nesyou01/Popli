@@ -35,7 +35,7 @@ internal fun LazyListScope.sellCategoriesLoadingSkeleton(
 }
 
 @Composable
-private fun CategorySkeletonRow(labelWidth: Int) {
+internal fun CategorySkeletonRow(labelWidth: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
         shape = MaterialTheme.shapes.medium,

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.AuctionFeed
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.common.components.DiscoveryHero
+import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.EndingSoonSection
 import com.nesyou.popli.ui.home.components.homeCategoriesLoadingSkeleton
@@ -44,6 +45,10 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
 
             if (categories == null && !state.hasCategoriesError) {
                 homeCategoriesLoadingSkeleton()
+            } else if (categories == null && state.hasCategoriesError && !state.hasHomeError) {
+                item(key = "categoriesError") {
+                    ErrorState(onRetry = { state.eventSink(HomeEvent.Retry) })
+                }
             } else if (!categories.isNullOrEmpty()) {
                 item(
                     key = "categories",
@@ -64,6 +69,10 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
 
             if (data == null && !state.hasHomeError) {
                 homeLoadingSkeleton()
+            } else if (data == null && state.hasHomeError) {
+                item(key = "homeError") {
+                    ErrorState(onRetry = { state.eventSink(HomeEvent.Retry) })
+                }
             } else if (data != null) {
                 if (data.auctionsForYou.isNotEmpty()) {
                     item(

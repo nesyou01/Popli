@@ -6,19 +6,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.place_bid
-import com.nesyou.popli.resources.retry
 import com.nesyou.popli.ui.browse.components.AuctionBiddingActivitySection
 import com.nesyou.popli.ui.browse.components.AuctionDescriptionSection
 import com.nesyou.popli.ui.browse.components.AuctionDetailsLoadingSkeleton
@@ -29,6 +25,7 @@ import com.nesyou.popli.ui.browse.components.DetailBottomActionBar
 import com.nesyou.popli.ui.browse.components.DetailGallery
 import com.nesyou.popli.ui.browse.components.DetailScaffold
 import com.nesyou.popli.ui.browse.components.ProductSellerSection
+import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.components.remainingTime
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -36,7 +33,6 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
 import me.tatarka.inject.annotations.Inject
-import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class AuctionDetailsUiFactory : Ui.Factory {
@@ -85,17 +81,12 @@ private fun AuctionDetailsUi(state: AuctionDetailsState, modifier: Modifier) {
                 return@DetailScaffold
             }
 
-            Column(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-            ) {
-                state.error?.let {
-                    Text(text = it)
-                    TextButton(onClick = { state.eventSink(AuctionDetailsEvent.Retry) }) {
-                        Text(text = stringResource(Res.string.retry))
-                    }
-                }
+            state.error?.let { message ->
+                ErrorState(
+                    onRetry = { state.eventSink(AuctionDetailsEvent.Retry) },
+                    description = message,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
             }
             return@DetailScaffold
         }
@@ -107,7 +98,7 @@ private fun AuctionDetailsUi(state: AuctionDetailsState, modifier: Modifier) {
         ) {
             if (state.error != null) {
                 item(key = "error") {
-                    Text(text = state.error, modifier = Modifier.padding(20.dp))
+                    ErrorState(description = state.error)
                 }
             }
             item(key = "gallery") {
