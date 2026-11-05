@@ -378,4 +378,21 @@ extraordinary.</string>
     <string name="refresh">Refresh</string>
     <string name="error_state_title">Something went wrong</string>
     <string name="error_state_description">We couldn’t load the data. Please try again.</string>
+    <string name="review_cart">Review your items and proceed to checkout</string>
+    <string name="free_shipping_eligible">Free shipping on eligible items</string>
+    <string name="cart_total">Total (%1$d items)</string>
+    <string name="amount_mad">%1$s MAD</string>
+    <string name="proceed_to_checkout">Proceed to checkout</string>
+    <string name="remove_item">Remove %1$s</string>
+    <string name="favorite_item">Favorite %1$s</string>
+    <string name="unfavorite_item">Unfavorite %1$s</string>
+    <string name="increase_item_quantity">Increase quantity of %1$s</string>
+    <string name="decrease_item_quantity">Decrease quantity of %1$s</string>
+    <string name="size_value">Size %1$s</string>
+    <string name="cart_empty">Your cart is empty</string>
+    <string name="cart_empty_description">Find something you love and add it to your cart.</string>
+    <string name="continue_shopping">Continue shopping</string>
+    <string name="demo_checkout">Demo checkout</string>
+    <string name="demo_checkout_description">This cart uses sample products. Checkout is not connected yet.</string>
+    <string name="free_shipping_description">Eligible items in this demo cart ship for free. Delivery options will appear at checkout.</string>
 </resources>

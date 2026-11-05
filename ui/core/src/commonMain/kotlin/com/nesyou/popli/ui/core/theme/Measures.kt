@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 // Created by Youness Lagmah on 10/13/26.
 //
 
-val HORIZONTAL_PADDING = 18.dp
+val HORIZONTAL_PADDING = 16.dp
 val VERTICAL_PADDING = 18.dp
 
 

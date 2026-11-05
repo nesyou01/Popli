@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import com.nesyou.popli.ui.navigation.CartScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
@@ -31,7 +32,7 @@ class MainPresenter(
             mainScreen = mainScreen
         ) { event ->
             when (event) {
-                MainEvent.Cart -> Unit
+                MainEvent.Cart -> navigator.goTo(CartScreen)
 
                 is MainEvent.ChangeMainScreen ->
                     if (event.screen is SellScreen)

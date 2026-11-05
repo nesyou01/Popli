@@ -1,6 +1,8 @@
 package com.nesyou.popli.ui.home.di
 
 import com.nesyou.popli.data.core.scopes.ActivityScope
+import com.nesyou.popli.ui.home.cart.CartPresenterFactory
+import com.nesyou.popli.ui.home.cart.CartUiFactory
 import com.nesyou.popli.ui.home.home.HomePresenterFactory
 import com.nesyou.popli.ui.home.home.HomeUiFactory
 import com.nesyou.popli.ui.home.main.MainPresenterFactory
@@ -13,6 +15,16 @@ import me.tatarka.inject.annotations.IntoSet
 import me.tatarka.inject.annotations.Provides
 
 interface UiHomeComponent {
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesCartUiFactory(impl: CartUiFactory): Ui.Factory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesCartPresenterFactory(impl: CartPresenterFactory): Presenter.Factory = impl
+
     @Provides
     @IntoSet
     @ActivityScope

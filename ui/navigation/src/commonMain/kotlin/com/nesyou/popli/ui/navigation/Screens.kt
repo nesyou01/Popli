@@ -62,3 +62,7 @@ data object SellScreen : AppScreen
 
 @Serializable
 data object SavedItemsScreen : AppScreen
+
+
+@Serializable
+data object CartScreen : AppScreen
