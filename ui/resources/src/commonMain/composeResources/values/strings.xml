@@ -368,4 +368,9 @@ extraordinary.</string>
     <string name="saved_demo_title">Demo auction</string>
     <string name="saved_demo_message">This is a sample auction. Bid and cart changes stay on this screen.</string>
     <string name="saved_close">Close</string>
+    <string name="saved_load_failed">Could not load saved items. Please try again.</string>
+    <string name="saved_won">Won</string>
+    <string name="saved_lost">Lost</string>
+    <string name="saved_ended">Ended</string>
+    <string name="saved_unavailable">Unavailable</string>
 </resources>

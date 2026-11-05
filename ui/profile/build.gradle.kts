@@ -7,12 +7,21 @@ plugins {
 kotlin {
     android {
         namespace = "com.nesyou.popli.ui.profile"
+        withHostTest {
+            isReturnDefaultValues = true
+        }
     }
 
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
+            implementation(libs.circuit.test)
+        }
         commonMain {
             dependencies {
                 implementation(projects.domain)
+                implementation(projects.data.catalog)
                 implementation(projects.ui.common)
                 implementation(projects.data.core)
                 implementation(projects.ui.core)

@@ -30,13 +30,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SavedItemsTabs(
     selectedFilter: Int,
-    auctionCount: Int,
-    productCount: Int,
+    allCount: Long,
+    auctionCount: Long,
+    productCount: Long,
     onFilterSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val labels = listOf(
-        stringResource(Res.string.saved_all_count, auctionCount + productCount),
+        stringResource(Res.string.saved_all_count, allCount),
         stringResource(Res.string.saved_auctions_count, auctionCount),
         stringResource(Res.string.saved_products_count, productCount),
     )

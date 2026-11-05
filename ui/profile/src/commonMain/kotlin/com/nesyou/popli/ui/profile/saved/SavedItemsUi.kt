@@ -6,19 +6,27 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import com.nesyou.popli.domain.favorites.models.FavoritesFilter
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.saved_empty
 import com.nesyou.popli.resources.saved_items
 import com.nesyou.popli.ui.core.components.BackIconButton
+import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
 import com.nesyou.popli.ui.profile.components.SavedItemCard
+import com.nesyou.popli.ui.profile.components.SavedItemSkeleton
+import com.nesyou.popli.ui.profile.components.SavedItemsLoadState
 import com.nesyou.popli.ui.profile.components.SavedItemsTabs
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
@@ -31,82 +39,114 @@ import org.jetbrains.compose.resources.stringResource
 class SavedItemsUiFactory : Ui.Factory {
     override fun create(screen: Screen, context: CircuitContext): Ui<*>? =
         if (screen is SavedItemsScreen) ui<SavedItemsState> { state, modifier ->
-            SavedItemsUi(
-                state = state,
-                modifier = modifier
-            )
+            SavedItemsUi(state = state, modifier = modifier)
         } else null
 }
 
 @Composable
-private fun SavedItemsUi(
+internal fun SavedItemsUi(
     state: SavedItemsState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = LocalSnackbarHostState.current
+    LaunchedEffect(state.error) {
+        state.error?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            state.eventSink(SavedItemsEvent.DismissError)
+        }
+    }
+    val items = state.items.collectAsLazyPagingItems()
+    val refresh = items.loadState.refresh
+    val append = items.loadState.append
+
     Scaffold(
         modifier = modifier,
         topBar = {
-            SavedItemsTopBar(
-                onBack = { state.eventSink(SavedItemsEvent.Back) }
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(Res.string.saved_items)) },
+                navigationIcon = {
+                    BackIconButton(onClick = { state.eventSink(SavedItemsEvent.Back) })
+                },
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .padding(top = 10.dp)
-                .fillMaxSize()
+            modifier = Modifier.padding(padding).padding(top = 10.dp).fillMaxSize(),
         ) {
-            val auctionCount = state.items.count { it.isAuction }
-
             SavedItemsTabs(
-                selectedFilter = state.filter,
-                auctionCount = auctionCount,
-                productCount = state.items.size - auctionCount,
-                onFilterSelected = { state.eventSink(SavedItemsEvent.Filter(it)) },
+                selectedFilter = state.filter.ordinal,
+                allCount = state.counts.all,
+                auctionCount = state.counts.auctions,
+                productCount = state.counts.products,
+                onFilterSelected = { state.eventSink(SavedItemsEvent.Filter(FavoritesFilter.entries[it])) },
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
 
-            val visible =
-                state.items.filter { state.filter == 0 || (state.filter == 1 && it.isAuction) || (state.filter == 2 && !it.isAuction) }
-
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            PullToRefreshBox(
+                isRefreshing = refresh is LoadState.Loading && items.itemCount > 0,
+                onRefresh = items::refresh,
+                modifier = Modifier.weight(1f),
             ) {
-                if (visible.isEmpty()) {
-                    item {
-                        Text(
-                            text = stringResource(Res.string.saved_empty),
-                            modifier = Modifier.padding(24.dp)
-                        )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    if (refresh is LoadState.Loading && items.itemCount == 0) {
+                        items(
+                            count = 4,
+                            key = { "savedSkeleton:$it" },
+                            contentType = { "savedSkeleton" },
+                        ) {
+                            SavedItemSkeleton()
+                        }
                     }
-                }
 
-                items(items = visible, key = { it.id }) { item ->
-                    SavedItemCard(
-                        item = item,
-                        onRemove = { state.eventSink(SavedItemsEvent.Remove(item.id)) },
-                        onAction = { state.eventSink(SavedItemsEvent.Action(item.id)) },
-                    )
+                    if (refresh is LoadState.Error) {
+                        item(key = "refresh") {
+                            SavedItemsLoadState(
+                                isLoading = false,
+                                isError = true,
+                                onRetry = items::retry
+                            )
+                        }
+                    }
+
+                    if (refresh is LoadState.NotLoading && items.itemCount == 0) {
+                        item(key = "empty") {
+                            Text(
+                                text = stringResource(Res.string.saved_empty),
+                                modifier = Modifier.padding(24.dp),
+                            )
+                        }
+                    }
+
+                    items(
+                        count = items.itemCount,
+                        key = items.itemKey { it.savedKey },
+                        contentType = { "favorite" },
+                    ) { index ->
+                        items[index]?.let { item ->
+                            SavedItemCard(
+                                item = item,
+                                isRemoving = item.savedKey in state.removing,
+                                onRemove = { state.eventSink(SavedItemsEvent.Remove(item)) },
+                                onAction = { state.eventSink(SavedItemsEvent.Action(item)) },
+                            )
+                        }
+                    }
+
+                    if (append is LoadState.Loading || append is LoadState.Error) {
+                        item(key = "append") {
+                            SavedItemsLoadState(
+                                isLoading = false,
+                                isError = true,
+                                onRetry = items::retry
+                            )
+                        }
+                    }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SavedItemsTopBar(
-    onBack: () -> Unit
-) {
-    CenterAlignedTopAppBar(
-        title = {
-            Text(stringResource(Res.string.saved_items))
-        },
-        navigationIcon = {
-            BackIconButton(
-                onClick = onBack
-            )
-        }
-    )
 }

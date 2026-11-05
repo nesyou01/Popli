@@ -26,6 +26,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.favorites.models.Favorite
+import com.nesyou.popli.domain.favorites.models.FavoriteType
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_arrow_forward
 import com.nesyou.popli.resources.ic_arrow_up
@@ -37,29 +39,45 @@ import com.nesyou.popli.resources.saved_add_cart
 import com.nesyou.popli.resources.saved_bid_again
 import com.nesyou.popli.resources.saved_buy_now
 import com.nesyou.popli.resources.saved_current_bid
+import com.nesyou.popli.resources.saved_ended
 import com.nesyou.popli.resources.saved_ending_soon
 import com.nesyou.popli.resources.saved_ends_in
-import com.nesyou.popli.resources.saved_in_cart
+import com.nesyou.popli.resources.saved_lost
 import com.nesyou.popli.resources.saved_not_winning
 import com.nesyou.popli.resources.saved_outbid
 import com.nesyou.popli.resources.saved_remove
+import com.nesyou.popli.resources.saved_unavailable
 import com.nesyou.popli.resources.saved_view_auction
 import com.nesyou.popli.resources.saved_winning
+import com.nesyou.popli.resources.saved_won
 import com.nesyou.popli.resources.saved_your_bid
 import com.nesyou.popli.ui.common.components.ListingFrame
+import com.nesyou.popli.ui.common.components.formatBid
+import com.nesyou.popli.ui.common.components.remainingTime
 import com.nesyou.popli.ui.core.components.AsyncImage
-import com.nesyou.popli.ui.profile.saved.SavedItem
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SavedItemCard(
-    item: SavedItem,
+    item: Favorite,
     onRemove: () -> Unit,
     onAction: () -> Unit,
+    isRemoving: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val isAuction = item.type == FavoriteType.Auction
+    val auction = item.auction
+    val status = when {
+        auction?.bidStatus == "winning" -> 0
+        auction?.bidStatus == "outbid" -> 1
+        item.isEndingSoon -> 2
+        else -> 3
+    }
+    val price = item.priceMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }.orEmpty()
+    val bid = auction?.myBidMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }.orEmpty()
+    val endsIn = if (isAuction) remainingTime(endsAt = auction?.endsAt.orEmpty()) else null
     val colors = MaterialTheme.colorScheme
 
     ListingFrame(
@@ -79,8 +97,8 @@ internal fun SavedItemCard(
             ) {
                 Box {
                     AsyncImage(
-                        model = item.image,
-                        contentDescription = item.name,
+                        model = item.imageUrl,
+                        contentDescription = item.title,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(3.dp),
@@ -89,7 +107,8 @@ internal fun SavedItemCard(
 
                     Surface(
                         onClick = onRemove,
-                        modifier = Modifier.padding(6.dp).size(23.dp),
+                        enabled = !isRemoving,
+                        modifier = Modifier.padding(6.dp).size(26.dp),
                         shape = MaterialTheme.shapes.extraLarge,
                         color = colors.surface,
                         shadowElevation = 3.dp,
@@ -99,7 +118,7 @@ internal fun SavedItemCard(
                                 painter = painterResource(Res.drawable.ic_heart_filled),
                                 contentDescription = stringResource(Res.string.saved_remove),
                                 tint = colors.error,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                         }
                     }
@@ -113,7 +132,7 @@ internal fun SavedItemCard(
                     .padding(vertical = 5.dp)
             ) {
                 Text(
-                    text = item.name,
+                    text = item.title,
                     modifier = Modifier.padding(end = 11.dp),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
@@ -122,7 +141,7 @@ internal fun SavedItemCard(
                 )
 
                 Text(
-                    text = item.detail,
+                    text = item.attributes.values.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -130,7 +149,7 @@ internal fun SavedItemCard(
                 )
 
                 Text(
-                    text = item.condition,
+                    text = item.conditionLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -140,31 +159,38 @@ internal fun SavedItemCard(
                 Spacer(Modifier.height(5.dp))
 
                 val label =
-                    if (!item.isAuction) Res.string.saved_buy_now else when (item.status) {
-                        0 -> Res.string.saved_winning
-                        1 -> Res.string.saved_outbid
-                        2 -> Res.string.saved_ending_soon
+                    when {
+                        !isAuction && item.offer?.isInStock != true -> Res.string.saved_unavailable
+                        !isAuction -> Res.string.saved_buy_now
+                        auction?.bidStatus == "won" -> Res.string.saved_won
+                        auction?.bidStatus == "lost" -> Res.string.saved_lost
+                        auction?.status == "cancelled" -> Res.string.saved_unavailable
+                        auction?.status == "sold" || auction?.status == "unsold" ||
+                            auction?.bidStatus == "ended" -> Res.string.saved_ended
+                        status == 0 -> Res.string.saved_winning
+                        status == 1 -> Res.string.saved_outbid
+                        status == 2 -> Res.string.saved_ending_soon
                         else -> Res.string.saved_not_winning
                     }
 
                 val icon = when {
-                    !item.isAuction -> Res.drawable.ic_cart
-                    item.status == 0 -> Res.drawable.ic_trophy
-                    item.status == 1 -> Res.drawable.ic_arrow_up
+                    !isAuction -> Res.drawable.ic_cart
+                    status == 0 -> Res.drawable.ic_trophy
+                    status == 1 -> Res.drawable.ic_arrow_up
                     else -> Res.drawable.ic_clock
                 }
                 val badgeColor = when {
-                    !item.isAuction -> colors.primaryContainer
-                    item.status == 0 -> Color(0xFFDCFCE7)
-                    item.status == 1 -> colors.errorContainer
-                    item.status == 2 -> colors.secondaryContainer
+                    !isAuction -> colors.primaryContainer
+                    status == 0 -> Color(0xFFDCFCE7)
+                    status == 1 -> colors.errorContainer
+                    status == 2 -> colors.secondaryContainer
                     else -> colors.surfaceContainer
                 }
                 val badgeContentColor = when {
-                    !item.isAuction -> colors.primary
-                    item.status == 0 -> Color(0xFF008C45)
-                    item.status == 1 -> colors.error
-                    item.status == 2 -> colors.onSecondaryContainer
+                    !isAuction -> colors.primary
+                    status == 0 -> Color(0xFF008C45)
+                    status == 1 -> colors.error
+                    status == 2 -> colors.onSecondaryContainer
                     else -> colors.onSurfaceVariant
                 }
 
@@ -179,7 +205,7 @@ internal fun SavedItemCard(
                 Spacer(Modifier.height(10.dp))
 
 
-                if (item.isAuction) {
+                if (isAuction && auction?.myBidMinor != null) {
                     Text(
                         text = stringResource(Res.string.saved_your_bid),
                         style = MaterialTheme.typography.bodySmall,
@@ -189,7 +215,7 @@ internal fun SavedItemCard(
                 }
 
                 Text(
-                    text = if (item.isAuction) item.bid else item.price,
+                    text = if (isAuction && auction?.myBidMinor != null) bid else price,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -201,12 +227,12 @@ internal fun SavedItemCard(
                     .padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (item.isAuction) {
-                    SavedBadge(
-                        text = stringResource(Res.string.saved_ends_in, item.endsIn),
+                if (isAuction) {
+                    if (endsIn != null && auction?.status == "active") SavedBadge(
+                        text = stringResource(Res.string.saved_ends_in, endsIn),
                         icon = Res.drawable.ic_clock,
-                        color = if (item.status == 3) colors.surfaceContainer else colors.errorContainer,
-                        contentColor = if (item.status == 3) colors.onSurfaceVariant else colors.error,
+                        color = if (status == 3) colors.surfaceContainer else colors.errorContainer,
+                        contentColor = if (status == 3) colors.onSurfaceVariant else colors.error,
                     )
 
                     Spacer(Modifier.weight(1F))
@@ -221,7 +247,7 @@ internal fun SavedItemCard(
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = item.price,
+                            text = price,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -232,18 +258,17 @@ internal fun SavedItemCard(
 
                 Spacer(Modifier.weight(1f))
 
-                val prominent = !item.isAuction || item.status == 1
+                val prominent = !isAuction || status == 1
 
                 val action = when {
-                    item.inCart -> Res.string.saved_in_cart
-                    !item.isAuction -> Res.string.saved_add_cart
-                    item.status == 1 || item.status == 3 -> Res.string.saved_bid_again
+                    !isAuction -> Res.string.saved_add_cart
+                    auction?.canBid == true && (status == 1 || status == 3) -> Res.string.saved_bid_again
                     else -> Res.string.saved_view_auction
                 }
 
                 Surface(
                     onClick = onAction,
-                    enabled = !item.inCart,
+                    enabled = item.canView && (isAuction || item.offer?.canPurchase == true),
                     modifier = Modifier.height(30.dp),
                     shape = MaterialTheme.shapes.small,
                     color = if (prominent) colors.primary else colors.primaryContainer,
@@ -256,7 +281,7 @@ internal fun SavedItemCard(
                             .widthIn(min = 115.dp)
                             .padding(horizontal = 10.dp)
                     ) {
-                        if (!item.isAuction) {
+                        if (!isAuction) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_cart),
                                 contentDescription = null,
@@ -271,7 +296,7 @@ internal fun SavedItemCard(
                             maxLines = 1
                         )
 
-                        if (item.isAuction && (item.status == 0 || item.status == 2)) {
+                        if (isAuction && (status == 0 || status == 2)) {
                             Spacer(Modifier.width(5.dp))
                             Icon(
                                 painter = painterResource(Res.drawable.ic_arrow_forward),
