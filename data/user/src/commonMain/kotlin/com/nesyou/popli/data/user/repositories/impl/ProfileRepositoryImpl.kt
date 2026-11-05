@@ -32,12 +32,10 @@ import io.ktor.client.request.forms.formData
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
-import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import kotlinx.coroutines.withContext
 import me.tatarka.inject.annotations.Inject
@@ -63,16 +61,6 @@ class ProfileRepositoryImpl(
         withContext(appDispatchers.io) {
             val response = getCollection<PageResponse<ProfileListingResponse>>(
                 path = "profile/listings",
-                page = page,
-                perPage = perPage,
-            )
-            response.toDomain(ProfileListingResponse::toDomain)
-        }
-
-    override suspend fun getFavorites(page: Int, perPage: Int): Page<ProfileListing> =
-        withContext(appDispatchers.io) {
-            val response = getCollection<PageResponse<ProfileListingResponse>>(
-                path = "profile/favorites",
                 page = page,
                 perPage = perPage,
             )
@@ -128,14 +116,6 @@ class ProfileRepositoryImpl(
             )
             ImmutableList(response.data.map { it.toDomain() })
         }
-
-    override suspend fun setFavorite(listingId: Long, isFavorite: Boolean) {
-        withContext(appDispatchers.io) {
-            httpClient.request("listings/$listingId/favorite") {
-                method = if (isFavorite) HttpMethod.Put else HttpMethod.Delete
-            }.body<Api<Unit>>()
-        }
-    }
 
     override suspend fun updateProfile(name: String?, username: String?, email: String?): User =
         withContext(appDispatchers.io) {
