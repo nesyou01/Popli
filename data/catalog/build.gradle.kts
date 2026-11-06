@@ -13,6 +13,7 @@ kotlin {
 
     sourceSets {
         commonTest.dependencies {
+            implementation(libs.paging.testing)
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)
             implementation(libs.ktor.negotiation)
