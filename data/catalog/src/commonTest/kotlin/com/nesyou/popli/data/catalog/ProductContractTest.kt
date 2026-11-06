@@ -1,6 +1,7 @@
 package com.nesyou.popli.data.catalog
 
 import com.nesyou.popli.data.catalog.mappers.toDomain
+import com.nesyou.popli.data.catalog.mappers.toEntity
 import com.nesyou.popli.data.catalog.responses.ProductResultResponse
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.domain.catalog.models.ProductCondition
@@ -13,6 +14,36 @@ import kotlin.test.assertTrue
 
 class ProductContractTest {
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun mapsProductSummaryWithPriceInMinorUnitsAndWireCondition() {
+        val product = decode(offer = """{
+            "id": 20, "price_minor": 125000, "currency": "MAD", "is_active": true,
+            "available_quantity": 2, "is_in_stock": true, "can_purchase": true,
+            "variants": []
+        }""").copy(imageUrl = "https://example.com/summary.jpg", condition = ProductCondition.LikeNew)
+        val entity = product.toEntity(cachedAt = 1793923200000L)
+
+        assertEquals(10L, entity.id)
+        assertEquals(1L, entity.categoryId)
+        assertEquals("Sneakers", entity.title)
+        assertEquals("https://example.com/summary.jpg", entity.imageUrl)
+        assertEquals("like_new", entity.condition)
+        assertEquals(20L, entity.offerId)
+        assertEquals(125000L, entity.priceMinor)
+        assertEquals("MAD", entity.currency)
+        assertEquals(1793923200000L, entity.cachedAt)
+    }
+
+    @Test
+    fun mapsProductSummaryWithoutInventingAnOfferOrImage() {
+        val entity = decode(offer = "null", nullableMetadata = true).toEntity(cachedAt = 1000L)
+
+        assertNull(entity.imageUrl)
+        assertNull(entity.offerId)
+        assertNull(entity.priceMinor)
+        assertNull(entity.currency)
+    }
 
     @Test
     fun mapsOfferVariantsAndProductMetadata() {

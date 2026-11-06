@@ -8,4 +8,6 @@ import kotlinx.coroutines.IO
 fun createPopliDatabase(builder: RoomDatabase.Builder<PopliDatabase>): PopliDatabase =
     builder.setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
+

@@ -20,6 +20,7 @@ kotlin {
         }
         commonMain {
             dependencies {
+                api(libs.room.runtime)
                 api(projects.data.core)
                 api(projects.domain)
 

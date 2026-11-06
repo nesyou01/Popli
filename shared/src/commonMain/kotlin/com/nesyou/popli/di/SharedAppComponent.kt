@@ -2,6 +2,7 @@ package com.nesyou.popli.di
 
 import androidx.room.RoomDatabase
 import com.nesyou.popli.data.catalog.di.DataCatalogComponent
+import com.nesyou.popli.data.catalog.local.daos.ProductDao
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
 import com.nesyou.popli.data.core.scopes.Singleton
@@ -12,7 +13,6 @@ import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.data.user.local.UserSessionDataSource
-import com.nesyou.popli.database.DatabaseMetadataDao
 import com.nesyou.popli.database.PopliDatabase
 import com.nesyou.popli.database.createPopliDatabase
 import com.nesyou.popli.utils.NetworkEngineFactory
@@ -36,21 +36,23 @@ import me.tatarka.inject.annotations.Provides
 // Created by Youness Lagmah on 9/7/26.
 //
 
-interface SharedAppComponent : DataCatalogComponent, DataNotificationsComponent, DataReelsComponent,
-    DataExploreComponent, DataUserComponent, DataHomeComponent, PlatformSharedAppComponent {
+interface SharedAppComponent :
+    DataCatalogComponent,
+    DataNotificationsComponent,
+    DataReelsComponent,
+    DataExploreComponent,
+    DataUserComponent,
+    DataHomeComponent,
+    PlatformSharedAppComponent,
+    DaoComponent {
 
     val database: PopliDatabase
+    val productDao: ProductDao
 
     @Singleton
     @Provides
     fun providePopliDatabase(builder: RoomDatabase.Builder<PopliDatabase>): PopliDatabase =
         createPopliDatabase(builder)
-
-    @Singleton
-    @Provides
-    fun provideDatabaseMetadataDao(database: PopliDatabase): DatabaseMetadataDao =
-        database.metadataDao()
-
 
     @Singleton
     @Provides
