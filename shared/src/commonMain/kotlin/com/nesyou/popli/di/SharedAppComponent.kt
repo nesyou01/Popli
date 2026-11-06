@@ -4,9 +4,6 @@ import androidx.room.RoomDatabase
 import com.nesyou.popli.data.catalog.di.DataCatalogComponent
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
-import com.nesyou.popli.data.core.database.DatabaseMetadataDao
-import com.nesyou.popli.data.core.database.PopliDatabase
-import com.nesyou.popli.data.core.database.createPopliDatabase
 import com.nesyou.popli.data.core.scopes.Singleton
 import com.nesyou.popli.data.core.utils.throwOnError
 import com.nesyou.popli.data.explore.di.DataExploreComponent
@@ -15,6 +12,9 @@ import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.data.user.local.UserSessionDataSource
+import com.nesyou.popli.database.DatabaseMetadataDao
+import com.nesyou.popli.database.PopliDatabase
+import com.nesyou.popli.database.createPopliDatabase
 import com.nesyou.popli.utils.NetworkEngineFactory
 import com.nesyou.popli.utils.installApiAuth
 import io.ktor.client.HttpClient

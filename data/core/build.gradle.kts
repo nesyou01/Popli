@@ -1,12 +1,8 @@
-import com.nesyou.popli.gradle.conventions.addKspDependencyForAllTargets
-
 plugins {
     id("com.nesyou.kmp")
     id("com.nesyou.kmp.library")
 
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
 }
 
 kotlin {
@@ -15,14 +11,8 @@ kotlin {
     }
 
     sourceSets {
-        commonTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.coroutines.test)
-        }
         commonMain {
             dependencies {
-                api(libs.room.runtime)
-                implementation(libs.sqlite.bundled)
                 api(projects.domain)
                 implementation(libs.paging.common)
 
@@ -36,10 +26,4 @@ kotlin {
             }
         }
     }
-}
-
-addKspDependencyForAllTargets(libs.room.compiler)
-
-room {
-    schemaDirectory("$projectDir/schemas")
 }

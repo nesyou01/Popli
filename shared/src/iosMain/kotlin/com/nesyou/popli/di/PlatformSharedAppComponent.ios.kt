@@ -2,9 +2,9 @@ package com.nesyou.popli.di
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.nesyou.popli.data.core.database.PopliDatabase
 import com.nesyou.popli.data.core.scopes.Singleton
 import com.nesyou.popli.data.core.utils.DataStoreFactory
+import com.nesyou.popli.database.PopliDatabase
 import com.nesyou.popli.utils.IOSDataStoreFactory
 import kotlinx.cinterop.ExperimentalForeignApi
 import me.tatarka.inject.annotations.Provides

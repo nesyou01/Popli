@@ -6,7 +6,7 @@ Add an on-device Room database foundation for Popli on Android and iOS. The user
 
 ## Approaches
 
-Room Multiplatform is the proposed approach because both existing app targets can share the schema and DAO. Android-only Room would leave iOS without the foundation. A separate database module would add overhead for this small initial scope; place shared database code in `data:core` and platform construction in `shared`, following the existing DataStore factory pattern.
+Room Multiplatform is the proposed approach because both existing app targets can share the schema and DAO. Android-only Room would leave iOS without the foundation. A separate database module would add overhead for this small initial scope; place the database, entities, DAOs, platform construction, exported schemas, and persistence tests in `shared`, as requested after the initial implementation. The shared database package is `com.nesyou.popli.database`; `data:core` has no Room dependencies.
 
 ## Design
 

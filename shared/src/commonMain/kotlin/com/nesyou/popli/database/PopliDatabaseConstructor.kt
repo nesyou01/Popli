@@ -1,4 +1,4 @@
-package com.nesyou.popli.data.core.database
+package com.nesyou.popli.database
 
 import androidx.room.RoomDatabaseConstructor
 

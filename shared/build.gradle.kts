@@ -6,6 +6,7 @@ plugins {
     id("com.nesyou.compose")
 
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 kotlin {
@@ -15,6 +16,10 @@ kotlin {
     }
     
     sourceSets {
+        iosTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
+        }
         named("androidHostTest") {
             dependencies {
                 implementation(kotlin("test"))
@@ -29,6 +34,9 @@ kotlin {
 
         commonMain {
             dependencies {
+                api(libs.room.runtime)
+                implementation(libs.sqlite.bundled)
+
                 implementation(libs.circuitx.gestureNavigation)
                 implementation(libs.circuit.serialization)
                 api(libs.circuitx.subcircuit)
@@ -73,8 +81,13 @@ kotlin {
 }
 
 addKspDependencyForAllTargets(libs.kotlininject.compiler)
+addKspDependencyForAllTargets(libs.room.compiler)
 
 
 ksp {
     arg("me.tatarka.inject.generateCompanionExtensions", "true")
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
