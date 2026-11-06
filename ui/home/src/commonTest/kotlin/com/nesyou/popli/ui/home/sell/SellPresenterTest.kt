@@ -405,6 +405,7 @@ internal class PresenterHomeRepositoryFake : HomeRepository {
             total = 10,
         )
     }
+    override suspend fun getHomeFeed(page: Int, perPage: Int): Page<com.nesyou.popli.domain.home.models.HomeFeedItem> = error("unused")
     override suspend fun getHome(categoryId: Long?): Home = error("unused")
     override suspend fun getAuctions(feed: AuctionFeed, categoryId: Long?, filters: AuctionFilters, page: Int, perPage: Int): Page<Auction> = error("unused")
 }
