@@ -75,8 +75,12 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
 
 
             if (data == null && !state.hasHomeError) {
-                fullWidthItem(key = "loadingAuctions") { AuctionSectionSkeleton(endingSoon = false) }
-                fullWidthItem(key = "loadingEndingSoon") { AuctionSectionSkeleton(endingSoon = true) }
+                fullWidthItem(key = "loadingAuctions") {
+                    AuctionSectionSkeleton(endingSoon = false)
+                }
+                fullWidthItem(key = "loadingEndingSoon") {
+                    AuctionSectionSkeleton(endingSoon = true)
+                }
             } else if (data == null && state.hasHomeError) {
                 fullWidthItem(key = "homeError") {
                     ErrorState(onRetry = { state.eventSink(HomeEvent.Retry) })

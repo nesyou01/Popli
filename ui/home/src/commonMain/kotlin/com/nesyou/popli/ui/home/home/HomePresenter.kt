@@ -21,6 +21,7 @@ import com.nesyou.popli.resources.purchase_unavailable
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
+import com.nesyou.popli.ui.navigation.ProductDetailsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -94,6 +95,8 @@ class HomePresenter(
                     val auctionId = event.product.auctionId
                     if (event.product.sellingMethod == "auction" && auctionId != null) {
                         navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(auctionId))
+                    } else if (event.product.sellingMethod == "fixed_price") {
+                        navigator.goTo(ProductDetailsScreen)
                     } else {
                         scope.launch { feedError = getString(Res.string.purchase_unavailable) }
                     }

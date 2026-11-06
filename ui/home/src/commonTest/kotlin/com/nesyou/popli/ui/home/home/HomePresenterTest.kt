@@ -8,6 +8,7 @@ import com.nesyou.popli.domain.home.models.HomeFeedItem
 import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.ui.home.sell.PresenterHomeRepositoryFake
 import com.nesyou.popli.ui.navigation.HomeScreen
+import com.nesyou.popli.ui.navigation.ProductDetailsScreen
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runCurrent
@@ -17,6 +18,22 @@ import kotlin.test.assertEquals
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HomePresenterTest {
+    @Test
+    fun fixedPriceProductClickOpensProductDetails() = runTest {
+        val home = PresenterHomeRepositoryFake()
+        val navigator = FakeNavigator(HomeScreen)
+        val favorites = object : FavoritesRepository {
+            override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
+            override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) = Unit
+            override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) = Unit
+        }
+        HomePresenter(navigator, HomeFeedPager(home), favorites, home).test {
+            awaitItem().eventSink(HomeEvent.OpenProduct(product()))
+            assertEquals(ProductDetailsScreen, navigator.awaitNextScreen())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     @Test
     fun savingFixedPriceProductUpdatesFeedFavoriteState() = runTest {
         val home = PresenterHomeRepositoryFake()
