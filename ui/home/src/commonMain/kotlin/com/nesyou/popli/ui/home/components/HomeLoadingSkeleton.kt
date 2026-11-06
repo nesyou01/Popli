@@ -99,7 +99,7 @@ internal fun AuctionSectionSkeleton(endingSoon: Boolean) {
 }
 
 @Composable
-private fun AuctionSkeleton(modifier: Modifier, endingSoon: Boolean) {
+internal fun AuctionSkeleton(modifier: Modifier, endingSoon: Boolean) {
     ListingFrame(modifier = modifier) {
         Box {
             SkeletonBlock(Modifier.fillMaxWidth().height(116.dp))

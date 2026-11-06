@@ -14,7 +14,7 @@ data class HomeFeedCardResponse(
     @SerialName("auction_id")
     val auctionId: Long?,
     @SerialName("offer_id")
-    val offerId: Long,
+    val offerId: Long?,
     @SerialName("title")
     val title: String,
     @SerialName("image_url")

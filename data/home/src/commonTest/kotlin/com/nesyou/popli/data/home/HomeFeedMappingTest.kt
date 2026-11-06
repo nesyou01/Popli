@@ -27,7 +27,7 @@ class HomeFeedMappingTest {
     fun mapsMixedSellingMethodsAndPagination() {
         val response = json.decodeFromString<PageResponse<HomeFeedCardResponse>>("""
             {"data":[
-              {"id":1,"product_id":10,"selling_method":"auction","auction_id":20,"offer_id":30,
+              {"id":1,"product_id":10,"selling_method":"auction","auction_id":20,"offer_id":null,
                "title":"Sneakers","image_url":"shoe.jpg","price_minor":12000,"currency":"MAD",
                "bid_count":3,"ends_at":"2026-11-07T12:00:00Z","is_favorited":true,
                "seller":{"id":5,"username":"seller","avatar_url":"avatar.jpg"}},
@@ -46,7 +46,7 @@ class HomeFeedMappingTest {
         assertEquals("auction", auction.sellingMethod)
         assertEquals(10L, auction.productId)
         assertEquals(20L, auction.auctionId)
-        assertEquals(30L, auction.offerId)
+        assertNull(auction.offerId)
         assertEquals(12000L, auction.priceMinor)
         assertEquals(3L, auction.bidCount)
         assertEquals("seller", auction.seller.username)

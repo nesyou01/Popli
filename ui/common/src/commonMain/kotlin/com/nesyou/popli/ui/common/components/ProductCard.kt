@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -39,7 +40,10 @@ fun ProductCard(
     val colors = MaterialTheme.colorScheme
     val isAuction = product.sellingMethod == "auction"
 
-    ListingFrame(modifier = modifier, onClick = onClick) {
+    ListingFrame(
+        modifier = modifier,
+        onClick = onClick
+    ) {
         Box {
             ListingMedia(
                 url = product.imageUrl,
@@ -63,9 +67,21 @@ fun ProductCard(
                     )
                 }
             }
+            if (isAuction) {
+                product.endsAt?.let { endsAt ->
+                    AuctionTimeBadge(
+                        endsAt = endsAt,
+                        modifier = Modifier.padding(start = 10.dp)
+                            .align(Alignment.BottomStart).offset(y = 14.dp),
+                    )
+                }
+            }
         }
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(
+                start = 10.dp, end = 10.dp, bottom = 10.dp,
+                top = if (isAuction && product.endsAt != null) 20.dp else 10.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Text(
@@ -96,15 +112,7 @@ fun ProductCard(
                         color = colors.onSurfaceVariant,
                     )
                 }
-                product.endsAt?.let { endsAt ->
-                    remainingTime(endsAt)?.let { time ->
-                        Text(
-                            text = time,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                }
+
             }
         }
     }

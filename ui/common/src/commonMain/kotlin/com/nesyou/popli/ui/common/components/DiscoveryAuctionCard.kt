@@ -3,7 +3,6 @@ package com.nesyou.popli.ui.common.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -30,7 +29,6 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.bid_count
 import com.nesyou.popli.resources.current_bid
 import com.nesyou.popli.resources.favorite
-import com.nesyou.popli.resources.ic_clock
 import com.nesyou.popli.resources.ic_heart
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -74,40 +72,11 @@ fun DiscoveryAuctionCard(
             }
 
             if (endingSoon) {
-                val endsAt = remainingTime(auction.endsAt)
-
-                if (endsAt != null) {
-                    Surface(
-                        shape = CircleShape,
-                        color = colors.errorContainer,
-                        modifier = Modifier
-                            .padding(start = 10.dp)
-                            .align(Alignment.BottomStart)
-                            .offset(y = (14).dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = 8.dp,
-                                vertical = 5.dp
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                painterResource(Res.drawable.ic_clock),
-                                contentDescription = null,
-                                modifier = Modifier.size(12.dp),
-                                tint = colors.tertiary
-                            )
-
-                            Text(
-                                endsAt,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.error
-                            )
-                        }
-                    }
-                }
+                AuctionTimeBadge(
+                    endsAt = auction.endsAt,
+                    modifier = Modifier.padding(start = 10.dp)
+                        .align(Alignment.BottomStart).offset(y = 14.dp),
+                )
             }
         }
         Column(

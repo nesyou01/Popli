@@ -5,7 +5,7 @@ data class HomeFeedItem(
     val productId: Long,
     val sellingMethod: String,
     val auctionId: Long?,
-    val offerId: Long,
+    val offerId: Long?,
     val title: String,
     val imageUrl: String?,
     val priceMinor: Long,
