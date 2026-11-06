@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.cart.models.CartItem
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.amount_mad
 import com.nesyou.popli.resources.decrease_item_quantity
 import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_minus
@@ -34,10 +34,10 @@ import com.nesyou.popli.resources.ic_trash
 import com.nesyou.popli.resources.increase_item_quantity
 import com.nesyou.popli.resources.remove_item
 import com.nesyou.popli.ui.common.components.ListingFrame
+import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.AsyncImage
 import com.nesyou.popli.ui.home.cart.CartEvent
-import com.nesyou.popli.ui.home.cart.CartItem
-import com.nesyou.popli.ui.home.cart.formatCartAmount
+import com.nesyou.popli.ui.home.cart.canIncrease
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun CartItemCard(
     item: CartItem,
     onEvent: (CartEvent) -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -83,7 +84,7 @@ internal fun CartItemCard(
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            text = item.variant,
+                            text = item.variantName,
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                             fontWeight = FontWeight.Medium
@@ -92,7 +93,8 @@ internal fun CartItemCard(
                     CartCircleButton(
                         icon = Res.drawable.ic_trash,
                         label = stringResource(Res.string.remove_item, item.title),
-                        onClick = { onEvent(CartEvent.Remove(item.id)) },
+                        onClick = { onEvent(CartEvent.Remove(item)) },
+                        enabled = enabled,
                     )
                 }
                 Spacer(Modifier.height(5.dp))
@@ -102,7 +104,7 @@ internal fun CartItemCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = stringResource(Res.string.amount_mad, formatCartAmount(item.price)),
+                        text = formatBid(minor = item.unitPriceMinor, currency = item.currency),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
@@ -114,8 +116,8 @@ internal fun CartItemCard(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
-                                onClick = { onEvent(CartEvent.Decrease(item.id)) },
-                                enabled = item.quantity > 1,
+                                onClick = { onEvent(CartEvent.Decrease(item)) },
+                                enabled = enabled && item.quantity > 1,
                                 modifier = Modifier.size(32.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
                                     containerColor = colors.primaryContainer,
@@ -139,8 +141,8 @@ internal fun CartItemCard(
                                 style = MaterialTheme.typography.labelMedium,
                             )
                             IconButton(
-                                onClick = { onEvent(CartEvent.Increase(item.id)) },
-                                enabled = item.quantity < 99,
+                                onClick = { onEvent(CartEvent.Increase(item)) },
+                                enabled = enabled && item.canIncrease,
                                 modifier = Modifier.size(32.dp),
                                 colors = IconButtonDefaults.iconButtonColors(
                                     containerColor = colors.primaryContainer,
@@ -170,6 +172,7 @@ internal fun CartCircleButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     selected: Boolean = false,
     overlay: Boolean = false,
 ) {
@@ -178,6 +181,7 @@ internal fun CartCircleButton(
     IconButton(
         onClick = onClick,
         modifier = modifier.size(32.dp),
+        enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = if (overlay) colors.surface else colors.primaryContainer.copy(alpha = .6f),
             contentColor = if (selected) colors.primary else colors.onSurfaceVariant,

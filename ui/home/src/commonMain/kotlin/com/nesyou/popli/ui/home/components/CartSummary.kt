@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,26 +24,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.amount_mad
 import com.nesyou.popli.resources.cart_total
 import com.nesyou.popli.resources.ic_lock
 import com.nesyou.popli.resources.proceed_to_checkout
-import com.nesyou.popli.ui.home.cart.formatCartAmount
+import com.nesyou.popli.ui.common.components.formatBid
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CartSummary(
-    total: Int,
+    totals: Map<String, Long>,
     itemCount: Int,
     onCheckout: () -> Unit,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
-    Column {
+    val amounts = totals.map { (currency, total) ->
+        formatBid(minor = total, currency = currency)
+    }.ifEmpty { listOf("0") }
+
+    Column(modifier = modifier) {
         HorizontalDivider()
 
         Surface(
-            modifier = modifier
+            modifier = Modifier
                 .navigationBarsPadding()
                 .padding(start = 10.dp, end = 10.dp, bottom = 18.dp, top = 8.dp)
                 .fillMaxWidth(),
@@ -63,16 +68,22 @@ internal fun CartSummary(
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(Res.string.amount_mad, formatCartAmount(total)),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    amounts.forEach { amount ->
+                        Text(
+                            text = amount,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
 
                 Button(
                     onClick = onCheckout,
-                    enabled = itemCount > 0,
+                    enabled = enabled && itemCount > 0,
+                    colors = ButtonDefaults.buttonColors(
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                        disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                    ),
                     shape = MaterialTheme.shapes.small,
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 ) {

@@ -24,6 +24,7 @@ kotlin {
                 implementation(libs.androidx.navigationevent.compose)
                 implementation(projects.data.core)
                 implementation(projects.data.home)
+                implementation(projects.data.catalog)
                 implementation(projects.domain)
                 implementation(projects.ui.core)
                 implementation(projects.ui.common)
