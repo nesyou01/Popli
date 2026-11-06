@@ -395,4 +395,5 @@ extraordinary.</string>
     <string name="demo_checkout">Demo checkout</string>
     <string name="demo_checkout_description">This cart uses sample products. Checkout is not connected yet.</string>
     <string name="free_shipping_description">Eligible items in this demo cart ship for free. Delivery options will appear at checkout.</string>
+    <string name="for_you">For You</string>
 </resources>

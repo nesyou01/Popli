@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 fun Heading(
     title: String,
     clock: Boolean = false,
-    onSeeAllClicked: () -> Unit = {}
+    onSeeAllClicked: (() -> Unit)? = {}
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -49,28 +49,30 @@ fun Heading(
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(Modifier.weight(1f))
+        if (onSeeAllClicked != null) {
+            Spacer(Modifier.weight(1f))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.mutedClickable(
-                onClick = onSeeAllClicked
-            )
-        ) {
-            Text(
-                stringResource(Res.string.see_all),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.mutedClickable(
+                    onClick = onSeeAllClicked
+                )
+            ) {
+                Text(
+                    stringResource(Res.string.see_all),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-            Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(8.dp))
 
-            Icon(
-                painter = painterResource(Res.drawable.ic_chevron_right),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
+                Icon(
+                    painter = painterResource(Res.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

@@ -37,7 +37,7 @@ internal fun LazyListScope.homeLoadingSkeleton() {
 }
 
 @Composable
-private fun CategorySkeleton() {
+internal fun CategorySkeleton() {
     LazyRow(
         modifier = Modifier.clearAndSetSemantics {},
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -77,7 +77,7 @@ private fun HeadingSkeleton(endingSoon: Boolean) {
 }
 
 @Composable
-private fun AuctionSectionSkeleton(endingSoon: Boolean) {
+internal fun AuctionSectionSkeleton(endingSoon: Boolean) {
     Column(
         modifier = Modifier.clearAndSetSemantics {},
         verticalArrangement = Arrangement.spacedBy(12.dp),
