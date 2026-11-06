@@ -105,7 +105,7 @@ class PopliDatabaseTest {
 
     @Test
     fun dropsAllTablesWhenDowngradingWithoutAMigration() = runTest {
-        assertDestructiveVersionChange(oldVersion = 3)
+        assertDestructiveVersionChange(oldVersion = 4)
     }
 
     private suspend fun assertDestructiveVersionChange(oldVersion: Int) {

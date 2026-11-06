@@ -2,6 +2,7 @@ package com.nesyou.popli.di
 
 import androidx.room.RoomDatabase
 import com.nesyou.popli.data.catalog.di.DataCatalogComponent
+import com.nesyou.popli.data.catalog.local.daos.CartDao
 import com.nesyou.popli.data.catalog.local.daos.ProductDao
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
@@ -47,6 +48,7 @@ interface SharedAppComponent :
     DaoComponent {
 
     val database: PopliDatabase
+    val cartDao: CartDao
     val productDao: ProductDao
 
     @Singleton
