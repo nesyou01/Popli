@@ -13,6 +13,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.serialization.JsonConvertException
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -42,7 +43,7 @@ class OrdersRepositoryTest {
             assertEquals(51L, order.auctionId)
             assertEquals("Air Jordan 4", order.title)
             assertEquals("shoe.jpg", order.imageUrl)
-            assertEquals("EU 42 · Black / White", order.attributes)
+            assertEquals(mapOf("size" to "EU 42", "colorway" to "Black / White"), order.attributes)
             assertEquals(1, order.quantity)
             assertEquals(185001L, order.amountMinor)
             assertEquals("MAD", order.currency)
@@ -72,6 +73,19 @@ class OrdersRepositoryTest {
             assertEquals(9L, result.counts.all)
             assertEquals(4L, result.counts.active)
             assertEquals(5L, result.counts.completed)
+        } finally { client.close() }
+    }
+
+    @Test
+    fun decodesEmptyAttributesObjectFromLiveOrdersResponse() = runBlocking {
+        val order = orderJson.replace(
+            "\"attributes\":{\"size\":\"EU 42\",\"colorway\":\"Black / White\"}",
+            "\"attributes\":{}",
+        )
+        val client = client(MockEngine { respond(pageJson(order = order), headers = jsonHeaders) })
+        try {
+            val result = repository(client).getOrders().page.data.single()
+            assertEquals(emptyMap<String, String>(), result.attributes)
         } finally { client.close() }
     }
 
@@ -145,7 +159,7 @@ class OrdersRepositoryTest {
     @Test
     fun mapsEmptyOrdersAndZeroCounts() = runBlocking {
         val client = client(MockEngine {
-            respond(pageJson(order = "", counts = "[0,0,0]", lastPage = 1, total = 0), headers = jsonHeaders)
+            respond(pageJson(order = "", counts = """{"all":0,"active":0,"completed":0}""", lastPage = 1, total = 0), headers = jsonHeaders)
         })
         try {
             val result = repository(client).getOrders()
@@ -159,11 +173,11 @@ class OrdersRepositoryTest {
     }
 
     @Test
-    fun rejectsMalformedCountTuplesInsteadOfDroppingCounts() = runBlocking {
-        for (counts in listOf("[]", "[9,4]", "[9,4,5,1]")) {
+    fun rejectsMissingNamedCountsInsteadOfInventingTotals() = runBlocking {
+        for (counts in listOf("{}", """{"all":9,"active":4}""", """{"active":4,"completed":5}""")) {
             val client = client(MockEngine { respond(pageJson(counts = counts), headers = jsonHeaders) })
             try {
-                assertFailsWith<IllegalArgumentException> { repository(client).getOrders() }
+                assertFailsWith<JsonConvertException> { repository(client).getOrders() }
             } finally { client.close() }
         }
     }
@@ -209,7 +223,7 @@ private fun repository(client: HttpClient) = OrdersRepositoryImpl(
 
 private fun pageJson(
     order: String = orderJson,
-    counts: String = "[9,4,5]",
+    counts: String = """{"completed":5,"all":9,"active":4}""",
     currentPage: Int = 1,
     lastPage: Int = 2,
     total: Long = 4,
@@ -222,7 +236,7 @@ private fun pageJson(
 
 private val orderJson = """{
     "id":81,"order_number":"PO10482","auction_id":51,"title":"Air Jordan 4",
-    "image_url":"shoe.jpg","attributes":"EU 42 · Black / White","quantity":1,
+    "image_url":"shoe.jpg","attributes":{"size":"EU 42","colorway":"Black / White"},"quantity":1,
     "amount_minor":185001,"currency":"MAD","status":"shipped","status_label":"Shipped",
     "estimated_delivery":{"from":"2026-11-09","to":"2026-11-11"},"delivered_at":null,
     "buyer":{"id":7,"name":"Buyer","username":null,"avatar_url":null},

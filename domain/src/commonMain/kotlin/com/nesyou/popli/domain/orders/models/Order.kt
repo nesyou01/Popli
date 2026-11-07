@@ -8,7 +8,7 @@ data class Order(
     val auctionId: Long,
     val title: String,
     val imageUrl: String?,
-    val attributes: String,
+    val attributes: Map<String, String>,
     val quantity: Int,
     val amountMinor: Long,
     val currency: String,

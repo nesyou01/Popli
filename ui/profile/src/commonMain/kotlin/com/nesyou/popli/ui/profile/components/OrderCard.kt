@@ -26,20 +26,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.delivered_on
+import com.nesyou.popli.resources.delivery_updates_pending
 import com.nesyou.popli.resources.estimated_delivery
 import com.nesyou.popli.resources.ic_arrow_forward
 import com.nesyou.popli.resources.ic_check_circle
+import com.nesyou.popli.resources.ic_clock
 import com.nesyou.popli.resources.ic_package
 import com.nesyou.popli.resources.ic_shopping_bag
 import com.nesyou.popli.resources.ic_truck
+import com.nesyou.popli.resources.ic_x
 import com.nesyou.popli.resources.order_number
 import com.nesyou.popli.resources.order_total
 import com.nesyou.popli.resources.placed_on
 import com.nesyou.popli.resources.quantity_count
 import com.nesyou.popli.resources.sold_by
-import com.nesyou.popli.resources.status_delivered
-import com.nesyou.popli.resources.status_processing
-import com.nesyou.popli.resources.status_shipped
 import com.nesyou.popli.resources.view_details
 import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.AsyncImage
@@ -96,13 +96,15 @@ internal fun OrderCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = stringResource(Res.string.placed_on, order.placedDate),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
+                    if (order.placedDate != null) {
+                        Text(
+                            text = stringResource(Res.string.placed_on, order.placedDate),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
                 }
-                OrderStatusBadge(status = order.status)
+                OrderStatusBadge(status = order.status, label = order.statusLabel)
             }
             HorizontalDivider(color = colors.primary.copy(alpha = 0.04f))
             Row(
@@ -130,20 +132,24 @@ internal fun OrderCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = order.variant,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(Res.string.sold_by, order.seller),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (order.variant.isNotBlank()) {
+                        Text(
+                            text = order.variant,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (order.seller.isNotBlank()) {
+                        Text(
+                            text = stringResource(Res.string.sold_by, order.seller),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                         verticalAlignment = Alignment.Bottom,
@@ -223,7 +229,13 @@ private fun OrderDeliveryFooter(
             )
 
             Column(modifier = Modifier.weight(1f)) {
-                if (delivered) {
+                if (order.deliveryDate == null) {
+                    Text(
+                        text = if (order.status == OrderStatus.Cancelled) order.statusLabel else stringResource(Res.string.delivery_updates_pending),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                } else if (delivered) {
                     Text(
                         text = stringResource(Res.string.delivered_on, order.deliveryDate),
                         style = MaterialTheme.typography.bodySmall,
@@ -267,30 +279,33 @@ private fun OrderDeliveryFooter(
 }
 
 @Composable
-internal fun OrderStatusBadge(status: OrderStatus, modifier: Modifier = Modifier) {
+internal fun OrderStatusBadge(
+    status: OrderStatus,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
-    val label = when (status) {
-        OrderStatus.Processing -> Res.string.status_processing
-        OrderStatus.Shipped -> Res.string.status_shipped
-        OrderStatus.Delivered -> Res.string.status_delivered
-    }
     val icon = when (status) {
-        OrderStatus.Processing -> Res.drawable.ic_package
+        OrderStatus.PendingPayment -> Res.drawable.ic_clock
+        OrderStatus.Processing, OrderStatus.Unknown -> Res.drawable.ic_package
         OrderStatus.Shipped -> Res.drawable.ic_truck
         OrderStatus.Delivered -> Res.drawable.ic_check_circle
+        OrderStatus.Cancelled -> Res.drawable.ic_x
     }
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
         color = when (status) {
-            OrderStatus.Processing -> colors.surfaceContainer
+            OrderStatus.PendingPayment, OrderStatus.Processing, OrderStatus.Unknown -> colors.surfaceContainer
             OrderStatus.Shipped -> colors.primary.copy(alpha = 0.08f)
             OrderStatus.Delivered -> SuccessGreenContainer
+            OrderStatus.Cancelled -> colors.errorContainer
         },
         contentColor = when (status) {
-            OrderStatus.Processing -> colors.onSurfaceVariant
+            OrderStatus.PendingPayment, OrderStatus.Processing, OrderStatus.Unknown -> colors.onSurfaceVariant
             OrderStatus.Shipped -> colors.primary
             OrderStatus.Delivered -> SuccessGreen
+            OrderStatus.Cancelled -> colors.onErrorContainer
         },
     ) {
         Row(
@@ -301,9 +316,9 @@ internal fun OrderStatusBadge(status: OrderStatus, modifier: Modifier = Modifier
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(15.dp),
             )
-            Text(text = stringResource(label), style = MaterialTheme.typography.labelMedium)
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

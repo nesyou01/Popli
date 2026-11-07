@@ -2,26 +2,35 @@ package com.nesyou.popli.ui.profile.orders
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import com.nesyou.popli.domain.orders.models.OrdersFilter
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.active_count
+import com.nesyou.popli.resources.close
 import com.nesyou.popli.resources.completed_count
 import com.nesyou.popli.resources.my_orders
+import com.nesyou.popli.resources.order_number
+import com.nesyou.popli.resources.order_total
 import com.nesyou.popli.resources.saved_all_count
+import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
+import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
 import com.nesyou.popli.ui.profile.components.ItemFilterTabs
 import com.nesyou.popli.ui.profile.components.OrderCard
+import com.nesyou.popli.ui.profile.components.OrderCardSkeleton
+import com.nesyou.popli.ui.profile.components.OrderStatusBadge
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -39,14 +48,7 @@ class MyOrdersUiFactory : Ui.Factory {
 
 @Composable
 internal fun MyOrdersUi(state: MyOrdersState, modifier: Modifier = Modifier) {
-    val activeCount = state.orders.count { it.status != OrderStatus.Delivered }
-    val visibleOrders = state.orders.filter {
-        when (state.filter) {
-            OrdersFilter.All -> true
-            OrdersFilter.Active -> it.status != OrderStatus.Delivered
-            OrdersFilter.Completed -> it.status == OrderStatus.Delivered
-        }
-    }
+    val items = state.orders.collectAsLazyPagingItems()
 
     Scaffold(
         modifier = modifier,
@@ -60,27 +62,55 @@ internal fun MyOrdersUi(state: MyOrdersState, modifier: Modifier = Modifier) {
         Column(modifier = Modifier.padding(padding).padding(top = 10.dp).fillMaxSize()) {
             ItemFilterTabs(
                 labels = listOf(
-                    stringResource(Res.string.saved_all_count, state.orders.size),
-                    stringResource(Res.string.active_count, activeCount),
-                    stringResource(Res.string.completed_count, state.orders.size - activeCount),
+                    stringResource(Res.string.saved_all_count, state.counts.all),
+                    stringResource(Res.string.active_count, state.counts.active),
+                    stringResource(Res.string.completed_count, state.counts.completed),
                 ),
                 selectedFilter = state.filter.ordinal,
                 onFilterSelected = { state.eventSink(MyOrdersEvent.Filter(OrdersFilter.entries[it])) },
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
 
-            LazyColumn(
+            RefreshablePagerLazyColumn(
+                items = items,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                items(items = visibleOrders, key = { it.id }, contentType = { "order" }) { order ->
-                    OrderCard(
-                        order = order,
-                        onDetails = { state.eventSink(MyOrdersEvent.Details(order)) },
-                    )
-                }
-            }
+                skeleton = { OrderCardSkeleton() },
+                content = { pagingItems ->
+                    items(
+                        count = pagingItems.itemCount,
+                        key = pagingItems.itemKey { it.id },
+                        contentType = { "order" },
+                    ) { index ->
+                        pagingItems[index]?.let { order ->
+                            OrderCard(
+                                order = order.toSummary(),
+                                onDetails = { state.eventSink(MyOrdersEvent.Details(order)) },
+                            )
+                        }
+                    }
+                },
+            )
         }
+    }
+    state.selectedOrder?.let { order ->
+        val summary = order.toSummary()
+        AlertDialog(
+            onDismissRequest = { state.eventSink(MyOrdersEvent.Details(null)) },
+            title = { Text(stringResource(Res.string.order_number, summary.id)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OrderStatusBadge(status = summary.status, label = summary.statusLabel)
+                    Text(summary.title)
+                    if (summary.variant.isNotBlank()) Text(summary.variant)
+                    Text(stringResource(Res.string.order_total))
+                    Text(formatBid(minor = summary.totalMinor, currency = summary.currency))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { state.eventSink(MyOrdersEvent.Details(null)) }) {
+                    Text(stringResource(Res.string.close))
+                }
+            },
+        )
     }
 }

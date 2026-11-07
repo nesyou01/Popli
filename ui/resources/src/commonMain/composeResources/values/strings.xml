@@ -413,4 +413,5 @@ extraordinary.</string>
     <string name="delivered_on">Delivered on %1$s</string>
     <string name="view_details">View details</string>
     <string name="sample_order_notice">Sample order for preview. Delivery and payment details are demonstration data.</string>
+    <string name="delivery_updates_pending">Delivery updates will appear here</string>
 </resources>

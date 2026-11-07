@@ -22,5 +22,5 @@ internal data class OrdersMetaResponse(
     @SerialName("total")
     val total: Long,
     @SerialName("counts")
-    val counts: List<Long>,
+    val counts: OrderCountsResponse,
 )

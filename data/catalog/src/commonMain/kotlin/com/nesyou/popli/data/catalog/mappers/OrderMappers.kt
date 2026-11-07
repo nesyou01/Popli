@@ -11,7 +11,6 @@ import com.nesyou.popli.domain.orders.models.OrderCounts
 import com.nesyou.popli.domain.orders.models.OrdersPage
 
 internal fun OrdersResponse.toDomain(): OrdersPage {
-    require(meta.counts.size == 3) { "Expected all, active, and completed order counts" }
     return OrdersPage(
         page = Page(
             data = ImmutableList(data.map { it.toDomain() }),
@@ -21,9 +20,9 @@ internal fun OrdersResponse.toDomain(): OrdersPage {
             total = meta.total,
         ),
         counts = OrderCounts(
-            all = meta.counts[0],
-            active = meta.counts[1],
-            completed = meta.counts[2],
+            all = meta.counts.all,
+            active = meta.counts.active,
+            completed = meta.counts.completed,
         ),
     )
 }
@@ -34,7 +33,7 @@ internal fun OrderResponse.toDomain(): Order = Order(
     auctionId = auctionId,
     title = title,
     imageUrl = imageUrl,
-    attributes = attributes,
+    attributes = attributes.toMap(),
     quantity = quantity,
     amountMinor = amountMinor,
     currency = currency,

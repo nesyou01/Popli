@@ -17,7 +17,7 @@ internal data class OrderResponse(
     @SerialName("image_url")
     val imageUrl: String?,
     @SerialName("attributes")
-    val attributes: String,
+    val attributes: Map<String, String>,
     @SerialName("quantity")
     val quantity: Int,
     @SerialName("amount_minor")
