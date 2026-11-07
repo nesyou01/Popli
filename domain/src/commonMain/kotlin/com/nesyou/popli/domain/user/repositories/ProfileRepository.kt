@@ -2,6 +2,8 @@ package com.nesyou.popli.domain.user.repositories
 
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
+import com.nesyou.popli.domain.user.models.BidsFilter
+import com.nesyou.popli.domain.user.models.BidsPage
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
@@ -13,7 +15,11 @@ interface ProfileRepository {
 
     suspend fun getListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
 
-    suspend fun getBids(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
+    suspend fun getBids(
+        page: Int = 1,
+        perPage: Int = 20,
+        filter: BidsFilter = BidsFilter.All,
+    ): BidsPage
 
     suspend fun getSoldListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
 

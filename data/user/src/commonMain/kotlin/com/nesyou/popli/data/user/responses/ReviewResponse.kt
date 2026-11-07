@@ -1,5 +1,6 @@
 package com.nesyou.popli.data.user.responses
 
+import com.nesyou.popli.data.core.responses.PublicUserResponse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

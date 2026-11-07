@@ -1,4 +1,4 @@
-package com.nesyou.popli.data.user.responses
+package com.nesyou.popli.data.core.responses
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -13,4 +13,6 @@ data class PublicUserResponse(
     val username: String? = null,
     @SerialName("avatar_url")
     val avatarUrl: String? = null,
+    @SerialName("item_count")
+    val itemCount: Long? = null,
 )

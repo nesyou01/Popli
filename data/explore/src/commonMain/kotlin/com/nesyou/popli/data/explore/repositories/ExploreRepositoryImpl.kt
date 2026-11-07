@@ -1,5 +1,6 @@
 package com.nesyou.popli.data.explore.repositories
 
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
@@ -8,7 +9,6 @@ import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.explore.mappers.toDomain
 import com.nesyou.popli.data.explore.responses.ExploreResponse
 import com.nesyou.popli.data.home.mappers.toDomain
-import com.nesyou.popli.data.home.responses.AuctionCardResponse
 import com.nesyou.popli.data.home.responses.SellerResponse
 import com.nesyou.popli.data.home.sources.CategoryDataSource
 import com.nesyou.popli.domain.explore.models.Explore
@@ -47,13 +47,13 @@ class ExploreRepositoryImpl(
 
     override suspend fun getNewArrivals(categoryId: Long?, page: Int): Page<Auction> =
         withContext(appDispatchers.io) {
-            val body = getResponse<PageResponse<AuctionCardResponse>>(
+            val body = getResponse<PageResponse<AuctionSummaryResponse>>(
                 path = "explore/new-arrivals",
                 categoryId = categoryId,
                 page = page,
             )
 
-            body.toDomain(AuctionCardResponse::toDomain)
+            body.toDomain(AuctionSummaryResponse::toDomain)
         }
 
     override suspend fun getTopSellers(categoryId: Long?, page: Int): Page<Seller> =

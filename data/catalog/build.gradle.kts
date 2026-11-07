@@ -27,7 +27,6 @@ kotlin {
 
                 api(libs.paging.common)
 
-                implementation(projects.data.user)
 
                 implementation(libs.ktor.client.core)
 

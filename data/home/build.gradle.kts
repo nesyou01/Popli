@@ -15,6 +15,7 @@ kotlin {
         commonTest.dependencies { implementation(kotlin("test")) }
         commonMain {
             dependencies {
+                implementation(projects.data.catalog)
                 api(projects.data.core)
                 api(projects.domain)
 

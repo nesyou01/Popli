@@ -2,7 +2,7 @@ package com.nesyou.popli.data.catalog.mappers
 
 import com.nesyou.popli.data.catalog.responses.ProductImageResponse
 import com.nesyou.popli.data.catalog.responses.ProductSellerResponse
-import com.nesyou.popli.data.user.responses.PublicUserResponse
+import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.domain.catalog.models.ProductImage
 import com.nesyou.popli.domain.catalog.models.ProductSeller
 import com.nesyou.popli.domain.user.models.PublicUser

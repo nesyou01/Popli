@@ -6,7 +6,7 @@ import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
 import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.home.mappers.toDomain
-import com.nesyou.popli.data.home.responses.AuctionCardResponse
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.home.responses.HomeFeedCardResponse
 import com.nesyou.popli.data.home.responses.HomeResponse
 import com.nesyou.popli.data.home.sources.CategoryDataSource
@@ -49,7 +49,7 @@ class HomeRepositoryImpl(
         perPage: Int,
     ): Page<Auction> =
         withContext(appDispatchers.io) {
-            val response = httpClient.getBody<PageResponse<AuctionCardResponse>>(
+            val response = httpClient.getBody<PageResponse<AuctionSummaryResponse>>(
                 urlString = "home/auctions",
                 page = page,
                 perPage = perPage,
@@ -65,7 +65,7 @@ class HomeRepositoryImpl(
                 filters.sort?.let { parameter(key = "sort", value = it.value) }
             }
 
-            response.toDomain(AuctionCardResponse::toDomain)
+            response.toDomain(AuctionSummaryResponse::toDomain)
         }
 
     override suspend fun getHomeFeed(page: Int, perPage: Int): Page<HomeFeedItem> =

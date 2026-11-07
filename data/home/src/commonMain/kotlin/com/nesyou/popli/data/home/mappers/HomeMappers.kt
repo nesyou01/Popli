@@ -1,6 +1,6 @@
 package com.nesyou.popli.data.home.mappers
 
-import com.nesyou.popli.data.home.responses.AuctionCardResponse
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.home.responses.CategoryResponse
 import com.nesyou.popli.data.home.responses.HomeResponse
 import com.nesyou.popli.data.home.responses.SellerResponse
@@ -10,16 +10,21 @@ import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.ImmutableList
 
-fun AuctionCardResponse.toDomain(): Auction = Auction(
+fun AuctionSummaryResponse.toDomain(): Auction = Auction(
     id = id,
     title = title,
     imageUrl = imageUrl,
     currentBidMinor = currentBidMinor,
     currency = currency,
     bidCount = bidCount,
-    endsAt = endsAt,
+    endsAt = requireNotNull(endsAt),
     isFavorited = isFavorited,
-    seller = seller.toDomain(),
+    seller = Seller(
+        id = seller.id,
+        username = seller.username.orEmpty(),
+        avatarUrl = seller.avatarUrl.orEmpty(),
+        itemCount = seller.itemCount,
+    ),
 )
 
 fun CategoryResponse.toDomain(): Category = Category(

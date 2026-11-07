@@ -1,9 +1,9 @@
 package com.nesyou.popli.data.user.mappers
 
-import com.nesyou.popli.data.user.responses.ProfileListingResponse
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
+import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
 import com.nesyou.popli.data.user.responses.ProfileResponse
-import com.nesyou.popli.data.user.responses.PublicUserResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
 import com.nesyou.popli.data.user.responses.UserResponse
 import com.nesyou.popli.domain.user.models.Profile
@@ -31,18 +31,18 @@ internal fun PublicUserResponse.toDomain(): PublicUser = PublicUser(
     avatarUrl = avatarUrl,
 )
 
-internal fun ProfileListingResponse.toDomain(): ProfileListing = ProfileListing(
+internal fun AuctionSummaryResponse.toDomain(): ProfileListing = ProfileListing(
     id = id,
-    productId = productId,
+    productId = requireNotNull(productId),
     title = title,
     imageUrl = imageUrl,
     currentBidMinor = currentBidMinor,
     currency = currency,
-    status = status,
+    status = requireNotNull(status),
     startsAt = startsAt,
     endsAt = endsAt,
-    viewCount = viewCount,
-    favoriteCount = favoriteCount,
+    viewCount = requireNotNull(viewCount),
+    favoriteCount = requireNotNull(favoriteCount),
     bidCount = bidCount,
     isFavorited = isFavorited,
     myBidMinor = myBidMinor,

@@ -1,24 +1,27 @@
 package com.nesyou.popli.data.user.repositories.impl
 
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.mappers.toDomain
 import com.nesyou.popli.data.user.mappers.toUserResponse
 import com.nesyou.popli.data.user.requests.ChangePasswordRequest
 import com.nesyou.popli.data.user.requests.UpdateProfileRequest
+import com.nesyou.popli.data.user.responses.BidsResponse
 import com.nesyou.popli.data.user.responses.CollectionResponse
-import com.nesyou.popli.data.user.responses.ProfileListingResponse
 import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
-import com.nesyou.popli.data.user.responses.PublicUserResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
 import com.nesyou.popli.data.user.responses.UpdatedUserResponse
 import com.nesyou.popli.data.user.responses.UserResponse
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
+import com.nesyou.popli.domain.user.models.BidsFilter
+import com.nesyou.popli.domain.user.models.BidsPage
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
@@ -59,32 +62,32 @@ class ProfileRepositoryImpl(
 
     override suspend fun getListings(page: Int, perPage: Int): Page<ProfileListing> =
         withContext(appDispatchers.io) {
-            val response = getCollection<PageResponse<ProfileListingResponse>>(
+            val response = getCollection<PageResponse<AuctionSummaryResponse>>(
                 path = "profile/listings",
                 page = page,
                 perPage = perPage,
             )
-            response.toDomain(ProfileListingResponse::toDomain)
+            response.toDomain(AuctionSummaryResponse::toDomain)
         }
 
-    override suspend fun getBids(page: Int, perPage: Int): Page<ProfileListing> =
+    override suspend fun getBids(page: Int, perPage: Int, filter: BidsFilter): BidsPage =
         withContext(appDispatchers.io) {
-            val response = getCollection<PageResponse<ProfileListingResponse>>(
-                path = "profile/bids",
-                page = page,
-                perPage = perPage,
-            )
-            response.toDomain(ProfileListingResponse::toDomain)
+            val response = httpClient.getBody<BidsResponse>("profile/bids") {
+                parameter(key = "page", value = page)
+                parameter(key = "per_page", value = perPage)
+                parameter(key = "status", value = filter.value)
+            }
+            response.toDomain()
         }
 
     override suspend fun getSoldListings(page: Int, perPage: Int): Page<ProfileListing> =
         withContext(appDispatchers.io) {
-            val response = getCollection<PageResponse<ProfileListingResponse>>(
+            val response = getCollection<PageResponse<AuctionSummaryResponse>>(
                 path = "profile/sold",
                 page = page,
                 perPage = perPage,
             )
-            response.toDomain(ProfileListingResponse::toDomain)
+            response.toDomain(AuctionSummaryResponse::toDomain)
         }
 
     override suspend fun getReviews(page: Int, perPage: Int): ImmutableList<Review> =
