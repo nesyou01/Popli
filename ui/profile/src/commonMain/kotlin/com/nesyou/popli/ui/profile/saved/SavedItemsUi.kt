@@ -7,7 +7,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -17,7 +16,6 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.saved_items
 import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
 import com.nesyou.popli.ui.core.components.BackIconButton
-import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
 import com.nesyou.popli.ui.profile.components.ListingSummaryCard
 import com.nesyou.popli.ui.profile.components.SavedItemSkeleton
@@ -42,13 +40,6 @@ internal fun SavedItemsUi(
     state: SavedItemsState,
     modifier: Modifier = Modifier,
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
-    LaunchedEffect(state.error) {
-        state.error?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            state.eventSink(SavedItemsEvent.DismissError)
-        }
-    }
     val items = state.items.collectAsLazyPagingItems()
 
     Scaffold(

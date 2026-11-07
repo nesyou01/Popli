@@ -69,3 +69,6 @@ data object CartScreen : AppScreen
 
 @Serializable
 data object MyBidsScreen : AppScreen
+
+@Serializable
+data object MyOrdersScreen : AppScreen

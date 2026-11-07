@@ -16,6 +16,9 @@ val LiveRed = Color(0xFFF23B3B)
 val LiveRedContainer = Color(0xFFFFE3E3)
 val EndsInRed = Color(0xFFF25C54)
 
+val SuccessGreen = Color(0xFF008A13)
+val SuccessGreenContainer = Color(0xFFE0FAE7)
+
 val Ink = Color(0xFF0F1224)
 val Slate = Color(0xFF6B7280)
 val Mist = Color(0xFF9CA3AF)
