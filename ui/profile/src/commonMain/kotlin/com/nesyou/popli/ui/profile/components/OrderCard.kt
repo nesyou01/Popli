@@ -154,7 +154,9 @@ internal fun OrderCard(
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium
                         )
+
                         VerticalDivider(
                             modifier = Modifier.height(24.dp),
                             color = colors.primary.copy(alpha = 0.12f),
