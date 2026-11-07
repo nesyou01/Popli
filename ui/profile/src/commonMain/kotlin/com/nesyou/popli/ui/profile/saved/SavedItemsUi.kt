@@ -19,7 +19,7 @@ import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.core.components.LocalSnackbarHostState
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
-import com.nesyou.popli.ui.profile.components.SavedItemCard
+import com.nesyou.popli.ui.profile.components.ListingSummaryCard
 import com.nesyou.popli.ui.profile.components.SavedItemSkeleton
 import com.nesyou.popli.ui.profile.components.SavedItemsTabs
 import com.slack.circuit.runtime.CircuitContext
@@ -88,7 +88,7 @@ internal fun SavedItemsUi(
                         contentType = { "favorite" },
                     ) { index ->
                         items[index]?.let { item ->
-                            SavedItemCard(
+                            ListingSummaryCard(
                                 item = item,
                                 isRemoving = item.savedKey in state.removing,
                                 onRemove = { state.eventSink(SavedItemsEvent.Remove(item)) },

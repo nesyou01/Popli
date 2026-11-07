@@ -42,6 +42,23 @@ internal fun SavedItemsTabs(
         stringResource(Res.string.saved_products_count, productCount),
     )
 
+    ItemFilterTabs(
+        labels = labels,
+        selectedFilter = selectedFilter,
+        onFilterSelected = onFilterSelected,
+        modifier = modifier,
+        icons = listOf(null, Res.drawable.ic_gavel, Res.drawable.ic_cart),
+    )
+}
+
+@Composable
+internal fun ItemFilterTabs(
+    labels: List<String>,
+    selectedFilter: Int,
+    onFilterSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    icons: List<org.jetbrains.compose.resources.DrawableResource?> = emptyList(),
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -73,9 +90,9 @@ internal fun SavedItemsTabs(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (index != 0) {
+                    icons.getOrNull(index)?.let { icon ->
                         Icon(
-                            painter = painterResource(if (index == 1) Res.drawable.ic_gavel else Res.drawable.ic_cart),
+                            painter = painterResource(icon),
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                         )

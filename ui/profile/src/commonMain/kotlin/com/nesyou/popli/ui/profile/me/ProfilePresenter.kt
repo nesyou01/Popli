@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile
+package com.nesyou.popli.ui.profile.me
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
+import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -49,12 +50,13 @@ class ProfilePresenter(
             hasProfileError = profileError,
         ) { event ->
             when (event) {
+                ProfileEvent.MyBids -> navigator.goTo(MyBidsScreen)
                 ProfileEvent.SavedItems -> { navigator.goTo(SavedItemsScreen) }
                 ProfileEvent.RetryProfile -> if (!profileLoading) profileAttempt++
                 ProfileEvent.EditProfile,
                 ProfileEvent.MyReviews,
                 ProfileEvent.MyOrders,
-                ProfileEvent.MyBids,
+
 
                 ProfileEvent.ReturnsDisputes,
                 ProfileEvent.Addresses,

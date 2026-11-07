@@ -396,4 +396,7 @@ extraordinary.</string>
     <string name="demo_checkout_description">This cart uses sample products. Checkout is not connected yet.</string>
     <string name="free_shipping_description">Eligible items in this demo cart ship for free. Delivery options will appear at checkout.</string>
     <string name="for_you">For You</string>
+    <string name="bids_active_count">Active (%1$d)</string>
+    <string name="bids_ended_count">Ended (%1$d)</string>
+    <string name="bids_demo_details">Your bid: %1$s. This is a demo auction with sample data.</string>
 </resources>

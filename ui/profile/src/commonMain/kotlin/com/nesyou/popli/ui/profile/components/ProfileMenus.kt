@@ -40,7 +40,7 @@ import com.nesyou.popli.resources.returns_disputes
 import com.nesyou.popli.resources.saved_items
 import com.nesyou.popli.resources.terms_policies
 import com.nesyou.popli.ui.common.components.IconLabel
-import com.nesyou.popli.ui.profile.ProfileEvent
+import com.nesyou.popli.ui.profile.me.ProfileEvent
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

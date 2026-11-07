@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile
+package com.nesyou.popli.ui.profile.me
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -60,9 +60,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SavedItemCard(
+internal fun ListingSummaryCard(
     item: Favorite,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
     onAction: () -> Unit,
     isRemoving: Boolean,
     modifier: Modifier = Modifier,
@@ -75,8 +75,10 @@ internal fun SavedItemCard(
         item.isEndingSoon -> 2
         else -> 3
     }
-    val price = item.priceMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }.orEmpty()
-    val bid = auction?.myBidMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }.orEmpty()
+    val price =
+        item.priceMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }.orEmpty()
+    val bid = auction?.myBidMinor?.let { formatBid(minor = it, currency = item.currency.orEmpty()) }
+        .orEmpty()
     val endsIn = if (isAuction) remainingTime(endsAt = auction?.endsAt.orEmpty()) else null
     val colors = MaterialTheme.colorScheme
 
@@ -105,21 +107,23 @@ internal fun SavedItemCard(
                         contentScale = ContentScale.Fit,
                     )
 
-                    Surface(
-                        onClick = onRemove,
-                        enabled = !isRemoving,
-                        modifier = Modifier.padding(6.dp).size(26.dp),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        color = colors.surface,
-                        shadowElevation = 3.dp,
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_heart_filled),
-                                contentDescription = stringResource(Res.string.saved_remove),
-                                tint = colors.error,
-                                modifier = Modifier.size(15.dp)
-                            )
+                    if (onRemove != null) {
+                        Surface(
+                            onClick = onRemove,
+                            enabled = !isRemoving,
+                            modifier = Modifier.padding(6.dp).size(26.dp),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            color = colors.surface,
+                            shadowElevation = 3.dp,
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_heart_filled),
+                                    contentDescription = stringResource(Res.string.saved_remove),
+                                    tint = colors.error,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -166,7 +170,8 @@ internal fun SavedItemCard(
                         auction?.bidStatus == "lost" -> Res.string.saved_lost
                         auction?.status == "cancelled" -> Res.string.saved_unavailable
                         auction?.status == "sold" || auction?.status == "unsold" ||
-                            auction?.bidStatus == "ended" -> Res.string.saved_ended
+                                auction?.bidStatus == "ended" -> Res.string.saved_ended
+
                         status == 0 -> Res.string.saved_winning
                         status == 1 -> Res.string.saved_outbid
                         status == 2 -> Res.string.saved_ending_soon
