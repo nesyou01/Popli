@@ -27,7 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.favorites.models.Favorite
+import com.nesyou.popli.domain.favorites.models.FavoriteAuction
+import com.nesyou.popli.domain.favorites.models.FavoriteOffer
 import com.nesyou.popli.domain.favorites.models.FavoriteType
+import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_arrow_forward
 import com.nesyou.popli.resources.ic_arrow_up
@@ -67,7 +70,87 @@ internal fun ListingSummaryCard(
     isRemoving: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val isAuction = item.type == FavoriteType.Auction
+    ListingSummaryCardContent(
+        item = ListingSummary(
+            title = item.title,
+            imageUrl = item.imageUrl,
+            attributes = item.attributes,
+            conditionLabel = item.conditionLabel,
+            priceMinor = item.priceMinor,
+            currency = item.currency,
+            isAuction = item.type == FavoriteType.Auction,
+            isEndingSoon = item.isEndingSoon,
+            canView = item.canView,
+            auction = item.auction,
+            offer = item.offer,
+        ),
+        onRemove = onRemove,
+        onAction = onAction,
+        isRemoving = isRemoving,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ListingSummaryCard(
+    item: ProfileListing,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ListingSummaryCardContent(
+        item = ListingSummary(
+            title = item.title,
+            imageUrl = item.imageUrl,
+            attributes = emptyMap(),
+            conditionLabel = null,
+            priceMinor = item.currentBidMinor,
+            currency = item.currency,
+            isAuction = true,
+            isEndingSoon = false,
+            canView = true,
+            auction = FavoriteAuction(
+                id = item.id,
+                status = item.status,
+                startsAt = item.startsAt,
+                endsAt = item.endsAt,
+                currentBidMinor = item.currentBidMinor,
+                bidCount = item.bidCount,
+                myBidMinor = item.myBidMinor,
+                bidStatus = item.bidStatus,
+                canBid = false,
+            ),
+            offer = null,
+        ),
+        onRemove = null,
+        onAction = onAction,
+        isRemoving = false,
+        modifier = modifier,
+    )
+}
+
+private data class ListingSummary(
+    val title: String,
+    val imageUrl: String?,
+    val attributes: Map<String, String>,
+    val conditionLabel: String?,
+    val priceMinor: Long?,
+    val currency: String?,
+    val isAuction: Boolean,
+    val isEndingSoon: Boolean,
+    val canView: Boolean,
+    val auction: FavoriteAuction?,
+    val offer: FavoriteOffer?,
+)
+
+@Composable
+private fun ListingSummaryCardContent(
+    item: ListingSummary,
+    onRemove: (() -> Unit)?,
+    onAction: () -> Unit,
+    isRemoving: Boolean,
+    modifier: Modifier,
+) {
+    val isAuction = item.isAuction
     val auction = item.auction
     val status = when {
         auction?.bidStatus == "winning" -> 0
@@ -144,21 +227,25 @@ internal fun ListingSummaryCard(
                     fontWeight = FontWeight.Bold
                 )
 
-                Text(
-                    text = item.attributes.values.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    fontWeight = FontWeight.Medium
-                )
+                if (item.attributes.isNotEmpty()) {
+                    Text(
+                        text = item.attributes.values.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
 
-                Text(
-                    text = item.conditionLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    fontWeight = FontWeight.Medium
-                )
+                item.conditionLabel?.let { conditionLabel ->
+                    Text(
+                        text = conditionLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
 
                 Spacer(Modifier.height(5.dp))
 
