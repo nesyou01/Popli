@@ -24,6 +24,7 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_down
 import com.nesyou.popli.ui.core.components.AppDropdownMenu
 import com.nesyou.popli.ui.core.components.AppDropdownMenuItem
+import com.nesyou.popli.ui.core.components.AppFieldLabel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -41,7 +42,7 @@ internal fun SellDropdown(
     var expanded by remember { mutableStateOf(false) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = stringResource(label) + " *", style = MaterialTheme.typography.labelLarge)
+        AppFieldLabel(text = stringResource(label))
 
         Box {
             OutlinedCard(onClick = { expanded = true }, shape = MaterialTheme.shapes.small) {
@@ -99,7 +100,7 @@ internal fun <T> SellDropdownOptions(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
+        AppFieldLabel(text = label, required = false)
         Box {
             OutlinedCard(onClick = { expanded = true }, shape = MaterialTheme.shapes.small) {
                 Row(

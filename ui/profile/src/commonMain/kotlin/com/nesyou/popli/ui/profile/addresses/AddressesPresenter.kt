@@ -1,6 +1,7 @@
 package com.nesyou.popli.ui.profile.addresses
 
 import androidx.compose.runtime.Composable
+import com.nesyou.popli.ui.navigation.AddAddressScreen
 import com.nesyou.popli.ui.navigation.AddressesScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -17,7 +18,7 @@ class AddressesPresenter(
     override fun present(): AddressesState = AddressesState { event ->
         when (event) {
             AddressesEvent.Back -> navigator.pop()
-            AddressesEvent.Add -> Unit
+            AddressesEvent.Add -> navigator.goTo(AddAddressScreen)
             is AddressesEvent.More -> Unit
         }
     }

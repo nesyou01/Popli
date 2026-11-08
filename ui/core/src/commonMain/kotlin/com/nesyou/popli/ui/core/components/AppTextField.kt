@@ -30,23 +30,30 @@ fun AppTextField(
     isError: Boolean = false,
     limit: Int? = null,
     multiline: Boolean = false,
+    withHeight: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     supportingContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = stringResource(label) + " *",
-            style = MaterialTheme.typography.labelLarge,
+        AppFieldLabel(
+            text = stringResource(label),
         )
 
         OutlinedTextField(
             state = state,
-            placeholder = { Text(stringResource(hint)) },
+            placeholder = {
+                Text(stringResource(hint))
+            },
             isError = isError,
+            leadingIcon = leadingIcon,
+            contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(
+                start = 0.0.dp
+            ),
             inputTransformation = limit?.let { InputTransformation.maxLength(it) },
             modifier = Modifier.fillMaxWidth()
-                .then(if (multiline) Modifier.height(112.dp) else Modifier),
+                .then(if (multiline && withHeight) Modifier.height(112.dp) else Modifier),
             lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.small,
             keyboardOptions = keyboardOptions,

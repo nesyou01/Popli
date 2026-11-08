@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,9 +26,9 @@ import com.nesyou.popli.resources.empty_addresses_illustration
 import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.ui.common.components.EmptyState
 import com.nesyou.popli.ui.core.components.AppButton
-import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.AddressesScreen
 import com.nesyou.popli.ui.profile.components.AddressCard
+import com.nesyou.popli.ui.profile.components.AddressesTopBar
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -51,9 +50,9 @@ internal fun AddressesUi(state: AddressesState, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.addresses)) },
-                navigationIcon = { BackIconButton(onClick = { state.eventSink(AddressesEvent.Back) }) },
+            AddressesTopBar(
+                title = stringResource(Res.string.addresses),
+                onBack = { state.eventSink(AddressesEvent.Back) },
             )
         },
         bottomBar = {

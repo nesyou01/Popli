@@ -420,4 +420,27 @@ extraordinary.</string>
     <string name="add_new_address">Add new address</string>
     <string name="addresses_empty">No addresses yet</string>
     <string name="addresses_empty_description">Add your first delivery address so your next order knows where to go.</string>
+    <string name="full_name">Full name</string>
+    <string name="full_name_hint">Your full name</string>
+    <string name="phone_number">Phone number</string>
+    <string name="phone_number_hint">+212 6 12 34 56 78</string>
+    <string name="address">Address</string>
+    <string name="address_hint">Street, building, apartment</string>
+    <string name="city">City</string>
+    <string name="city_hint">Agadir</string>
+    <string name="postal_code">Postal code</string>
+    <string name="postal_code_hint">80000</string>
+    <string name="country">Country</string>
+    <string name="france">France</string>
+    <string name="spain">Spain</string>
+    <string name="address_label">Address label</string>
+    <string name="address_on_map">Address on map</string>
+    <string name="address_on_map_description">Pick your location on the map for more accurate delivery</string>
+    <string name="open_map">Open map</string>
+    <string name="set_default_address">Set as default address</string>
+    <string name="default_address_description">This will be used for faster checkout</string>
+    <string name="save_address">Save address</string>
+    <string name="family">Family</string>
+    <string name="friends">Friends</string>
+    <string name="vacation">Vacation</string>
 </resources>
