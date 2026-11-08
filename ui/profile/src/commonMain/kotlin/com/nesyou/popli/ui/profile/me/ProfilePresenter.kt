@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
+import com.nesyou.popli.ui.navigation.AddressesScreen
 import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
@@ -51,6 +52,7 @@ class ProfilePresenter(
             hasProfileError = profileError,
         ) { event ->
             when (event) {
+                ProfileEvent.Addresses -> navigator.goTo(AddressesScreen)
                 ProfileEvent.MyOrders -> navigator.goTo(MyOrdersScreen)
                 ProfileEvent.MyBids -> navigator.goTo(MyBidsScreen)
                 ProfileEvent.SavedItems -> { navigator.goTo(SavedItemsScreen) }
@@ -61,7 +63,7 @@ class ProfilePresenter(
 
 
                 ProfileEvent.ReturnsDisputes,
-                ProfileEvent.Addresses,
+
                 ProfileEvent.PaymentsPayouts,
                 ProfileEvent.HelpSupport,
                 ProfileEvent.TermsPolicies,

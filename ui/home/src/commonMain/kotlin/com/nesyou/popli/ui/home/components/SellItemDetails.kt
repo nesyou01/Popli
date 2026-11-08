@@ -22,6 +22,7 @@ import com.nesyou.popli.resources.new_label
 import com.nesyou.popli.resources.select_condition
 import com.nesyou.popli.resources.used
 import com.nesyou.popli.ui.common.components.FieldError
+import com.nesyou.popli.ui.core.components.AppTextField
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.sell.SellEvent
 import com.nesyou.popli.ui.home.sell.SellState
@@ -45,19 +46,25 @@ internal fun ColumnScope.SellItemDetails(state: SellState, onAddPhoto: () -> Uni
         validationResult = state.validation.result(field = SellInput.Photos)
     )
 
-    SellField(
+    AppTextField(
         label = Res.string.item_title,
         state = state.textFields.title,
         hint = Res.string.item_title_hint,
-        validationResult = state.validation.result(field = SellInput.Title),
+        isError = state.validation.result(field = SellInput.Title)?.isValid == false,
+        supportingContent = {
+            FieldError(validationResult = state.validation.result(field = SellInput.Title))
+        },
         limit = 80,
     )
 
-    SellField(
+    AppTextField(
         label = Res.string.description,
         state = state.textFields.description,
         hint = Res.string.description_hint,
-        validationResult = state.validation.result(field = SellInput.Description),
+        isError = state.validation.result(field = SellInput.Description)?.isValid == false,
+        supportingContent = {
+            FieldError(validationResult = state.validation.result(field = SellInput.Description))
+        },
         limit = 500,
         multiline = true,
     )

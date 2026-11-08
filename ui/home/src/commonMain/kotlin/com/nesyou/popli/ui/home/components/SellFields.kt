@@ -5,19 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,77 +19,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_down
-import com.nesyou.popli.resources.kilograms
-import com.nesyou.popli.resources.mad
-import com.nesyou.popli.ui.common.components.FieldError
-import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.core.components.AppDropdownMenu
 import com.nesyou.popli.ui.core.components.AppDropdownMenuItem
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun SellField(
-    label: StringResource,
-    state: TextFieldState,
-    hint: StringResource,
-    validationResult: ValidationResult? = null,
-    limit: Int? = null,
-    multiline: Boolean = false,
-    money: Boolean = false,
-    unit: StringResource? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = stringResource(label) + " *",
-            style = MaterialTheme.typography.labelLarge
-        )
-
-        OutlinedTextField(
-            state = state,
-            placeholder = { Text(stringResource(hint)) },
-            isError = validationResult?.isValid == false,
-            inputTransformation = limit?.let { InputTransformation.maxLength(it) },
-            modifier =
-                Modifier.fillMaxWidth()
-                    .then(if (multiline) Modifier.height(112.dp) else Modifier),
-            lineLimits = if (multiline) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
-            shape = MaterialTheme.shapes.small,
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType =
-                        if (money || unit == Res.string.kilograms) KeyboardType.Decimal
-                        else KeyboardType.Text
-                ),
-            trailingIcon =
-                if (limit != null || money || unit != null) {
-                    {
-                        Text(
-                            text =
-                                if (unit != null) stringResource(unit)
-                                else if (money) stringResource(Res.string.mad)
-                                else "${state.text.length}/$limit",
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else null,
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                ),
-        )
-
-        FieldError(validationResult = validationResult)
-    }
-}
 
 @Composable
 internal fun SellDropdown(

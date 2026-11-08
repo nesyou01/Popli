@@ -72,3 +72,6 @@ data object MyBidsScreen : AppScreen
 
 @Serializable
 data object MyOrdersScreen : AppScreen
+
+@Serializable
+data object AddressesScreen : AppScreen
