@@ -1,5 +1,6 @@
 package com.nesyou.popli.domain.explore.models
 
+import com.nesyou.popli.domain.banners.models.Banner
 import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Seller
@@ -13,4 +14,5 @@ data class Explore(
     val unreadNotificationCount: Long,
     val cartItemCount: Long,
     val serverTime: String?,
+    val banners: ImmutableList<Banner> = ImmutableList(),
 )

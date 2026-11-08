@@ -14,6 +14,7 @@ import com.nesyou.popli.resources.trending_auctions
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.common.components.DiscoveryHero
 import com.nesyou.popli.ui.common.components.ErrorState
+import com.nesyou.popli.ui.common.utils.rememberBannerOpener
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.explore.components.ListingSection
 import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
@@ -34,6 +35,7 @@ class ExploreUiFactory : Ui.Factory {
 
 @Composable
 fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
+    val openBanner = rememberBannerOpener()
     val data = state.data
 
     Surface(
@@ -69,8 +71,10 @@ fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
                     )
                 }
 
-                item(key = "banner", contentType = "banner") {
-                    DiscoveryHero()
+                if (data.banners.isNotEmpty()) {
+                    item(key = "banners", contentType = "banners") {
+                        DiscoveryHero(banners = data.banners, onBannerClick = openBanner)
+                    }
                 }
 
                 if (data.trendingAuctions.isNotEmpty()) {

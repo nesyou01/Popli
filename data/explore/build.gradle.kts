@@ -8,9 +8,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.nesyou.popli.data.explore"
+        withHostTest {}
     }
 
     sourceSets {
+        commonTest.dependencies { implementation(kotlin("test")) }
         commonMain {
             dependencies {
                 implementation(projects.data.catalog)

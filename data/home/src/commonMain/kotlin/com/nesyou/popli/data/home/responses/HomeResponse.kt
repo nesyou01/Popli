@@ -10,4 +10,5 @@ data class HomeResponse(
     val auctionsForYou: List<AuctionSummaryResponse>,
     @SerialName("ending_soon")
     val endingSoon: List<AuctionSummaryResponse>,
+    val banners: List<BannerResponse> = emptyList(),
 )

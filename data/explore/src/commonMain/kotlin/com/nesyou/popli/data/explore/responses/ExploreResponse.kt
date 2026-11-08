@@ -1,6 +1,7 @@
 package com.nesyou.popli.data.explore.responses
 
 import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
+import com.nesyou.popli.data.home.responses.BannerResponse
 import com.nesyou.popli.data.home.responses.SellerResponse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,4 +20,5 @@ data class ExploreResponse(
     val cartItemCount: Long,
     @SerialName("server_time")
     val serverTime: String?,
+    val banners: List<BannerResponse> = emptyList(),
 )
