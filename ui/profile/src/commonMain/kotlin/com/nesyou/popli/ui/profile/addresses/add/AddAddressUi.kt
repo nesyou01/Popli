@@ -68,9 +68,9 @@ internal fun AddAddressUi(state: AddAddressState, modifier: Modifier = Modifier)
     Scaffold(
         modifier = modifier,
         topBar = {
-            AddressesTopBar(
-                title = stringResource(Res.string.add_new_address),
-                onBack = { state.eventSink(AddAddressEvent.Back) },
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(Res.string.add_new_address)) },
+                navigationIcon = { BackIconButton(onClick = { state.eventSink(AddAddressEvent.Back) }) },
             )
         },
     ) { padding ->
@@ -153,10 +153,3 @@ private fun AddressFieldIcon(icon: DrawableResource) {
     )
 }
 
-@Composable
-private fun AddressesTopBar(title: String, onBack: () -> Unit) {
-    CenterAlignedTopAppBar(
-        title = { Text(title) },
-        navigationIcon = { BackIconButton(onClick = onBack) },
-    )
-}
