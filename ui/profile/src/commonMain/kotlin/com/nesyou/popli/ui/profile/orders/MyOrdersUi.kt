@@ -25,6 +25,7 @@ import com.nesyou.popli.resources.order_total
 import com.nesyou.popli.resources.saved_all_count
 import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
 import com.nesyou.popli.ui.common.components.formatBid
+import com.nesyou.popli.ui.core.components.AppTab
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
 import com.nesyou.popli.ui.profile.components.ItemFilterTabs
@@ -60,16 +61,26 @@ internal fun MyOrdersUi(state: MyOrdersState, modifier: Modifier = Modifier) {
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(top = 10.dp).fillMaxSize()) {
-            ItemFilterTabs(
-                labels = listOf(
-                    stringResource(Res.string.saved_all_count, state.counts.all),
-                    stringResource(Res.string.active_count, state.counts.active),
-                    stringResource(Res.string.completed_count, state.counts.completed),
-                ),
-                selectedFilter = state.filter.ordinal,
-                onFilterSelected = { state.eventSink(MyOrdersEvent.Filter(OrdersFilter.entries[it])) },
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            ItemFilterTabs(modifier = Modifier.padding(horizontal = 16.dp)) {
+                AppTab(
+                    label = stringResource(Res.string.saved_all_count, state.counts.all),
+                    selected = state.filter == OrdersFilter.All,
+                    onClick = { state.eventSink(MyOrdersEvent.Filter(OrdersFilter.All)) },
+                    modifier = Modifier.weight(1f),
+                )
+                AppTab(
+                    label = stringResource(Res.string.active_count, state.counts.active),
+                    selected = state.filter == OrdersFilter.Active,
+                    onClick = { state.eventSink(MyOrdersEvent.Filter(OrdersFilter.Active)) },
+                    modifier = Modifier.weight(1f),
+                )
+                AppTab(
+                    label = stringResource(Res.string.completed_count, state.counts.completed),
+                    selected = state.filter == OrdersFilter.Completed,
+                    onClick = { state.eventSink(MyOrdersEvent.Filter(OrdersFilter.Completed)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
             RefreshablePagerLazyColumn(
                 items = items,

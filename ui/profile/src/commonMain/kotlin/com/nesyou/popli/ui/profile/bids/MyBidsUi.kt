@@ -18,6 +18,7 @@ import com.nesyou.popli.resources.bids_ended_count
 import com.nesyou.popli.resources.my_bids
 import com.nesyou.popli.resources.saved_all_count
 import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
+import com.nesyou.popli.ui.core.components.AppTab
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.profile.components.ItemFilterTabs
@@ -52,16 +53,26 @@ internal fun MyBidsUi(state: MyBidsState, modifier: Modifier = Modifier) {
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).padding(top = 10.dp).fillMaxSize()) {
-            ItemFilterTabs(
-                labels = listOf(
-                    stringResource(Res.string.saved_all_count, state.counts.all),
-                    stringResource(Res.string.bids_active_count, state.counts.active),
-                    stringResource(Res.string.bids_ended_count, state.counts.ended),
-                ),
-                selectedFilter = state.filter.ordinal,
-                onFilterSelected = { state.eventSink(MyBidsEvent.Filter(BidsFilter.entries[it])) },
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            ItemFilterTabs(modifier = Modifier.padding(horizontal = 16.dp)) {
+                AppTab(
+                    label = stringResource(Res.string.saved_all_count, state.counts.all),
+                    selected = state.filter == BidsFilter.All,
+                    onClick = { state.eventSink(MyBidsEvent.Filter(BidsFilter.All)) },
+                    modifier = Modifier.weight(1f),
+                )
+                AppTab(
+                    label = stringResource(Res.string.bids_active_count, state.counts.active),
+                    selected = state.filter == BidsFilter.Active,
+                    onClick = { state.eventSink(MyBidsEvent.Filter(BidsFilter.Active)) },
+                    modifier = Modifier.weight(1f),
+                )
+                AppTab(
+                    label = stringResource(Res.string.bids_ended_count, state.counts.ended),
+                    selected = state.filter == BidsFilter.Ended,
+                    onClick = { state.eventSink(MyBidsEvent.Filter(BidsFilter.Ended)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             RefreshablePagerLazyColumn(
                 items = items,
                 modifier = Modifier.weight(1f),
