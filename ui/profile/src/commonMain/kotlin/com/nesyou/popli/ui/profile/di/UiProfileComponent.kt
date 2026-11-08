@@ -12,6 +12,16 @@ interface UiProfileComponent {
     @Provides
     @IntoSet
     @ActivityScope
+    fun providesMyReviewsUiFactory(impl: com.nesyou.popli.ui.profile.reviews.MyReviewsUiFactory): Ui.Factory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
+    fun providesMyReviewsPresenterFactory(impl: com.nesyou.popli.ui.profile.reviews.MyReviewsPresenterFactory): Presenter.Factory = impl
+
+    @Provides
+    @IntoSet
+    @ActivityScope
     fun providesAddAddressUiFactory(impl: com.nesyou.popli.ui.profile.addresses.add.AddAddressUiFactory): Ui.Factory = impl
 
     @Provides

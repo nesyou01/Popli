@@ -12,6 +12,7 @@ import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.AddressesScreen
 import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
+import com.nesyou.popli.ui.navigation.MyReviewsScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -53,12 +54,13 @@ class ProfilePresenter(
         ) { event ->
             when (event) {
                 ProfileEvent.Addresses -> navigator.goTo(AddressesScreen)
+                ProfileEvent.MyReviews -> navigator.goTo(MyReviewsScreen)
                 ProfileEvent.MyOrders -> navigator.goTo(MyOrdersScreen)
                 ProfileEvent.MyBids -> navigator.goTo(MyBidsScreen)
                 ProfileEvent.SavedItems -> { navigator.goTo(SavedItemsScreen) }
                 ProfileEvent.RetryProfile -> if (!profileLoading) profileAttempt++
                 ProfileEvent.EditProfile,
-                ProfileEvent.MyReviews,
+
 
 
 
