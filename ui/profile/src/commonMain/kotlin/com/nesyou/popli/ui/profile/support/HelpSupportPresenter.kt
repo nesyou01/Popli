@@ -1,14 +1,8 @@
 package com.nesyou.popli.ui.profile.support
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.nesyou.popli.domain.support.models.SupportHome
 import com.nesyou.popli.domain.support.repositories.SupportRepository
+import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.navigation.HelpSupportScreen
 import com.nesyou.popli.ui.navigation.SupportTopicScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -25,35 +19,21 @@ class HelpSupportPresenter(
 ) : Presenter<HelpSupportState> {
     @Composable
     override fun present(): HelpSupportState {
-        var home by remember { mutableStateOf<SupportHome?>(null) }
-        var isLoading by remember { mutableStateOf(true) }
-        var hasError by remember { mutableStateOf(false) }
-        var attempt by remember { mutableIntStateOf(0) }
-        LaunchedEffect(attempt) {
-            isLoading = true
-            hasError = false
-            try {
-                home = repository.getSupport()
-            } catch (_: Exception) {
-                hasError = true
-            } finally {
-                isLoading = false
-            }
-        }
+        val home = rememberScreenData { repository.getSupport() }
         return HelpSupportState(
-            home = home,
-            isLoading = isLoading,
-            hasError = hasError,
+            home = home.data,
+            isLoading = home.isLoading,
+            hasError = home.hasError,
         ) { event ->
             when (event) {
                 HelpSupportEvent.Back -> navigator.pop()
-                HelpSupportEvent.Retry -> if (!isLoading) attempt++
-                is HelpSupportEvent.OpenTopic -> home?.topics?.firstOrNull { it.slug == event.slug }?.let { topic ->
+                HelpSupportEvent.Retry -> home.retry()
+                is HelpSupportEvent.OpenTopic -> home.data?.topics?.firstOrNull { it.slug == event.slug }?.let { topic ->
                     navigator.goTo(SupportTopicScreen(
                         slug = topic.slug,
                         title = topic.title,
                         description = topic.description,
-                        email = home?.email,
+                        email = home.data?.email,
                     ))
                 }
             }

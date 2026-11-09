@@ -494,4 +494,8 @@ extraordinary.</string>
     <string name="popular_questions">Popular questions</string>
     <string name="question_expanded">Expanded</string>
     <string name="question_collapsed">Collapsed</string>
+    <string name="policies_hero_title">Know your rights and responsibilities</string>
+    <string name="policies_hero_description">Read the terms and policies that guide your experience.</string>
+    <string name="policies_heading">Our policies</string>
+    <string name="policies_empty">No policies available yet</string>
 </resources>

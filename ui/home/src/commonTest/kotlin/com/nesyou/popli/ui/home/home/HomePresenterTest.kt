@@ -1,11 +1,15 @@
 package com.nesyou.popli.ui.home.home
 
 import com.nesyou.popli.data.home.paging.HomeFeedPager
+import com.nesyou.popli.domain.banners.models.Banner
 import com.nesyou.popli.domain.favorites.models.FavoritesFilter
 import com.nesyou.popli.domain.favorites.models.FavoritesPage
 import com.nesyou.popli.domain.favorites.repositories.FavoritesRepository
+import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.models.HomeFeedItem
 import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.home.repositories.HomeRepository
+import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.home.sell.PresenterHomeRepositoryFake
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProductDetailsScreen
@@ -55,6 +59,58 @@ class HomePresenterTest {
             var removed = awaitItem()
             while (removed.favorites[10L] != false) removed = awaitItem()
             assertEquals(false, removed.favorites[10L])
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun categoryChangesReloadHomeAndRetryDoesNotReloadSuccessfulCategories() = runTest {
+        val categoryRepository = PresenterHomeRepositoryFake()
+        val requests = mutableListOf<Long?>()
+        var fail = true
+        val repository = object : HomeRepository by categoryRepository {
+            override suspend fun getHome(categoryId: Long?): Home {
+                requests += categoryId
+                if (fail) error("Offline")
+                return Home(
+                    auctionsForYou = ImmutableList(),
+                    endingSoon = ImmutableList(),
+                    banners = ImmutableList(
+                        Banner(
+                            id = categoryId ?: 0L,
+                            title = "Category ${categoryId ?: 0L}",
+                            imageUrl = "https://example.test/banner.jpg",
+                            destinationUrl = null,
+                        ),
+                    ),
+                )
+            }
+        }
+        val favorites = object : FavoritesRepository {
+            override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
+            override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) = Unit
+            override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) = Unit
+        }
+        HomePresenter(
+            navigator = FakeNavigator(HomeScreen),
+            homeFeedPager = HomeFeedPager(repository),
+            favoritesRepository = favorites,
+            repository = repository,
+        ).test {
+            var failed = awaitItem()
+            while (!failed.hasHomeError || failed.categories == null) failed = awaitItem()
+            fail = false
+            failed.eventSink(HomeEvent.Retry)
+            var loaded = awaitItem()
+            while (loaded.data == null || loaded.hasHomeError) loaded = awaitItem()
+            assertEquals(0L, loaded.data.banners.single().id)
+            assertEquals(1, categoryRepository.allCategoryCalls)
+            loaded.eventSink(HomeEvent.CategorySelected(9L))
+            var selected = awaitItem()
+            while (selected.data?.banners?.single()?.id != 9L) selected = awaitItem()
+            assertEquals(9L, selected.selectedCategoryId)
+            assertEquals(listOf(null, null, 9L), requests)
+            assertEquals(1, categoryRepository.allCategoryCalls)
             cancelAndIgnoreRemainingEvents()
         }
     }

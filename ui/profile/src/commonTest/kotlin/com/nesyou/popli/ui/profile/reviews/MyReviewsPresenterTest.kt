@@ -106,6 +106,21 @@ class MyReviewsPresenterTest {
     }
 
     @Test
+    fun refreshesSuccessfulSummaryWithoutDiscardingPreviousData() = runTest {
+        val repository = ReviewsRepository()
+        presenter(repository).test {
+            val loaded = awaitState { it.summary?.total == 3L }
+            repository.reviews = repository.reviews.take(1)
+            loaded.eventSink(MyReviewsEvent.RefreshSummary)
+            val refreshing = awaitState { it.isLoadingSummary }
+            assertEquals(3L, refreshing.summary?.total)
+            val refreshed = awaitState { !it.isLoadingSummary && it.summary?.total == 1L }
+            assertEquals(1L, refreshed.count(MyReviewsFilter.All))
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun backNavigatesToProfile() = runTest {
         val navigator = FakeNavigator(ProfileScreen, MyReviewsScreen)
         presenter(ReviewsRepository(), navigator).test {

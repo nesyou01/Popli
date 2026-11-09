@@ -1,27 +1,23 @@
 package com.nesyou.popli.ui.home.home
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.paging.cachedIn
 import com.nesyou.popli.data.home.paging.HomeFeedPager
 import com.nesyou.popli.domain.favorites.repositories.FavoritesRepository
-import com.nesyou.popli.domain.home.models.Category
-import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.repositories.HomeRepository
-import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.purchase_unavailable
+import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProductDetailsScreen
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -47,40 +43,19 @@ class HomePresenter(
         var favorites by remember { mutableStateOf(emptyMap<Long, Boolean>()) }
         var updatingFavorites by remember { mutableStateOf(emptySet<Long>()) }
         var feedError by remember { mutableStateOf<String?>(null) }
-        var home by retain { mutableStateOf<Home?>(null) }
-        var categories by retain { mutableStateOf<ImmutableList<Category>?>(null) }
-        var categoriesFailed by remember { mutableStateOf(false) }
-        var categoryId by remember { mutableStateOf<Long?>(null) }
-        var failed by remember { mutableStateOf(false) }
-        var attempt by remember { mutableIntStateOf(0) }
-
-        LaunchedEffect(attempt) {
-            categoriesFailed = false
-            try {
-                categories = repository.getCategories()
-            } catch (_: Exception) {
-                categoriesFailed = true
-            }
-        }
-
-        LaunchedEffect(categoryId, attempt) {
-            failed = false
-            try {
-                home = repository.getHome(categoryId = categoryId)
-            } catch (_: Exception) {
-                failed = true
-            }
-        }
+        var categoryId by rememberRetained { mutableStateOf<Long?>(null) }
+        val categories = rememberScreenData { repository.getCategories() }
+        val home = rememberScreenData(key1 = categoryId) { repository.getHome(categoryId = categoryId) }
 
         return HomeState(
             feed = feed,
             favorites = favorites,
             feedError = feedError,
-            data = home,
-            categories = categories,
+            data = home.data,
+            categories = categories.data,
             selectedCategoryId = categoryId,
-            hasHomeError = failed,
-            hasCategoriesError = categoriesFailed
+            hasHomeError = home.hasError,
+            hasCategoriesError = categories.hasError
         ) { event ->
             when (event) {
                 is HomeEvent.CategorySelected ->
@@ -121,7 +96,10 @@ class HomePresenter(
                         }
                     }
                 }
-                HomeEvent.Retry -> attempt++
+                HomeEvent.Retry -> {
+                    home.retry()
+                    categories.retry()
+                }
 
                 is HomeEvent.SeeAllAuctions ->
                     navigator.goTo(

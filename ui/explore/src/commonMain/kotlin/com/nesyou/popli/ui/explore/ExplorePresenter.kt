@@ -1,14 +1,12 @@
 package com.nesyou.popli.ui.explore
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
-import com.nesyou.popli.domain.explore.models.Explore
 import com.nesyou.popli.domain.explore.repositories.ExploreRepository
+import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.nesyou.popli.ui.navigation.AuctionListingsScreen
@@ -32,35 +30,22 @@ class ExplorePresenter(
         var query by rememberRetained { mutableStateOf("") }
         var category by rememberRetained { mutableStateOf<Long?>(null) }
 
-        var data by remember { mutableStateOf<Explore?>(null) }
-        var loading by remember { mutableStateOf(true) }
-        var error by remember { mutableStateOf<String?>(null) }
-        var attempt by remember { mutableIntStateOf(0) }
-
-        LaunchedEffect(category, attempt) {
-            loading = true
-            error = null
-
-            try {
-                data = repository.getExplore(categoryId = category)
-            } catch (e: Exception) {
-                error = e.localizedMessage()
-            } finally {
-                loading = false
-            }
+        val explore = rememberScreenData(key1 = category) { repository.getExplore(categoryId = category) }
+        val error by produceState<String?>(initialValue = null, key1 = explore.error) {
+            value = explore.error?.localizedMessage()
         }
 
         return ExploreState(
-            data = data,
-            isLoading = loading,
-            error = error,
+            data = explore.data,
+            isLoading = explore.isLoading,
+            error = if (explore.hasError) error else null,
             query = query,
             selectedCategoryId = category
         ) { event ->
             when (event) {
                 is ExploreEvent.Search -> query = event.query
                 is ExploreEvent.CategorySelected -> category = event.id
-                ExploreEvent.Retry -> attempt++
+                ExploreEvent.Retry -> explore.retry()
                 ExploreEvent.Browse -> navigator.goTo(AuctionListingsScreen(categoryId = category))
                 is ExploreEvent.OpenAuction -> navigator.goTo(AuctionDetailsScreen(event.id))
             }

@@ -4,16 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.nesyou.popli.domain.auction.models.AuctionDetails
 import com.nesyou.popli.domain.auction.repositories.AuctionRepository
 import com.nesyou.popli.domain.discussions.models.ProductQuestion
 import com.nesyou.popli.domain.discussions.repositories.DiscussionsRepository
 import com.nesyou.popli.domain.models.ImmutableList
+import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -32,12 +34,17 @@ class AuctionDetailsPresenter(
 ) : Presenter<AuctionDetailsState> {
     @Composable
     override fun present(): AuctionDetailsState {
-        var auction by remember { mutableStateOf<AuctionDetails?>(null) }
-        var loading by remember { mutableStateOf(true) }
-        var error by remember { mutableStateOf<String?>(null) }
-        var attempt by remember { mutableStateOf(0) }
+        val auctionData = rememberScreenData(key1 = auctionId) { repository.getAuction(auctionId = auctionId) }
+        var favoriteOverride by rememberRetained(auctionId) { mutableStateOf<Boolean?>(null) }
+        val auction = auctionData.data?.let { details ->
+            favoriteOverride?.let { details.copy(isFavorited = it) } ?: details
+        }
+        val loadError by produceState<String?>(initialValue = null, key1 = auctionData.error) {
+            value = auctionData.error?.localizedMessage()
+        }
+        var actionError by remember { mutableStateOf<String?>(null) }
         var updatingFavorite by remember { mutableStateOf(false) }
-        var viewRecorded by remember { mutableStateOf(false) }
+        var viewRecorded by rememberRetained(auctionId) { mutableStateOf(false) }
         var questions by remember { mutableStateOf(ImmutableList<ProductQuestion>()) }
         var loadingQuestions by remember { mutableStateOf(false) }
         var questionsError by remember { mutableStateOf<String?>(null) }
@@ -63,20 +70,6 @@ class AuctionDetailsPresenter(
             }
         }
 
-        LaunchedEffect(auctionId, attempt) {
-            loading = true
-            error = null
-            try {
-                auction = repository.getAuction(auctionId = auctionId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                error = e.localizedMessage()
-            } finally {
-                loading = false
-            }
-        }
-
         LaunchedEffect(auction?.productId) {
             val details = auction ?: return@LaunchedEffect
             loadQuestions(productId = details.productId)
@@ -95,8 +88,8 @@ class AuctionDetailsPresenter(
 
         return AuctionDetailsState(
             auction = auction,
-            isLoading = loading,
-            error = error,
+            isLoading = auctionData.isLoading,
+            error = actionError ?: if (auctionData.hasError) loadError else null,
             isUpdatingFavorite = updatingFavorite,
             questions = questions,
             isLoadingQuestions = loadingQuestions,
@@ -105,7 +98,7 @@ class AuctionDetailsPresenter(
         ) { event ->
             when (event) {
                 AuctionDetailsEvent.Back -> navigator.pop()
-                AuctionDetailsEvent.Retry -> attempt++
+                AuctionDetailsEvent.Retry -> auctionData.retry()
                 AuctionDetailsEvent.LoadQuestions -> auction?.let { details ->
                     scope.launch { loadQuestions(productId = details.productId) }
                 }
@@ -114,15 +107,15 @@ class AuctionDetailsPresenter(
                     if (details != null && !updatingFavorite) {
                         updatingFavorite = true
                         scope.launch {
-                            error = null
+                            actionError = null
                             try {
                                 val favorite = !details.isFavorited
                                 repository.setFavorite(auctionId = auctionId, isFavorite = favorite)
-                                auction = details.copy(isFavorited = favorite)
+                                favoriteOverride = favorite
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                error = e.localizedMessage()
+                                actionError = e.localizedMessage()
                             } finally {
                                 updatingFavorite = false
                             }

@@ -1,10 +1,8 @@
 package com.nesyou.popli.ui.profile.reviews
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -13,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.paging.cachedIn
 import com.nesyou.popli.data.user.paging.MyReviewsPager
 import com.nesyou.popli.domain.user.models.MyReviewsFilter
-import com.nesyou.popli.domain.user.models.MyReviewsSummary
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
+import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.navigation.MyReviewsScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -32,37 +30,22 @@ class MyReviewsPresenter(
     @Composable
     override fun present(): MyReviewsState {
         var filter by rememberSaveable { mutableStateOf(MyReviewsFilter.All) }
-        var summary by remember { mutableStateOf<MyReviewsSummary?>(null) }
-        var summaryError by remember { mutableStateOf(false) }
-        var isLoadingSummary by remember { mutableStateOf(true) }
-        var summaryGeneration by remember { mutableIntStateOf(0) }
+        val summary = rememberScreenData { repository.getMyReviewsSummary() }
         val items = key(filter) {
             val scope = rememberCoroutineScope()
             remember { myReviewsPager(filter).flow.cachedIn(scope) }
         }
 
-        LaunchedEffect(summaryGeneration) {
-            isLoadingSummary = true
-            summaryError = false
-            try {
-                summary = repository.getMyReviewsSummary()
-            } catch (_: Exception) {
-                summaryError = true
-            } finally {
-                isLoadingSummary = false
-            }
-        }
-
         return MyReviewsState(
             items = items,
             filter = filter,
-            summary = summary,
-            isLoadingSummary = isLoadingSummary,
-            summaryError = summaryError,
+            summary = summary.data,
+            isLoadingSummary = summary.isLoading,
+            summaryError = summary.hasError,
         ) { event ->
             when (event) {
                 MyReviewsEvent.Back -> navigator.pop()
-                MyReviewsEvent.RefreshSummary -> summaryGeneration++
+                MyReviewsEvent.RefreshSummary -> summary.refresh()
                 is MyReviewsEvent.FilterSelected -> filter = event.filter
             }
         }

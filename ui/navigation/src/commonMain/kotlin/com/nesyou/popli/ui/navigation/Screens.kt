@@ -92,3 +92,9 @@ data class SupportTopicScreen(
     val description: String = "",
     val email: String? = null,
 ) : AppScreen
+
+@Serializable
+data object TermsPoliciesScreen : AppScreen
+
+@Serializable
+data class PolicyScreen(val id: Long, val title: String = "") : AppScreen
