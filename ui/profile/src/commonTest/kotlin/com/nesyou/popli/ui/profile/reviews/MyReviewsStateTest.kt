@@ -1,35 +1,40 @@
 package com.nesyou.popli.ui.profile.reviews
 
-import com.nesyou.popli.domain.models.ImmutableList
+import androidx.paging.PagingData
+import com.nesyou.popli.domain.user.models.MyReviewCounts
+import com.nesyou.popli.domain.user.models.MyReviewsFilter
+import com.nesyou.popli.domain.user.models.MyReviewsSummary
+import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class MyReviewsStateTest {
     @Test
-    fun statisticsAndFiltersUseAllReviews() {
-        val reviews = ImmutableList(review(id = 1, rating = 5), review(id = 2, rating = 4),
-            review(id = 3, rating = 3), review(id = 4, rating = 1))
-        val state = MyReviewsState(reviews = reviews, filter = ReviewFilter.Positive, eventSink = {})
-        assertEquals(listOf(1L, 2L), state.filteredReviews.map { it.id })
-        assertEquals(4, state.count(ReviewFilter.All))
-        assertEquals(2, state.count(ReviewFilter.Positive))
-        assertEquals(1, state.count(ReviewFilter.Neutral))
-        assertEquals(1, state.count(ReviewFilter.Negative))
-        assertEquals(3.3, state.averageRating)
-        assertEquals(50, state.positivePercentage)
+    fun tabCountsUseServerSummaryEvenWithoutLoadedRows() {
+        val state = MyReviewsState(
+            items = flowOf(PagingData.empty()),
+            filter = MyReviewsFilter.Positive,
+            summary = MyReviewsSummary(
+                total = 104,
+                averageRating = 4.2,
+                positivePercentage = 66.7,
+                counts = MyReviewCounts(all = 104, positive = 70, neutral = 30, negative = 4),
+            ),
+            eventSink = {},
+        )
+        assertEquals(104L, state.count(MyReviewsFilter.All))
+        assertEquals(70L, state.count(MyReviewsFilter.Positive))
+        assertEquals(30L, state.count(MyReviewsFilter.Neutral))
+        assertEquals(4L, state.count(MyReviewsFilter.Negative))
+        assertEquals(4.2, state.summary?.averageRating)
+        assertEquals(66.7, state.summary?.positivePercentage)
     }
 
     @Test
-    fun emptyReviewsHaveZeroStatisticsAndNoVisibleRows() {
-        val state = MyReviewsState(reviews = ImmutableList(), eventSink = {})
-        assertEquals(0.0, state.averageRating)
-        assertEquals(0, state.positivePercentage)
-        assertTrue(state.filteredReviews.isEmpty())
+    fun unloadedSummaryDoesNotInventAnAverage() {
+        val state = MyReviewsState(items = flowOf(PagingData.empty()), eventSink = {})
+        assertNull(state.summary)
+        assertEquals(0L, state.count(MyReviewsFilter.All))
     }
-
-    private fun review(id: Long, rating: Int) = WrittenReview(
-        id = id, title = "Product", seller = "Seller", imageUrl = "https://example.com/product.jpg",
-        rating = rating, comment = "Sample review", dateLabel = "Nov 4, 2026",
-    )
 }

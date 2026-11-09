@@ -3,19 +3,14 @@ package com.nesyou.popli.ui.profile.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,24 +20,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nesyou.popli.domain.user.models.MyReview
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.delete
-import com.nesyou.popli.resources.edit_review
-import com.nesyou.popli.resources.ic_pencil
 import com.nesyou.popli.resources.ic_star_filled
-import com.nesyou.popli.resources.ic_trash
 import com.nesyou.popli.resources.rating_value
 import com.nesyou.popli.resources.review_seller
+import com.nesyou.popli.ui.common.utils.formatRelativeDate
 import com.nesyou.popli.ui.core.components.AsyncImage
-import com.nesyou.popli.ui.profile.reviews.WrittenReview
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MyReviewCard(
-    review: WrittenReview,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    review: MyReview,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -62,7 +52,7 @@ internal fun MyReviewCard(
                 shape = MaterialTheme.shapes.small,
             ) {
                 AsyncImage(
-                    model = review.imageUrl,
+                    model = review.product.imageUrl,
                     modifier = Modifier.padding(4.dp),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
@@ -72,7 +62,7 @@ internal fun MyReviewCard(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = review.title,
+                            text = review.product.title,
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
@@ -81,7 +71,7 @@ internal fun MyReviewCard(
                         )
                         Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
                             Text(
-                                text = review.dateLabel,
+                                text = formatRelativeDate(review.createdAt),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.onSurfaceVariant,
@@ -89,52 +79,17 @@ internal fun MyReviewCard(
                         }
                     }
                     Text(
-                        text = stringResource(Res.string.review_seller, review.seller),
+                        text = stringResource(Res.string.review_seller, review.seller.name.orEmpty()),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
                 }
                 ReviewRating(rating = review.rating)
                 Text(
-                    text = review.comment,
+                    text = review.comment.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = onEdit,
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.textButtonColors(containerColor = colors.primary.copy(alpha = 0.06f)),
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_pencil),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.edit_review), style = MaterialTheme.typography.labelMedium)
-                    }
-                    TextButton(
-                        onClick = onDelete,
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.textButtonColors(
-                            containerColor = colors.errorContainer,
-                            contentColor = colors.error,
-                        ),
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_trash),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(Res.string.delete), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
             }
         }
     }

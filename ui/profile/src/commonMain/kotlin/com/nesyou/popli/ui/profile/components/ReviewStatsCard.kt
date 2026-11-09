@@ -25,6 +25,7 @@ import com.nesyou.popli.resources.average_rating
 import com.nesyou.popli.resources.ic_chart_column
 import com.nesyou.popli.resources.ic_laurel
 import com.nesyou.popli.resources.ic_star_filled
+import com.nesyou.popli.resources.no_ratings
 import com.nesyou.popli.resources.positive_reviews
 import com.nesyou.popli.resources.reviews
 import org.jetbrains.compose.resources.painterResource
@@ -32,9 +33,9 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ReviewStatsCard(
-    count: Int,
-    averageRating: Double,
-    positivePercentage: Int,
+    count: Long,
+    averageRating: Double?,
+    positivePercentage: Double,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -66,7 +67,7 @@ internal fun ReviewStatsCard(
                     tint = colors.primary.copy(alpha = 0.4f),
                     modifier = Modifier.size(width = 14.dp, height = 30.dp),
                 )
-                ReviewMetricValue(averageRating.toString())
+                ReviewMetricValue(averageRating?.toString() ?: stringResource(Res.string.no_ratings))
                 Icon(
                     painter = painterResource(Res.drawable.ic_laurel),
                     contentDescription = null,
