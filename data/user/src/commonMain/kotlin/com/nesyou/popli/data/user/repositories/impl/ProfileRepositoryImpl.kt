@@ -13,16 +13,23 @@ import com.nesyou.popli.data.user.mappers.toDomain
 import com.nesyou.popli.data.user.mappers.toUserResponse
 import com.nesyou.popli.data.user.requests.ChangePasswordRequest
 import com.nesyou.popli.data.user.requests.UpdateProfileRequest
+import com.nesyou.popli.data.user.requests.UpdateReviewRequest
 import com.nesyou.popli.data.user.responses.BidsResponse
 import com.nesyou.popli.data.user.responses.CollectionResponse
+import com.nesyou.popli.data.user.responses.MyReviewResponse
+import com.nesyou.popli.data.user.responses.MyReviewsSummaryResponse
 import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
+import com.nesyou.popli.data.user.responses.UpdatedMyReviewResponse
 import com.nesyou.popli.data.user.responses.UpdatedUserResponse
 import com.nesyou.popli.data.user.responses.UserResponse
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.user.models.BidsFilter
 import com.nesyou.popli.domain.user.models.BidsPage
+import com.nesyou.popli.domain.user.models.MyReview
+import com.nesyou.popli.domain.user.models.MyReviewsFilter
+import com.nesyou.popli.domain.user.models.MyReviewsSummary
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
@@ -31,6 +38,7 @@ import com.nesyou.popli.domain.user.models.User
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.parameter
@@ -42,6 +50,7 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Inject
 
 @Inject
@@ -73,6 +82,8 @@ class ProfileRepositoryImpl(
 
     override suspend fun getBids(page: Int, perPage: Int, filter: BidsFilter): BidsPage =
         withContext(appDispatchers.io) {
+            require(page >= 1)
+            require(perPage in 1..50)
             val response = httpClient.getApiData<BidsResponse>("profile/bids") {
                 parameter(key = "page", value = page)
                 parameter(key = "per_page", value = perPage)
@@ -100,6 +111,45 @@ class ProfileRepositoryImpl(
             )
             ImmutableList(response.data.map { it.toDomain() })
         }
+
+    override suspend fun getMyReviews(
+        page: Int,
+        perPage: Int,
+        filter: MyReviewsFilter,
+    ): Page<MyReview> = withContext(appDispatchers.io) {
+        require(page >= 1)
+        require(perPage in 1..50)
+        val response = httpClient.getApiData<PageResponse<MyReviewResponse>>("profile/my-reviews") {
+            parameter(key = "page", value = page)
+            parameter(key = "per_page", value = perPage)
+            parameter(key = "filter", value = filter.value)
+        }
+        response.toDomain(MyReviewResponse::toDomain)
+    }
+
+    override suspend fun getMyReviewsSummary(): MyReviewsSummary =
+        withContext(appDispatchers.io) {
+            httpClient.getApiData<MyReviewsSummaryResponse>("profile/my-reviews/summary").toDomain()
+        }
+
+    override suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?): MyReview =
+        withContext(appDispatchers.io) {
+            require(rating in 1..5)
+            require(comment == null || comment.indices.count { index ->
+                index == 0 || !comment[index].isLowSurrogate() || !comment[index - 1].isHighSurrogate()
+            } <= 2000)
+            val response = httpClient.put("profile/my-reviews/$reviewId") {
+                contentType(ContentType.Application.Json)
+                setBody(Json.encodeToString(UpdateReviewRequest(rating = rating, comment = comment)))
+            }.body<Api<UpdatedMyReviewResponse>>()
+            requireNotNull(response.data).review.toDomain()
+        }
+
+    override suspend fun deleteMyReview(reviewId: Long) {
+        withContext(appDispatchers.io) {
+            httpClient.delete("profile/my-reviews/$reviewId").body<Api<Unit>>()
+        }
+    }
 
     override suspend fun getFollowers(page: Int, perPage: Int): ImmutableList<PublicUser> =
         withContext(appDispatchers.io) {
