@@ -81,3 +81,6 @@ data object AddAddressScreen : AppScreen
 
 @Serializable
 data object MyReviewsScreen : AppScreen
+
+@Serializable
+data object HelpSupportScreen : AppScreen
