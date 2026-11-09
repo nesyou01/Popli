@@ -26,12 +26,11 @@ import com.nesyou.popli.resources.ic_chevron_right
 import com.nesyou.popli.resources.ic_email
 import com.nesyou.popli.resources.ic_headset
 import com.nesyou.popli.resources.still_need_help
-import com.nesyou.popli.resources.support_team_ready
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SupportEmailPrompt(onEmail: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SupportEmailPrompt(email: String, onEmail: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -46,7 +45,7 @@ internal fun SupportEmailPrompt(onEmail: () -> Unit, modifier: Modifier = Modifi
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SupportIconTile(icon = Res.drawable.ic_headset, modifier = Modifier.size(36.dp))
-                    SupportEmailCopy(modifier = Modifier.weight(1f))
+                    SupportEmailCopy(email = email, modifier = Modifier.weight(1f))
                     SupportEmailButton(onClick = onEmail)
                 }
             } else {
@@ -59,7 +58,7 @@ internal fun SupportEmailPrompt(onEmail: () -> Unit, modifier: Modifier = Modifi
                             icon = Res.drawable.ic_headset,
                             modifier = Modifier.size(36.dp)
                         )
-                        SupportEmailCopy(modifier = Modifier.weight(1f))
+                        SupportEmailCopy(email = email, modifier = Modifier.weight(1f))
                     }
                     SupportEmailButton(onClick = onEmail, modifier = Modifier.align(Alignment.End))
                 }
@@ -69,7 +68,7 @@ internal fun SupportEmailPrompt(onEmail: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun SupportEmailCopy(modifier: Modifier = Modifier) {
+private fun SupportEmailCopy(email: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = stringResource(Res.string.still_need_help),
@@ -77,7 +76,7 @@ private fun SupportEmailCopy(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = stringResource(Res.string.support_team_ready),
+            text = email,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -488,4 +488,7 @@ extraordinary.</string>
     <string name="support_account_sample">You can update your profile, reset your password, and manage your addresses from your account. Never share your password or verification codes.</string>
     <string name="support_buying_sample">Browse listings, place a bid, or buy an available item. To sell, create a listing with photos and a description. This article contains sample help content.</string>
     <string name="support_policies_sample">Treat other members respectfully, describe items accurately, and keep payments within the app. This is sample help content, not the published terms.</string>
+    <string name="support_no_topics">No help topics available yet</string>
+    <string name="support_no_articles">No articles available for this topic yet.</string>
+    <string name="support_email_unavailable">Could not open an email app. You can contact us at %1$s.</string>
 </resources>
