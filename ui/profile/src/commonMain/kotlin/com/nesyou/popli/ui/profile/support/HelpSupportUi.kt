@@ -92,7 +92,8 @@ internal fun HelpSupportUi(state: HelpSupportState, modifier: Modifier = Modifie
                     items(
                         items = home?.topics.orEmpty(),
                         key = { it.id },
-                        contentType = { "supportTopic" }) { topic ->
+                        contentType = { "supportTopic" }
+                    ) { topic ->
                         SupportTopicRow(
                             title = topic.title,
                             description = topic.description,
