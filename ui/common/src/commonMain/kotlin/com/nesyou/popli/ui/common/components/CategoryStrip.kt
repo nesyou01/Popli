@@ -27,14 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.all_categories
 import com.nesyou.popli.resources.ic_grid
-import com.nesyou.popli.ui.core.components.AsyncImage
+import com.nesyou.popli.ui.core.components.UrlIcon
 import com.nesyou.popli.ui.core.mutedClickable
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -70,10 +69,9 @@ fun CategoryStrip(
                 isSelected = category.id == selectedCategoryId,
                 onClick = { onCategorySelected(category.id) },
                 icon = {
-                    AsyncImage(
-                        model = category.iconUrl,
+                    UrlIcon(
+                        url = category.iconUrl,
                         modifier = Modifier.size(22.dp),
-                        colorFilter = ColorFilter.tint(LocalContentColor.current)
                     )
                 }
             )

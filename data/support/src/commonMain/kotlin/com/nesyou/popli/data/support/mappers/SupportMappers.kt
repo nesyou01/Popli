@@ -22,6 +22,7 @@ internal fun SupportTopicResponse.toDomain(): SupportTopic = SupportTopic(
     slug = slug,
     description = description,
     icon = icon,
+    iconUrl = iconUrl,
 )
 
 internal fun SupportTopicResponse.toDetails(): SupportTopicDetails = SupportTopicDetails(

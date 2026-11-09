@@ -15,6 +15,8 @@ internal data class SupportTopicResponse(
     val description: String,
     @SerialName("icon")
     val icon: String,
+    @SerialName("icon_url")
+    val iconUrl: String,
     @SerialName("articles")
     val articles: List<SupportArticleSummaryResponse>? = null,
 )

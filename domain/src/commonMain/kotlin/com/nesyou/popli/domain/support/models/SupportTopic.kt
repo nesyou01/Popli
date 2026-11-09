@@ -6,4 +6,5 @@ data class SupportTopic(
     val slug: String,
     val description: String,
     val icon: String,
+    val iconUrl: String,
 )

@@ -42,6 +42,7 @@ class SupportRepositoryTest {
             assertEquals("orders-delivery", topic.slug)
             assertEquals("Track your orders", topic.description)
             assertEquals("package", topic.icon)
+            assertEquals("https://example.test/icons/package.svg", topic.iconUrl)
         }
     }
 
@@ -64,6 +65,7 @@ class SupportRepositoryTest {
             val details = repository.getTopic(slug = "orders-delivery")
             assertEquals(1L, details.topic.id)
             assertEquals("orders-delivery", details.topic.slug)
+            assertEquals("https://example.test/icons/package.svg", details.topic.iconUrl)
             assertEquals(listOf(1L, 2L), details.articles.map { it.id })
             val article = details.articles.first()
             assertEquals("Order status", article.title)
@@ -95,6 +97,7 @@ class SupportRepositoryTest {
             assertEquals("plain_text", article.bodyFormat)
             assertEquals("orders-delivery", article.topic.slug)
             assertEquals("package", article.topic.icon)
+            assertEquals("https://example.test/icons/package.svg", article.topic.iconUrl)
         }
     }
 
@@ -188,5 +191,5 @@ private suspend fun withRepository(
     } finally { client.close() }
 }
 
-private val topicJson = """{"id":1,"title":"Orders & Delivery","slug":"orders-delivery","description":"Track your orders","icon":"package"}"""
+private val topicJson = """{"id":1,"title":"Orders & Delivery","slug":"orders-delivery","description":"Track your orders","icon":"package","icon_url":"https://example.test/icons/package.svg"}"""
 private val summaryJson = """{"id":1,"title":"Order status","slug":"understand-order-status","summary":"Understand your purchase"}"""

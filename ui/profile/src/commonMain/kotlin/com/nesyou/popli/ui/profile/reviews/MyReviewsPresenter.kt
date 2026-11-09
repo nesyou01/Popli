@@ -20,7 +20,6 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
-import kotlinx.coroutines.CancellationException
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
@@ -47,8 +46,6 @@ class MyReviewsPresenter(
             summaryError = false
             try {
                 summary = repository.getMyReviewsSummary()
-            } catch (exception: CancellationException) {
-                throw exception
             } catch (_: Exception) {
                 summaryError = true
             } finally {

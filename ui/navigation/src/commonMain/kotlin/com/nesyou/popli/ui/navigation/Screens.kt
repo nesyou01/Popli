@@ -84,3 +84,11 @@ data object MyReviewsScreen : AppScreen
 
 @Serializable
 data object HelpSupportScreen : AppScreen
+
+@Serializable
+data class SupportTopicScreen(
+    val slug: String,
+    val title: String = "",
+    val description: String = "",
+    val email: String? = null,
+) : AppScreen

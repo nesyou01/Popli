@@ -58,8 +58,6 @@ class HomePresenter(
             categoriesFailed = false
             try {
                 categories = repository.getCategories()
-            } catch (exception: CancellationException) {
-                throw exception
             } catch (_: Exception) {
                 categoriesFailed = true
             }
@@ -69,8 +67,6 @@ class HomePresenter(
             failed = false
             try {
                 home = repository.getHome(categoryId = categoryId)
-            } catch (exception: CancellationException) {
-                throw exception
             } catch (_: Exception) {
                 failed = true
             }

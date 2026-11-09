@@ -12,8 +12,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ErrorState(
-    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
     title: String = stringResource(Res.string.error_state_title),
     description: String = stringResource(Res.string.error_state_description),
     actionLabel: String = stringResource(Res.string.retry),

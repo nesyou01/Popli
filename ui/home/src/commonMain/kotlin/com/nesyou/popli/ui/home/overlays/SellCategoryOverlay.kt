@@ -13,7 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
@@ -29,7 +29,7 @@ import com.nesyou.popli.resources.select_category
 import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.components.PagerLazyColumn
 import com.nesyou.popli.ui.core.components.AppBottomSheet
-import com.nesyou.popli.ui.core.components.AsyncImage
+import com.nesyou.popli.ui.core.components.UrlIcon
 import com.nesyou.popli.ui.home.components.CategorySkeletonRow
 import com.nesyou.popli.ui.home.components.SellSelectionItem
 import com.slack.circuit.overlay.Overlay
@@ -100,10 +100,10 @@ internal class SellCategoryOverlay(
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                             ) {
                                 if (category.iconUrl.isNotBlank()) {
-                                    AsyncImage(
-                                        model = category.iconUrl,
+                                    UrlIcon(
+                                        url = category.iconUrl,
                                         modifier = Modifier.padding(8.dp).size(24.dp),
-                                        contentScale = ContentScale.Fit,
+                                        tint = Color.Unspecified,
                                     )
                                 } else {
                                     Icon(

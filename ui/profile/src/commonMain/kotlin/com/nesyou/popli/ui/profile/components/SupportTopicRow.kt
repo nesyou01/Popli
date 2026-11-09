@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.profile.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,14 +19,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_chevron_right
-import org.jetbrains.compose.resources.DrawableResource
+import com.nesyou.popli.ui.core.components.UrlIcon
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun SupportTopicRow(
     title: String,
     description: String,
-    icon: DrawableResource,
+    iconUrl: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -43,7 +44,19 @@ internal fun SupportTopicRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SupportIconTile(icon = icon, modifier = Modifier.size(36.dp))
+            Surface(
+                modifier = Modifier.size(36.dp),
+                color = colors.primary.copy(alpha = 0.07f),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    UrlIcon(
+                        url = iconUrl,
+                        modifier = Modifier.size(22.dp),
+                        tint = colors.primary
+                    )
+                }
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
