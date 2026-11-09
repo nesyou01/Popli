@@ -47,14 +47,31 @@ internal fun PolicyUi(state: PolicyState, modifier: Modifier = Modifier) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             when {
-                state.isLoading -> SupportArticleSkeleton(modifier = Modifier.padding(SCREEN_CONTENT_PADDING))
-                state.hasError -> ErrorState(onRetry = { state.eventSink(PolicyEvent.Retry) })
+                state.isLoading -> {
+                    SupportArticleSkeleton(
+                        modifier = Modifier.padding(
+                            SCREEN_CONTENT_PADDING
+                        )
+                    )
+                }
+
+                state.hasError ->
+                    ErrorState(onRetry = { state.eventSink(PolicyEvent.Retry) })
+
                 else -> state.details?.let { details ->
                     if (details.bodyFormat == "html") {
-                        PolicyHtml(body = details.body, modifier = Modifier.fillMaxSize())
+                        PolicyHtml(
+                            body = details.body,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     } else {
-                        SelectionContainer(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                            Text(text = details.body, modifier = Modifier.padding(SCREEN_CONTENT_PADDING))
+                        SelectionContainer(
+                            modifier = Modifier.verticalScroll(rememberScrollState())
+                        ) {
+                            Text(
+                                text = details.body,
+                                modifier = Modifier.padding(SCREEN_CONTENT_PADDING)
+                            )
                         }
                     }
                 }

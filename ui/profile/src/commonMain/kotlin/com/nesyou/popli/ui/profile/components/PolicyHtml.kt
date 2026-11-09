@@ -22,6 +22,7 @@ internal fun PolicyHtml(body: String, modifier: Modifier = Modifier) {
         </style></head><body>$body</body></html>
     """.trimIndent()
     val uriHandler = LocalUriHandler.current
+
     PolicyHtmlView(
         document = document,
         modifier = modifier,

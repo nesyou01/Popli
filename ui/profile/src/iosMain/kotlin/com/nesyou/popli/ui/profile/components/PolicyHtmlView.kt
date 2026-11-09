@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
-import kotlinx.cinterop.ExperimentalForeignApi
 import platform.WebKit.WKNavigationAction
 import platform.WebKit.WKNavigationActionPolicy
 import platform.WebKit.WKNavigationActionPolicy.WKNavigationActionPolicyAllow
@@ -17,7 +16,6 @@ import platform.WebKit.WKNavigationTypeLinkActivated
 import platform.WebKit.WKWebView
 import platform.darwin.NSObject
 
-@OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun PolicyHtmlView(document: String, modifier: Modifier, onOpenLink: (String) -> Unit) {
     val openLink by rememberUpdatedState(onOpenLink)
@@ -42,6 +40,7 @@ internal actual fun PolicyHtmlView(document: String, modifier: Modifier, onOpenL
             }
         }
     }
+
     key(document) {
         UIKitView(
             modifier = modifier,
