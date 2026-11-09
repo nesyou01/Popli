@@ -18,15 +18,15 @@ class DiscussionContractTest {
 
     @Test
     fun mapsQuestionsWithPaginationAndDefaultReplyCount() {
-        val page = json.decodeFromString<PageResponse<ProductQuestionResponse>>(
-            """{
+        val page = json.decodeFromString<Api<PageResponse<ProductQuestionResponse>>>(
+            """{"success":true,"message":"Retrieved successfully.","data":{
                 "data": [{"id": 1, "product_id": 10, "body": "Available?", "created_at": null,
                     "user": {"id": 2, "name": "Buyer", "username": null, "avatar_url": null},
                     "is_seller": false, "can_delete": true}],
                 "meta": {"current_page": 1, "last_page": 2, "per_page": 10, "total": 11},
                 "links": {"next": "http://localhost/api/v1/products/10/questions?page=2"}
-            }"""
-        ).toDomain(ProductQuestionResponse::toDomain)
+            }}"""
+        ).data!!.toDomain(ProductQuestionResponse::toDomain)
         assertTrue(page.hasNextPage)
         assertEquals(11L, page.total)
         val question = page.data.single()

@@ -47,24 +47,24 @@ class ExploreRepositoryImpl(
 
     override suspend fun getNewArrivals(categoryId: Long?, page: Int): Page<Auction> =
         withContext(appDispatchers.io) {
-            val body = getResponse<PageResponse<AuctionSummaryResponse>>(
+            val body = getResponse<Api<PageResponse<AuctionSummaryResponse>>>(
                 path = "explore/new-arrivals",
                 categoryId = categoryId,
                 page = page,
             )
 
-            body.toDomain(AuctionSummaryResponse::toDomain)
+            requireNotNull(body.data).toDomain(AuctionSummaryResponse::toDomain)
         }
 
     override suspend fun getTopSellers(categoryId: Long?, page: Int): Page<Seller> =
         withContext(appDispatchers.io) {
-            val body = getResponse<PageResponse<SellerResponse>>(
+            val body = getResponse<Api<PageResponse<SellerResponse>>>(
                 path = "explore/top-sellers",
                 categoryId = categoryId,
                 page = page,
             )
 
-            body.toDomain(SellerResponse::toDomain)
+            requireNotNull(body.data).toDomain(SellerResponse::toDomain)
         }
 
     private suspend inline fun <reified T> getResponse(

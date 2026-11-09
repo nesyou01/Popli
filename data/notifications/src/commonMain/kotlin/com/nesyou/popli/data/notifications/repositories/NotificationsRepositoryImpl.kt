@@ -4,6 +4,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.notifications.mappers.toDomain
 import com.nesyou.popli.data.notifications.requests.NotificationPreferencesRequest
@@ -39,7 +40,7 @@ class NotificationsRepositoryImpl(
         perPage: Int
     ): Page<Notification> =
         withContext(appDispatchers.io) {
-            val body = httpClient.getBody<PageResponse<NotificationResponse>>(
+            val body = httpClient.getApiData<PageResponse<NotificationResponse>>(
                 urlString = "notifications",
                 page = page,
                 perPage = perPage,

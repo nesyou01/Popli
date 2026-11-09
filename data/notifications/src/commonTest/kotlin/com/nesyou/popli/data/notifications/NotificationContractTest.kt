@@ -23,8 +23,8 @@ class NotificationContractTest {
 
     @Test
     fun mapsPaginatedNotifications() {
-        val response = json.decodeFromString<PageResponse<NotificationResponse>>(
-            """{
+        val response = json.decodeFromString<Api<PageResponse<NotificationResponse>>>(
+            """{"success":true,"message":"Retrieved successfully.","data":{
                 "data": [{
                     "id": "7d5b2c1e-f1ba-4e20-a3cd-3d275c24211a",
                     "type": "new_bid", "category": "bids", "title": "New bid on your item",
@@ -36,8 +36,8 @@ class NotificationContractTest {
                 "links": {"next": "http://localhost/api/v1/notifications?page=2"},
                 "meta": {"current_page": 1, "last_page": 2, "per_page": 20, "total": 21,
                     "unread_counts": {"all": 12, "bids": 4, "messages": 3, "system": 5}}
-            }"""
-        ).toDomain(NotificationResponse::toDomain)
+            }}"""
+        ).data!!.toDomain(NotificationResponse::toDomain)
         assertEquals(21L, response.total)
         assertTrue(response.hasNextPage)
         val notification = response.data.single()
@@ -51,10 +51,10 @@ class NotificationContractTest {
 
     @Test
     fun acceptsEmptyPageAndNullableNotificationFields() {
-        val response = json.decodeFromString<PageResponse<NotificationResponse>>(
-            """{"data": [], "meta": {"current_page": 1, "last_page": 1, "per_page": 20,
-                "total": 0, "unread_counts": {"all": 0, "bids": 0, "messages": 0, "system": 0}}}"""
-        ).toDomain(NotificationResponse::toDomain)
+        val response = json.decodeFromString<Api<PageResponse<NotificationResponse>>>(
+            """{"success":true,"message":"Retrieved successfully.","data":{"data": [], "meta": {"current_page": 1, "last_page": 1, "per_page": 20,
+                "total": 0, "unread_counts": {"all": 0, "bids": 0, "messages": 0, "system": 0}}}}"""
+        ).data!!.toDomain(NotificationResponse::toDomain)
         assertTrue(response.data.isEmpty())
         assertFalse(response.hasNextPage)
         val notification = json.decodeFromString<com.nesyou.popli.data.notifications.responses.NotificationResponse>(

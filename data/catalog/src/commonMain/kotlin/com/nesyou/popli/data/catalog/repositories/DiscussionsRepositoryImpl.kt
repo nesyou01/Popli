@@ -11,7 +11,7 @@ import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
-import com.nesyou.popli.data.core.utils.getBody
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.domain.discussions.models.DiscussionReportReason
 import com.nesyou.popli.domain.discussions.models.ProductQuestion
 import com.nesyou.popli.domain.discussions.models.ProductReply
@@ -37,7 +37,7 @@ class DiscussionsRepositoryImpl(
         page: Int,
         perPage: Int,
     ): Page<ProductQuestion> = withContext(appDispatchers.io) {
-        httpClient.getBody<PageResponse<ProductQuestionResponse>>(
+        httpClient.getApiData<PageResponse<ProductQuestionResponse>>(
             urlString = "products/$productId/questions",
             page = page,
             perPage = perPage,
@@ -82,7 +82,7 @@ class DiscussionsRepositoryImpl(
         page: Int,
         perPage: Int,
     ): Page<ProductReply> = withContext(appDispatchers.io) {
-        httpClient.getBody<PageResponse<ProductReplyResponse>>(
+        httpClient.getApiData<PageResponse<ProductReplyResponse>>(
             urlString = "products/$productId/questions/$questionId/replies",
             page = page,
             perPage = perPage,

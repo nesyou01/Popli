@@ -1,6 +1,7 @@
 package com.nesyou.popli.data.core.utils
 
 import com.nesyou.popli.data.core.exceptions.ApiException
+import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.ErrorResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -43,3 +44,10 @@ fun HttpRequestBuilder.pagination(page: Int, perPage: Int) {
     parameter(key = "page", value = page)
     parameter(key = "per_page", value = perPage)
 }
+
+suspend inline fun <reified T> HttpClient.getApiData(
+    urlString: String,
+    page: Int? = null,
+    perPage: Int = 20,
+    block: HttpRequestBuilder.() -> Unit = {}
+): T = requireNotNull(getBody<Api<T>>(urlString, page, perPage, block).data)

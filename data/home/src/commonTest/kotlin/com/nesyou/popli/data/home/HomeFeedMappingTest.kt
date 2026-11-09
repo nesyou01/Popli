@@ -1,6 +1,7 @@
 package com.nesyou.popli.data.home
 
 import com.nesyou.popli.data.core.mappers.toDomain
+import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
 import com.nesyou.popli.data.home.mappers.toDomain
 import com.nesyou.popli.data.home.responses.HomeFeedCardResponse
@@ -25,7 +26,7 @@ class HomeFeedMappingTest {
 
     @Test
     fun mapsMixedSellingMethodsAndPagination() {
-        val response = json.decodeFromString<PageResponse<HomeFeedCardResponse>>("""
+        val response = json.decodeFromString<Api<PageResponse<HomeFeedCardResponse>>>("""{"success":true,"message":"Retrieved successfully.","data":
             {"data":[
               {"id":1,"product_id":10,"selling_method":"auction","auction_id":20,"offer_id":null,
                "title":"Sneakers","image_url":"shoe.jpg","price_minor":12000,"currency":"MAD",
@@ -37,7 +38,7 @@ class HomeFeedMappingTest {
                "seller":{"id":5,"username":"seller","avatar_url":"avatar.jpg"}}
             ],"links":{"next":"?page=3"},
             "meta":{"current_page":2,"last_page":3,"per_page":2,"total":6}}
-        """)
+        }""").data!!
         val page = response.toDomain { it.toDomain() }
         assertEquals(2, page.currentPage)
         assertEquals(3, page.lastPage)

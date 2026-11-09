@@ -227,12 +227,12 @@ private fun pageJson(
     currentPage: Int = 1,
     lastPage: Int = 2,
     total: Long = 4,
-) = """{
+) = """{"success":true,"message":"Orders retrieved successfully.","data":{
     "data":[$order],
     "links":{"first":null,"last":null,"prev":null,"next":null},
     "meta":{"current_page":$currentPage,"from":1,"last_page":$lastPage,"per_page":20,
         "total":$total,"links":[],"path":"https://example.test/api/v1/orders","to":1,"counts":$counts}
-}"""
+}}"""
 
 private val orderJson = """{
     "id":81,"order_number":"PO10482","auction_id":51,"title":"Air Jordan 4",

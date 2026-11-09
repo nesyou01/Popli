@@ -209,8 +209,8 @@ class FavoritesRepositoryTest {
         "is_favorited":true,"price_minor":"449099","currency":"MAD","can_view":true,
         "is_ending_soon":false,"auction":null,"offer":$offer,"seller":$seller
     }"""
-    private val mixedPage = """{"data":[$auction,$product],"links":{"next":"https://example.com/?page=2"},
-        "meta":{"current_page":1,"last_page":4,"per_page":2,"total":8,"counts":{"all":8,"auctions":3,"products":5}}}"""
-    private val emptyPage = """{"data":[],"links":{},"meta":{"current_page":2,"last_page":1,"per_page":50,
-        "total":0,"counts":{"all":0,"auctions":0,"products":0}}}"""
+    private val mixedPage = """{"success":true,"message":"Favorites retrieved successfully.","data":{"data":[$auction,$product],"links":{"next":"https://example.com/?page=2"},
+        "meta":{"current_page":1,"last_page":4,"per_page":2,"total":8,"counts":{"all":8,"auctions":3,"products":5}}}}"""
+    private val emptyPage = """{"success":true,"message":"Favorites retrieved successfully.","data":{"data":[],"links":{},"meta":{"current_page":2,"last_page":1,"per_page":50,
+        "total":0,"counts":{"all":0,"auctions":0,"products":0}}}}"""
 }

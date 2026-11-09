@@ -4,7 +4,7 @@ import com.nesyou.popli.data.catalog.mappers.toDomain
 import com.nesyou.popli.data.catalog.responses.FavoritesResponse
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
-import com.nesyou.popli.data.core.utils.getBody
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.domain.favorites.models.FavoritesFilter
 import com.nesyou.popli.domain.favorites.models.FavoritesPage
 import com.nesyou.popli.domain.favorites.repositories.FavoritesRepository
@@ -26,7 +26,7 @@ class FavoritesRepositoryImpl(
         withContext(appDispatchers.io) {
             require(page >= 1)
             require(perPage in 1..50)
-            httpClient.getBody<FavoritesResponse>("profile/favorites") {
+            httpClient.getApiData<FavoritesResponse>("profile/favorites") {
                 parameter(key = "page", value = page)
                 parameter(key = "per_page", value = perPage)
                 parameter(key = "type", value = filter.value)

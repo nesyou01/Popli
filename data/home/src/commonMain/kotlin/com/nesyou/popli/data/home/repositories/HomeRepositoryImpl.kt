@@ -1,12 +1,13 @@
 package com.nesyou.popli.data.home.repositories
 
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.home.mappers.toDomain
-import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.home.responses.HomeFeedCardResponse
 import com.nesyou.popli.data.home.responses.HomeResponse
 import com.nesyou.popli.data.home.sources.CategoryDataSource
@@ -49,7 +50,7 @@ class HomeRepositoryImpl(
         perPage: Int,
     ): Page<Auction> =
         withContext(appDispatchers.io) {
-            val response = httpClient.getBody<PageResponse<AuctionSummaryResponse>>(
+            val response = httpClient.getApiData<PageResponse<AuctionSummaryResponse>>(
                 urlString = "home/auctions",
                 page = page,
                 perPage = perPage,
@@ -70,7 +71,7 @@ class HomeRepositoryImpl(
 
     override suspend fun getHomeFeed(page: Int, perPage: Int): Page<HomeFeedItem> =
         withContext(appDispatchers.io) {
-            val response = httpClient.getBody<PageResponse<HomeFeedCardResponse>>(
+            val response = httpClient.getApiData<PageResponse<HomeFeedCardResponse>>(
                 urlString = "home/feed",
                 page = page,
                 perPage = perPage,

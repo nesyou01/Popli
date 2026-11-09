@@ -2,6 +2,7 @@ package com.nesyou.popli.data.reels.repositories
 
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.reels.mappers.toDomain
 import com.nesyou.popli.data.reels.requests.ReelCommentRequest
@@ -48,7 +49,7 @@ class ReelsRepositoryImpl(
 
     override suspend fun getFeed(cursor: String?): ReelFeed =
         withContext(appDispatchers.io) {
-            val response = httpClient.getBody<ReelFeedResponse>("reels") {
+            val response = httpClient.getApiData<ReelFeedResponse>("reels") {
                 pagination(cursor = cursor)
             }
 
@@ -132,7 +133,7 @@ class ReelsRepositoryImpl(
         cursor: String?,
     ): CursorPage<ReelComment> =
         withContext(appDispatchers.io) {
-            val result = httpClient.getBody<ReelCommentsResponse>("reels/$reelId/comments") {
+            val result = httpClient.getApiData<ReelCommentsResponse>("reels/$reelId/comments") {
                 pagination(cursor = cursor)
             }
             CursorPage(

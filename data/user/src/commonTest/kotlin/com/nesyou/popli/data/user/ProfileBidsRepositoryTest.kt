@@ -8,8 +8,8 @@ import com.nesyou.popli.domain.user.models.BidsFilter
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -21,10 +21,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class ProfileBidsRepositoryTest {
     @Test
@@ -35,7 +35,7 @@ class ProfileBidsRepositoryTest {
             assertEquals("1", request.url.parameters["page"])
             assertEquals("20", request.url.parameters["per_page"])
             assertEquals("all", request.url.parameters["status"])
-            respond(bidsPage, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            respond("""{"success":true,"message":"Bids retrieved successfully.","data":$bidsPage}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
         }) {
             defaultRequest { url("https://example.test/api/v1/") }
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
@@ -85,7 +85,7 @@ class ProfileBidsRepositoryTest {
                 assertEquals("2", request.url.parameters["page"])
                 assertEquals("50", request.url.parameters["per_page"])
                 respond(
-                    bidsPage.replace("\"current_page\": 1", "\"current_page\": 2"),
+                    """{"success":true,"message":"Bids retrieved successfully.","data":${bidsPage.replace("\"current_page\": 1", "\"current_page\": 2")}}""",
                     headers = headersOf(HttpHeaders.ContentType, "application/json"),
                 )
             })
@@ -119,7 +119,7 @@ class ProfileBidsRepositoryTest {
                 "counts": {"all": 0, "active": 0, "ended": 0}}
         }"""
         val client = testClient(MockEngine {
-            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            respond("""{"success":true,"message":"Bids retrieved successfully.","data":$body}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
         })
         try {
             val result = repository(client).getBids()
