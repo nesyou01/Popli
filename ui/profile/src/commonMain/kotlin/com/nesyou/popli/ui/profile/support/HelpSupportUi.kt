@@ -1,7 +1,6 @@
 package com.nesyou.popli.ui.profile.support
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,18 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.chat_with_us
 import com.nesyou.popli.resources.close
-import com.nesyou.popli.resources.email_us
 import com.nesyou.popli.resources.help_support
-import com.nesyou.popli.resources.instant_help
 import com.nesyou.popli.resources.popular_topics
-import com.nesyou.popli.resources.support_email_address
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.core.theme.SCREEN_CONTENT_PADDING
 import com.nesyou.popli.ui.navigation.HelpSupportScreen
-import com.nesyou.popli.ui.profile.components.SupportChatPrompt
-import com.nesyou.popli.ui.profile.components.SupportContactCard
+import com.nesyou.popli.ui.profile.components.SupportEmailPrompt
 import com.nesyou.popli.ui.profile.components.SupportHero
 import com.nesyou.popli.ui.profile.components.SupportTopicRow
 import com.slack.circuit.runtime.CircuitContext
@@ -68,26 +62,6 @@ internal fun HelpSupportUi(
         ) {
             item(key = "hero") { SupportHero() }
 
-            item(key = "contact") {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SupportContactCard(
-                        title = stringResource(Res.string.chat_with_us),
-                        subtitle = stringResource(Res.string.instant_help),
-                        icon = SupportArticle.Chat.icon,
-                        onClick = { state.eventSink(HelpSupportEvent.OpenArticle(SupportArticle.Chat)) },
-                        modifier = Modifier.weight(1f),
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                    )
-
-                    SupportContactCard(
-                        title = stringResource(Res.string.email_us),
-                        subtitle = stringResource(Res.string.support_email_address),
-                        icon = SupportArticle.Email.icon,
-                        onClick = { state.eventSink(HelpSupportEvent.OpenArticle(SupportArticle.Email)) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
             item(key = "topicsTitle") {
                 Text(
                     text = stringResource(Res.string.popular_topics),
@@ -96,6 +70,7 @@ internal fun HelpSupportUi(
                     fontWeight = FontWeight.Bold,
                 )
             }
+
             SupportArticle.entries.filter { it.description != null }.forEach { article ->
                 item(key = article.name, contentType = "supportTopic") {
                     SupportTopicRow(
@@ -106,9 +81,9 @@ internal fun HelpSupportUi(
                     )
                 }
             }
-            item(key = "chatPrompt") {
-                SupportChatPrompt(
-                    onChat = { state.eventSink(HelpSupportEvent.OpenArticle(SupportArticle.Chat)) },
+            item(key = "emailPrompt") {
+                SupportEmailPrompt(
+                    onEmail = { state.eventSink(HelpSupportEvent.OpenArticle(SupportArticle.Email)) },
                     modifier = Modifier.padding(top = 12.dp),
                 )
             }
