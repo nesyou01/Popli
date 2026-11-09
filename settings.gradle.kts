@@ -59,3 +59,5 @@ include(":ui:browse")
 include(":data:notifications")
 
 include(":data:catalog")
+
+include(":data:support")

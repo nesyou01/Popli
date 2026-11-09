@@ -47,6 +47,7 @@ kotlin {
                 api(projects.data.notifications)
                 api(projects.data.explore)
                 api(projects.data.reels)
+                api(projects.data.support)
                 api(projects.data.user)
 
                 api(projects.ui.core)

@@ -12,6 +12,7 @@ import com.nesyou.popli.data.explore.di.DataExploreComponent
 import com.nesyou.popli.data.home.di.DataHomeComponent
 import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
+import com.nesyou.popli.data.support.di.DataSupportComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.database.PopliDatabase
@@ -42,6 +43,7 @@ interface SharedAppComponent :
     DataNotificationsComponent,
     DataReelsComponent,
     DataExploreComponent,
+    DataSupportComponent,
     DataUserComponent,
     DataHomeComponent,
     PlatformSharedAppComponent,
