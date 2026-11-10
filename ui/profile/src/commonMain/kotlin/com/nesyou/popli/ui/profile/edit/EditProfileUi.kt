@@ -11,10 +11,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,10 +18,8 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.about_you
 import com.nesyou.popli.resources.account
 import com.nesyou.popli.resources.edit_profile
-import com.nesyou.popli.resources.email_label
 import com.nesyou.popli.resources.full_name
 import com.nesyou.popli.resources.ic_document
-import com.nesyou.popli.resources.ic_email
 import com.nesyou.popli.resources.ic_hash
 import com.nesyou.popli.resources.ic_lock
 import com.nesyou.popli.resources.ic_phone
@@ -37,6 +31,7 @@ import com.nesyou.popli.resources.username
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.core.theme.SCREEN_CONTENT_PADDING
 import com.nesyou.popli.ui.navigation.EditProfileScreen
+import com.nesyou.popli.ui.navigation.ProfileField
 import com.nesyou.popli.ui.profile.components.EditProfileAvatar
 import com.nesyou.popli.ui.profile.components.EditProfileRow
 import com.nesyou.popli.ui.profile.components.EditProfileSection
@@ -57,13 +52,6 @@ class EditProfileUiFactory : Ui.Factory {
 
 @Composable
 internal fun EditProfileUi(state: EditProfileState, modifier: Modifier = Modifier) {
-    var editing by rememberSaveable { mutableStateOf<ProfileField?>(null) }
-    var draft by rememberSaveable { mutableStateOf("") }
-    fun edit(field: ProfileField, value: String) {
-        draft = value
-        editing = field
-    }
-
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -102,25 +90,19 @@ internal fun EditProfileUi(state: EditProfileState, modifier: Modifier = Modifie
                     title = Res.string.full_name,
                     value = state.name,
                     icon = Res.drawable.ic_profile,
-                    onClick = { edit(ProfileField.Name, state.name) },
-                )
-                EditProfileRow(
-                    title = Res.string.username,
-                    value = "@${state.username}",
-                    icon = Res.drawable.ic_hash,
-                    onClick = { edit(ProfileField.Username, state.username) },
+                    onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Name, value = state.name)) },
                 )
                 EditProfileRow(
                     title = Res.string.phone_number,
                     value = state.phone,
                     icon = Res.drawable.ic_phone,
-                    onClick = { edit(ProfileField.Phone, state.phone) },
+                    onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Phone, value = state.phone)) },
                 )
                 EditProfileRow(
                     title = Res.string.about_you,
                     value = state.about,
                     icon = Res.drawable.ic_document,
-                    onClick = { edit(ProfileField.About, state.about) },
+                    onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.About, value = state.about)) },
                     showDivider = false,
                 )
             }
@@ -128,16 +110,16 @@ internal fun EditProfileUi(state: EditProfileState, modifier: Modifier = Modifie
                 title = Res.string.account
             ) {
                 EditProfileRow(
-                    title = Res.string.email_label,
-                    value = state.email,
-                    icon = Res.drawable.ic_email,
-                    onClick = { edit(ProfileField.Email, state.email) },
+                    title = Res.string.username,
+                    value = "@${state.username}",
+                    icon = Res.drawable.ic_hash,
+                    onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Username, value = state.username)) },
                 )
                 EditProfileRow(
                     title = Res.string.password_label,
                     value = "••••••••",
                     icon = Res.drawable.ic_lock,
-                    onClick = { edit(ProfileField.Password, state.password) },
+                    onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Password, value = state.password)) },
                     showDivider = false,
                 )
             }

@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,6 +68,47 @@ fun AppTextField(
                     )
                 }
             } else null,
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
+        )
+
+        supportingContent?.invoke(this)
+    }
+}
+
+@Composable
+fun AppTextField(
+    label: StringResource,
+    value: String,
+    onValueChange: (String) -> Unit,
+    hint: StringResource,
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    multiline: Boolean = false,
+    withHeight: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    supportingContent: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AppFieldLabel(text = stringResource(label))
+
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(stringResource(hint)) },
+            modifier = Modifier.fillMaxWidth()
+                .then(if (multiline && withHeight) Modifier.height(112.dp) else Modifier),
+            isError = isError,
+            singleLine = !multiline,
+            shape = MaterialTheme.shapes.small,
+            keyboardOptions = keyboardOptions,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            visualTransformation = visualTransformation,
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
             ),

@@ -505,4 +505,11 @@ extraordinary.</string>
     <string name="save_changes">Save changes</string>
     <string name="demo_changes_saved">Demo changes saved</string>
     <string name="demo_profile_notice">These changes stay on this screen and do not update your account.</string>
+    <string name="update_field_title">Update %1$s</string>
+    <string name="update_field_description">Make a change below, then save to update your profile.</string>
+    <string name="update_field_required">Please enter a value.</string>
+    <string name="old_password">Old password</string>
+    <string name="new_password">New password</string>
+    <string name="old_password_incorrect">Old password is incorrect.</string>
+    <string name="new_password_must_differ">Choose a different password from your old password.</string>
 </resources>
