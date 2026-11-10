@@ -25,8 +25,8 @@ import com.nesyou.popli.resources.ic_check_circle
 import com.nesyou.popli.resources.validation_letter
 import com.nesyou.popli.resources.validation_min_length
 import com.nesyou.popli.resources.validation_numbers
-import com.nesyou.popli.ui.auth.utils.PasswordStrength
-import com.nesyou.popli.ui.auth.utils.Validator
+import com.nesyou.popli.ui.common.validation.PasswordStrength
+import com.nesyou.popli.ui.common.validation.Validator
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

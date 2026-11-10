@@ -512,4 +512,7 @@ extraordinary.</string>
     <string name="new_password">New password</string>
     <string name="old_password_incorrect">Old password is incorrect.</string>
     <string name="new_password_must_differ">Choose a different password from your old password.</string>
+    <string name="invalid_username">Use 3–30 lowercase letters, numbers, or underscores.</string>
+    <string name="invalid_phone_number">Enter a valid phone number with at most 30 characters.</string>
+    <string name="biography_too_long">Your bio must be at most 500 characters.</string>
 </resources>

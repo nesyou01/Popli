@@ -29,9 +29,9 @@ import com.nesyou.popli.resources.password_label
 import com.nesyou.popli.resources.phone_number
 import com.nesyou.popli.resources.save_changes
 import com.nesyou.popli.resources.update_field_description
-import com.nesyou.popli.resources.update_field_required
 import com.nesyou.popli.resources.update_field_title
 import com.nesyou.popli.resources.username
+import com.nesyou.popli.ui.common.components.FieldError
 import com.nesyou.popli.ui.core.components.AppButton
 import com.nesyou.popli.ui.core.components.AppTextField
 import com.nesyou.popli.ui.core.components.BackIconButton
@@ -72,15 +72,22 @@ internal fun UpdateProfileFieldUi(state: UpdateProfileFieldState, modifier: Modi
         ProfileField.Password -> Res.drawable.ic_lock
     }
 
-    val isEmpty = state.field != ProfileField.About && state.value.isBlank()
-
     Scaffold(
         modifier = modifier.imePadding(),
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.update_field_title, stringResource(label))) },
+                title = {
+                    Text(
+                        stringResource(
+                            Res.string.update_field_title,
+                            stringResource(label)
+                        )
+                    )
+                },
                 navigationIcon = {
-                    BackIconButton(onClick = { state.eventSink(UpdateProfileFieldEvent.Back) })
+                    BackIconButton(
+                        onClick = { state.eventSink(UpdateProfileFieldEvent.Back) }
+                    )
                 },
             )
         },
@@ -111,16 +118,12 @@ internal fun UpdateProfileFieldUi(state: UpdateProfileFieldState, modifier: Modi
                             Icon(painter = painterResource(icon), contentDescription = null)
                         },
                         multiline = state.field == ProfileField.About,
-                        isError = isEmpty,
-                        supportingContent = if (isEmpty) {
-                            {
-                                Text(
-                                    text = stringResource(Res.string.update_field_required),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                        } else null,
+                        isError = state.validation.value?.isValid == false,
+                        supportingContent = {
+                            FieldError(
+                                validationResult = state.validation.value
+                            )
+                        },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = when (state.field) {
                                 ProfileField.Phone -> KeyboardType.Phone
@@ -133,7 +136,6 @@ internal fun UpdateProfileFieldUi(state: UpdateProfileFieldState, modifier: Modi
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppButton(
                     onClick = { state.eventSink(UpdateProfileFieldEvent.Save) },
-                    enabled = state.canSave,
                 ) {
                     Text(stringResource(Res.string.save_changes))
                 }

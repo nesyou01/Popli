@@ -1,11 +1,15 @@
-package com.nesyou.popli.ui.auth.utils
+package com.nesyou.popli.ui.common.validation
 
 
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.biography_too_long
 import com.nesyou.popli.resources.email_cannot_be_empty
 import com.nesyou.popli.resources.email_is_too_long
 import com.nesyou.popli.resources.enter_a_valid_email_address
+import com.nesyou.popli.resources.field_required
+import com.nesyou.popli.resources.invalid_phone_number
+import com.nesyou.popli.resources.invalid_username
 import com.nesyou.popli.resources.name_cannot_be_empty
 import com.nesyou.popli.resources.name_is_too_long
 import com.nesyou.popli.resources.name_is_too_short
@@ -15,7 +19,6 @@ import com.nesyou.popli.resources.password_digit
 import com.nesyou.popli.resources.password_do_not_match
 import com.nesyou.popli.resources.password_length_must_be
 import com.nesyou.popli.resources.password_letter
-import com.nesyou.popli.ui.common.validation.ValidationResult
 
 
 enum class PasswordStrength {
@@ -54,6 +57,24 @@ object Validator {
             name.length > 100 -> ValidationResult.Invalid(Res.string.name_is_too_long)
             else -> ValidationResult.Valid
         }
+
+    fun validateUsername(username: String): ValidationResult = when {
+        username.isBlank() -> ValidationResult.Invalid(Res.string.field_required)
+        !Regex("[a-z0-9_]{3,30}").matches(username) ->
+            ValidationResult.Invalid(Res.string.invalid_username)
+        else -> ValidationResult.Valid
+    }
+
+    fun validatePhoneNumber(phoneNumber: String): ValidationResult = when {
+        phoneNumber.isEmpty() -> ValidationResult.Valid
+        phoneNumber.length > 30 || !Regex("\\+?[0-9][0-9 ()-]*[0-9]").matches(phoneNumber) ->
+            ValidationResult.Invalid(Res.string.invalid_phone_number)
+        else -> ValidationResult.Valid
+    }
+
+    fun validateBio(bio: String): ValidationResult =
+        if (characterCount(bio) > 500) ValidationResult.Invalid(Res.string.biography_too_long)
+        else ValidationResult.Valid
 
     fun validatePasswordForLogin(password: String): ValidationResult = when {
         password.isEmpty() ->
@@ -110,4 +131,9 @@ object Validator {
 
     fun allValid(vararg results: ValidationResult?): Boolean =
         results.all { it?.isValid == true }
+
+    private fun characterCount(value: String): Int = value.indices.count { index ->
+        index == 0 || !value[index].isLowSurrogate() || !value[index - 1].isHighSurrogate()
+    }
+
 }

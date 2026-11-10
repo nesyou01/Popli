@@ -10,12 +10,9 @@ import com.slack.circuit.runtime.CircuitUiState
 data class UpdateProfileFieldState(
     val field: ProfileField,
     val value: String,
-    val canSave: Boolean,
     val oldPassword: String,
     val confirmation: String,
-    val oldPasswordError: Boolean,
-    val confirmationError: Boolean,
-    val unchangedPasswordError: Boolean,
+    val validation: UpdateProfileFieldValidation,
     val eventSink: (UpdateProfileFieldEvent) -> Unit,
 ) : CircuitUiState
 

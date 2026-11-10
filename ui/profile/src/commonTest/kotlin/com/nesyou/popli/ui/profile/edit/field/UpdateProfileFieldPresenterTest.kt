@@ -86,18 +86,24 @@ class UpdateProfileFieldPresenterTest {
             initial.eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
             awaitItem().eventSink(UpdateProfileFieldEvent.ConfirmationChanged("different"))
             val mismatch = awaitItem()
-            assertTrue(mismatch.confirmationError)
+            assertNull(mismatch.validation.confirmation)
             assertFalse(mismatch.canSave)
-            mismatch.eventSink(UpdateProfileFieldEvent.ConfirmationChanged("newPassword123"))
+            mismatch.eventSink(UpdateProfileFieldEvent.Save)
+            val submittedMismatch = awaitItem()
+            assertFalse(submittedMismatch.validation.confirmation!!.isValid)
+            submittedMismatch.eventSink(UpdateProfileFieldEvent.ConfirmationChanged("newPassword123"))
             awaitItem().eventSink(UpdateProfileFieldEvent.OldPasswordChanged("wrongPassword"))
             val wrongOld = awaitItem()
-            assertTrue(wrongOld.oldPasswordError)
+            assertNull(wrongOld.validation.oldPassword)
             assertFalse(wrongOld.canSave)
-            wrongOld.eventSink(UpdateProfileFieldEvent.OldPasswordChanged("demo1234"))
+            wrongOld.eventSink(UpdateProfileFieldEvent.Save)
+            val submittedOld = awaitItem()
+            assertFalse(submittedOld.validation.oldPassword!!.isValid)
+            submittedOld.eventSink(UpdateProfileFieldEvent.OldPasswordChanged("demo1234"))
             val valid = awaitItem()
             assertTrue(valid.canSave)
-            assertFalse(valid.oldPasswordError)
-            assertFalse(valid.confirmationError)
+            assertNull(valid.validation.oldPassword)
+            assertTrue(valid.validation.confirmation!!.isValid)
             valid.eventSink(UpdateProfileFieldEvent.Save)
             assertEquals(
                 ProfileFieldResult(field = ProfileField.Password, value = "newPassword123"),
@@ -115,23 +121,51 @@ class UpdateProfileFieldPresenterTest {
             awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
             val invalid = awaitItem()
             invalid.eventSink(UpdateProfileFieldEvent.Save)
-            invalid.eventSink(UpdateProfileFieldEvent.Back)
+            awaitItem().eventSink(UpdateProfileFieldEvent.Back)
             assertNull(navigator.awaitPop().result)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun requiredFieldsRejectBlankDraftsButBiographyCanBeCleared() = runTest {
+    fun requiredFieldsRejectBlankDraftsButPhoneAndBiographyCanBeCleared() = runTest {
         for (field in ProfileField.entries.filter { it != ProfileField.Password }) {
             val screen = UpdateProfileFieldScreen(field = field, value = "Original")
             val navigator = FakeNavigator(EditProfileScreen, screen)
             UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
                 awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged(""))
                 val edited = awaitItem()
-                assertEquals(field == ProfileField.About, edited.canSave)
+                assertEquals(field == ProfileField.About || field == ProfileField.Phone, edited.canSave)
                 cancelAndIgnoreRemainingEvents()
             }
         }
     }
+
+    @Test
+    fun validationAppearsOnSaveAndClearsWhenTheInputChanges() = runTest {
+        val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "buyer")
+        val navigator = FakeNavigator(EditProfileScreen, screen)
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
+            val initial = awaitItem()
+            assertNull(initial.validation.value)
+            initial.eventSink(UpdateProfileFieldEvent.ValueChanged("invalid username"))
+            val invalid = awaitItem()
+            assertNull(invalid.validation.value)
+            assertFalse(invalid.canSave)
+            invalid.eventSink(UpdateProfileFieldEvent.Save)
+            val submitted = awaitItem()
+            assertFalse(submitted.validation.value!!.isValid)
+            submitted.eventSink(UpdateProfileFieldEvent.ValueChanged("new_buyer"))
+            val corrected = awaitItem()
+            assertNull(corrected.validation.value)
+            assertTrue(corrected.canSave)
+            corrected.eventSink(UpdateProfileFieldEvent.Save)
+            assertEquals(
+                ProfileFieldResult(field = ProfileField.Username, value = "new_buyer"),
+                navigator.awaitPop().result,
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
 }

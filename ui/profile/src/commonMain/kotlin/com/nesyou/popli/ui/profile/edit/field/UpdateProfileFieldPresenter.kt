@@ -3,8 +3,10 @@ package com.nesyou.popli.ui.profile.edit.field
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.nesyou.popli.ui.navigation.ProfileField
 import com.nesyou.popli.ui.navigation.ProfileFieldResult
 import com.nesyou.popli.ui.navigation.UpdateProfileFieldScreen
@@ -26,31 +28,52 @@ class UpdateProfileFieldPresenter(
         var value by rememberSaveable { mutableStateOf(if (isPassword) "" else screen.value) }
         var oldPassword by rememberSaveable { mutableStateOf("") }
         var confirmation by rememberSaveable { mutableStateOf("") }
-        val canSave = if (isPassword) {
-            oldPassword == screen.value && oldPassword.isNotBlank() && value.isNotBlank() &&
-                value != screen.value && value == confirmation
-        } else {
-            value != screen.value && (screen.field == ProfileField.About || value.isNotBlank())
-        }
+        var validation by remember(screen) { mutableStateOf(UpdateProfileFieldValidation()) }
+
 
         return UpdateProfileFieldState(
             field = screen.field,
             value = value,
-            canSave = canSave,
             oldPassword = oldPassword,
             confirmation = confirmation,
-            oldPasswordError = isPassword && oldPassword.isNotEmpty() && oldPassword != screen.value,
-            confirmationError = isPassword && confirmation.isNotEmpty() && confirmation != value,
-            unchangedPasswordError = isPassword && value.isNotEmpty() && value == screen.value,
+            validation = validation,
         ) { event ->
             when (event) {
                 UpdateProfileFieldEvent.Back -> navigator.pop()
-                UpdateProfileFieldEvent.Save -> if (canSave) {
-                    navigator.pop(ProfileFieldResult(field = screen.field, value = value))
+                UpdateProfileFieldEvent.Save -> {
+                    validation = UpdateProfileFieldValidator.validate(
+                        field = screen.field,
+                        value = value,
+                        oldPassword = oldPassword,
+                        confirmation = confirmation,
+                        currentPassword = screen.value,
+                    )
+                    val canSave = validation.isValid && (isPassword || value != screen.value)
+
+                    if (canSave) {
+                        navigator.pop(
+                            ProfileFieldResult(
+                                field = screen.field,
+                                value = value
+                            )
+                        )
+                    }
                 }
-                is UpdateProfileFieldEvent.ValueChanged -> value = event.value
-                is UpdateProfileFieldEvent.OldPasswordChanged -> oldPassword = event.value
-                is UpdateProfileFieldEvent.ConfirmationChanged -> confirmation = event.value
+
+                is UpdateProfileFieldEvent.ValueChanged -> Snapshot.withMutableSnapshot {
+                    value = event.value
+                    validation = validation.copy(value = null, confirmation = null)
+                }
+
+                is UpdateProfileFieldEvent.OldPasswordChanged -> Snapshot.withMutableSnapshot {
+                    oldPassword = event.value
+                    validation = validation.copy(oldPassword = null)
+                }
+
+                is UpdateProfileFieldEvent.ConfirmationChanged -> Snapshot.withMutableSnapshot {
+                    confirmation = event.value
+                    validation = validation.copy(confirmation = null)
+                }
             }
         }
     }
@@ -60,6 +83,10 @@ class UpdateProfileFieldPresenter(
 class UpdateProfileFieldPresenterFactory(
     private val presenter: (Navigator, UpdateProfileFieldScreen) -> UpdateProfileFieldPresenter,
 ) : Presenter.Factory {
-    override fun create(screen: Screen, navigator: Navigator, context: CircuitContext): Presenter<*>? =
+    override fun create(
+        screen: Screen,
+        navigator: Navigator,
+        context: CircuitContext
+    ): Presenter<*>? =
         if (screen is UpdateProfileFieldScreen) presenter(navigator, screen) else null
 }
