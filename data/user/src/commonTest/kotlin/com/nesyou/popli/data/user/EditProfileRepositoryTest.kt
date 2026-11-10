@@ -19,8 +19,14 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -32,6 +38,35 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EditProfileRepositoryTest {
+    @Test
+    fun observesStoredUserUpdatesAndRemovalWithoutHttpRequests() = runBlocking {
+        withRepository({ error("Observing stored user must not send HTTP requests") }) { repository, session ->
+            val names = mutableListOf<String?>()
+            val observer = launch(start = CoroutineStart.UNDISPATCHED) {
+                repository.observeStoredUser().map { it?.name }.take(3).toList(names)
+            }
+            session.value = session.value.copy(user = profileTestJson.decodeFromString(userJson))
+            yield()
+            session.value = session.value.copy(user = null)
+            observer.join()
+            assertEquals(listOf(null, "Buyer", null), names)
+        }
+    }
+
+    @Test
+    fun readsStoredUserWithoutRequestingProfile() = runBlocking {
+        withRepository({ error("Reading stored user must not send HTTP requests") }) { repository, session ->
+            assertNull(repository.getStoredUser())
+            session.value = session.value.copy(user = profileTestJson.decodeFromString(userJson))
+            val user = repository.getStoredUser()
+            assertEquals(9L, user?.id)
+            assertEquals("Buyer", user?.name)
+            assertEquals("+212612345678", user?.phoneNumber)
+            assertEquals("Sneaker collector", user?.bio)
+            assertEquals("token", session.value.token)
+        }
+    }
+
     @Test
     fun loadsPhoneAndBioIntoProfileAndSession() = runBlocking {
         withRepository({ request ->
@@ -150,7 +185,7 @@ private suspend fun withRepository(
     }) {
         expectSuccess = true
         defaultRequest { url("https://example.test/api/v1/"); contentType(ContentType.Application.Json) }
-        install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        install(ContentNegotiation) { json(profileTestJson) }
     }
     try {
         block(EditProfileRepositoryImpl(client, AppDispatchers(), object : DataStore<UserSession> {
@@ -163,3 +198,5 @@ private suspend fun withRepository(
 
 private val userJson = """{"id":9,"name":"Buyer","username":"buyer","email":"buyer@example.test","phone_number":"+212612345678","bio":"Sneaker collector","avatar_url":null,"email_verified_at":null,"created_at":null,"updated_at":null,"roles":[],"capabilities":{"can_create_listing":false,"can_moderate_reels":false,"can_manage_roles":false}}"""
 private val profileJson = userJson.dropLast(1) + """, "is_verified":false,"is_top_seller":false,"rating":null,"review_count":0,"items_for_sale_count":0,"items_sold_count":0,"followers_count":0,"following_count":0}"""
+
+private val profileTestJson = Json { ignoreUnknownKeys = true }

@@ -80,7 +80,7 @@ class UpdateProfileFieldPresenter(
                                         ProfileField.Name -> repository.updateProfile(name = submittedValue).name
                                         ProfileField.Username -> repository.updateProfile(username = submittedValue).username.orEmpty()
                                         ProfileField.Phone, ProfileField.About -> {
-                                            val user = repository.getProfile().user.user
+                                            val user = requireNotNull(repository.getStoredUser())
                                             val updatedUser = repository.updateProfile(
                                                 phoneNumber = if (screen.field == ProfileField.Phone) submittedValue.ifBlank { null } else user.phoneNumber,
                                                 bio = if (screen.field == ProfileField.About) submittedValue.ifBlank { null } else user.bio,

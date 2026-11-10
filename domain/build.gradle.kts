@@ -7,4 +7,8 @@ kotlin {
     android {
         namespace = "com.nesyou.popli.domain"
     }
+
+    sourceSets.commonMain.dependencies {
+        api(libs.coroutines.core)
+    }
 }

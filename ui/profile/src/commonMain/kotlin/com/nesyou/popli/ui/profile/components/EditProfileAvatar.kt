@@ -35,6 +35,7 @@ internal fun EditProfileAvatar(
     isLoading: Boolean = false,
 ) {
     var isImageLoading by remember(avatarUrl) { mutableStateOf(!avatarUrl.isNullOrBlank()) }
+
     Box(modifier = modifier) {
         Surface(
             modifier = Modifier.size(120.dp),

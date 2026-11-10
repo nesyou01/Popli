@@ -36,7 +36,6 @@ import com.nesyou.popli.resources.password_label
 import com.nesyou.popli.resources.personal_information
 import com.nesyou.popli.resources.phone_number
 import com.nesyou.popli.resources.username
-import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.media.rememberImagePicker
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.core.theme.SCREEN_CONTENT_PADDING
@@ -104,19 +103,13 @@ internal fun EditProfileUi(
                 .padding(SCREEN_CONTENT_PADDING),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            if (state.isLoading && state.user == null) {
+            if (state.profile == null) {
                 EditProfileSkeleton()
                 return@Column
             }
 
-            if (state.loadError != null) {
-                ErrorState(
-                    onRetry = { state.eventSink(EditProfileEvent.Retry) },
-                )
-                return@Column
-            }
+            val user = state.profile
 
-            val user = state.user ?: return@Column
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -134,11 +127,19 @@ internal fun EditProfileUi(
             }
 
             state.photoError?.let {
-                Text(text = stringResource(it), color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = stringResource(it),
+                    color = MaterialTheme.colorScheme.error
+                )
             }
+
             state.uploadError?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
+
             EditProfileSection(
                 title = Res.string.personal_information,
             ) {

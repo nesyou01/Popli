@@ -51,3 +51,7 @@ No commits, pushes, or integration actions were performed. Existing unrelated wo
 ## Follow-up: rememberScreenData
 
 Requested in chat: replace the custom edit-profile load effect with rememberScreenData. Edit profile now uses its data, loading/error state, retry and refresh methods. Restored the shared helper's missing retryAttempt effect key and publish data/loading/error changes atomically, so retries restart and consumers never see completed data still marked loading. The previously listed retry/refresh failures are resolved. Final managed run of :ui:common:testAndroidHostTest :ui:profile:testAndroidHostTest :shared:compileAndroidMain succeeded.
+
+## Follow-up: stored user as the only screen source
+
+Edit profile now loads only getStoredUser() through rememberScreenData and refreshes storage after successful updates. Removed the initial profile GET and the extra GET previously used when updating phone/biography. Regression tests assert no profile GET, no extra read on recomposition, retry for missing storage, and storage refresh after avatar upload. Full profile tests and shared Android compilation passed.

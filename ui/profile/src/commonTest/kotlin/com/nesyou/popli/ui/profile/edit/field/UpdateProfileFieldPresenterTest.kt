@@ -88,6 +88,7 @@ class UpdateProfileFieldPresenterTest {
                 awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged(""))
                 awaitItem().eventSink(UpdateProfileFieldEvent.Save)
                 navigator.awaitPop()
+                assertEquals(0, repository.getCalls)
                 if (field == ProfileField.Phone) {
                     assertNull(repository.user.phoneNumber)
                     assertEquals("Keep my biography", repository.user.bio)
