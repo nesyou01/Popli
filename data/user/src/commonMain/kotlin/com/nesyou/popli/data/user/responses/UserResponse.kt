@@ -21,4 +21,8 @@ data class UserResponse(
     val createdAt: String? = null,
     @SerialName("updated_at")
     val updatedAt: String? = null,
+    @SerialName("phone_number")
+    val phoneNumber: String? = null,
+    @SerialName("bio")
+    val bio: String? = null,
 )

@@ -9,4 +9,6 @@ data class User(
     val emailVerifiedAt: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
+    val phoneNumber: String? = null,
+    val bio: String? = null,
 )

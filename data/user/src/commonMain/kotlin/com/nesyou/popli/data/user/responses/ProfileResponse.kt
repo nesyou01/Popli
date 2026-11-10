@@ -37,4 +37,8 @@ data class ProfileResponse(
     val followersCount: Long,
     @SerialName("following_count")
     val followingCount: Long,
+    @SerialName("phone_number")
+    val phoneNumber: String? = null,
+    @SerialName("bio")
+    val bio: String? = null,
 )
