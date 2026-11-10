@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.navigation.AddressesScreen
+import com.nesyou.popli.ui.navigation.EditProfileScreen
 import com.nesyou.popli.ui.navigation.HelpSupportScreen
 import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
@@ -41,7 +42,7 @@ class ProfilePresenter(
                 ProfileEvent.MyBids -> navigator.goTo(MyBidsScreen)
                 ProfileEvent.SavedItems -> { navigator.goTo(SavedItemsScreen) }
                 ProfileEvent.RetryProfile -> profile.retry()
-                ProfileEvent.EditProfile,
+                ProfileEvent.EditProfile -> navigator.goTo(EditProfileScreen)
 
 
 

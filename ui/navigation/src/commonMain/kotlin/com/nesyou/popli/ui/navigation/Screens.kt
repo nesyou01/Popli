@@ -98,3 +98,6 @@ data object TermsPoliciesScreen : AppScreen
 
 @Serializable
 data class PolicyScreen(val id: Long, val title: String = "") : AppScreen
+
+@Serializable
+data object EditProfileScreen : AppScreen

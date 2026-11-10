@@ -498,4 +498,11 @@ extraordinary.</string>
     <string name="policies_hero_description">Read the terms and policies that guide your experience.</string>
     <string name="policies_heading">Our policies</string>
     <string name="policies_empty">No policies available yet</string>
+    <string name="personal_information">Personal information</string>
+    <string name="account">Account</string>
+    <string name="username">Username</string>
+    <string name="about_you">About you</string>
+    <string name="save_changes">Save changes</string>
+    <string name="demo_changes_saved">Demo changes saved</string>
+    <string name="demo_profile_notice">These changes stay on this screen and do not update your account.</string>
 </resources>
