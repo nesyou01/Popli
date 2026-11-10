@@ -21,13 +21,13 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.addresses
 import com.nesyou.popli.resources.edit_profile
 import com.nesyou.popli.resources.help_support
-import com.nesyou.popli.resources.ic_arrow_back
 import com.nesyou.popli.resources.ic_card
 import com.nesyou.popli.resources.ic_chevron_right
 import com.nesyou.popli.resources.ic_document
 import com.nesyou.popli.resources.ic_gavel
 import com.nesyou.popli.resources.ic_heart
 import com.nesyou.popli.resources.ic_help
+import com.nesyou.popli.resources.ic_log_out
 import com.nesyou.popli.resources.ic_package
 import com.nesyou.popli.resources.ic_profile
 import com.nesyou.popli.resources.ic_tag
@@ -170,7 +170,7 @@ private val ProfileMenuItems = ImmutableList(
     ),
     ImmutableList(
         ProfileMenuItem(
-            icon = Res.drawable.ic_arrow_back,
+            icon = Res.drawable.ic_log_out,
             label = Res.string.log_out,
             isDanger = true,
             withArrow = false,
