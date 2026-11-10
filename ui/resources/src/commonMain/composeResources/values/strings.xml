@@ -515,4 +515,5 @@ extraordinary.</string>
     <string name="invalid_username">Use 3–30 lowercase letters, numbers, or underscores.</string>
     <string name="invalid_phone_number">Enter a valid phone number with at most 30 characters.</string>
     <string name="biography_too_long">Your bio must be at most 500 characters.</string>
+    <string name="avatar_upload_error">Choose a JPEG, PNG or WebP photo up to 2 MB and 4096 × 4096 pixels.</string>
 </resources>

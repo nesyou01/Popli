@@ -17,6 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.about_you
 import com.nesyou.popli.resources.full_name
@@ -51,6 +54,10 @@ import org.jetbrains.compose.resources.stringResource
 class UpdateProfileFieldUiFactory : Ui.Factory {
     override fun create(screen: Screen, context: CircuitContext): Ui<*>? =
         if (screen is UpdateProfileFieldScreen) ui<UpdateProfileFieldState> { state, modifier ->
+            NavigationBackHandler(
+                state = rememberNavigationEventState(NavigationEventInfo.None),
+                onBackCompleted = { state.eventSink(UpdateProfileFieldEvent.Back) },
+            )
             UpdateProfileFieldUi(state = state, modifier = modifier)
         } else null
 }
@@ -118,6 +125,7 @@ internal fun UpdateProfileFieldUi(state: UpdateProfileFieldState, modifier: Modi
                             Icon(painter = painterResource(icon), contentDescription = null)
                         },
                         multiline = state.field == ProfileField.About,
+                        withHeight = false,
                         isError = state.validation.value?.isValid == false,
                         supportingContent = {
                             FieldError(
@@ -134,8 +142,12 @@ internal fun UpdateProfileFieldUi(state: UpdateProfileFieldState, modifier: Modi
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                state.error?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error)
+                }
                 AppButton(
                     onClick = { state.eventSink(UpdateProfileFieldEvent.Save) },
+                    enabled = !state.isSaving,
                 ) {
                     Text(stringResource(Res.string.save_changes))
                 }

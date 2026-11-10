@@ -1,11 +1,15 @@
 package com.nesyou.popli.ui.profile.edit.field
 
+import com.nesyou.popli.ui.core.utils.LoadingManager
+import com.nesyou.popli.ui.core.utils.LocalLoadingManager
 import com.nesyou.popli.ui.navigation.EditProfileScreen
 import com.nesyou.popli.ui.navigation.ProfileField
 import com.nesyou.popli.ui.navigation.ProfileFieldResult
 import com.nesyou.popli.ui.navigation.UpdateProfileFieldScreen
+import com.nesyou.popli.ui.profile.edit.FakeEditProfileRepository
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -21,151 +25,109 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class UpdateProfileFieldPresenterTest {
-    @BeforeTest
-    fun setUp() {
+    private lateinit var loadingManager: LoadingManager
+
+    @BeforeTest fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        loadingManager = LoadingManager()
     }
+    @AfterTest fun tearDown() { Dispatchers.resetMain() }
 
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    @Test
-    fun saveReturnsChangedFieldToProfile() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Name, value = "Demo Buyer")
+    @Test fun savePersistsBeforeReturningAndIgnoresDuplicateTaps() = runTest {
+        val repository = FakeEditProfileRepository()
+        val pending = CompletableDeferred<Unit>()
+        repository.beforeUpdate = { pending.await() }
+        val screen = UpdateProfileFieldScreen(field = ProfileField.Name, value = "Actual Buyer")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            val initial = awaitItem()
-            assertEquals("Demo Buyer", initial.value)
-            assertFalse(initial.canSave)
-            initial.eventSink(UpdateProfileFieldEvent.ValueChanged("New Name"))
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("New Name"))
             val edited = awaitItem()
-            assertTrue(edited.canSave)
             edited.eventSink(UpdateProfileFieldEvent.Save)
-            assertEquals(
-                ProfileFieldResult(field = ProfileField.Name, value = "New Name"),
-                navigator.awaitPop().result,
-            )
+            var saving = awaitItem()
+            while (!saving.isSaving) saving = awaitItem()
+            assertTrue(saving.isSaving)
+            assertTrue(loadingManager.isLoading)
+            edited.eventSink(UpdateProfileFieldEvent.Save)
+            assertEquals(1, repository.updateCalls)
+            assertEquals("Actual Buyer", repository.user.name)
+            pending.complete(Unit)
+            assertEquals(ProfileFieldResult(field = ProfileField.Name, value = "New Name"), navigator.awaitPop().result)
+            assertEquals("New Name", repository.user.name)
+            assertFalse(loadingManager.isLoading)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
-    @Test
-    fun backDiscardsDraftWithoutReturningAnUpdate() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "popli_demo")
+    @Test fun failedSavePreservesDraftAndCanBeRetried() = runTest {
+        val repository = FakeEditProfileRepository().apply { failure = com.nesyou.popli.data.core.exceptions.ApiException("offline") }
+        val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "actual_buyer")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("new_username"))
-            awaitItem().eventSink(UpdateProfileFieldEvent.Back)
-            assertNull(navigator.awaitPop().result)
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("new_buyer"))
+            awaitItem().eventSink(UpdateProfileFieldEvent.Save)
+            var failed = awaitItem()
+            while (failed.error == null) failed = awaitItem()
+            assertFalse(failed.isSaving)
+            assertFalse(loadingManager.isLoading)
+            assertEquals("new_buyer", failed.value)
+            assertEquals("actual_buyer", repository.user.username)
+            repository.failure = null
+            failed.eventSink(UpdateProfileFieldEvent.Save)
+            assertEquals(ProfileFieldResult(field = ProfileField.Username, value = "new_buyer"), navigator.awaitPop().result)
+            assertEquals("new_buyer", repository.user.username)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
-    @Test
-    fun passwordCannotBeSavedWithoutOldPasswordAndConfirmation() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Password, value = "demo1234")
-        val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
-            assertFalse(awaitItem().canSave)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun passwordRequiresMatchingOldPasswordAndConfirmationBeforeReturningNewPassword() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Password, value = "demo1234")
-        val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            val initial = awaitItem()
-            assertEquals("", initial.value)
-            assertEquals("", initial.oldPassword)
-            assertEquals("", initial.confirmation)
-            initial.eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
-            awaitItem().eventSink(UpdateProfileFieldEvent.ConfirmationChanged("different"))
-            val mismatch = awaitItem()
-            assertNull(mismatch.validation.confirmation)
-            assertFalse(mismatch.canSave)
-            mismatch.eventSink(UpdateProfileFieldEvent.Save)
-            val submittedMismatch = awaitItem()
-            assertFalse(submittedMismatch.validation.confirmation!!.isValid)
-            submittedMismatch.eventSink(UpdateProfileFieldEvent.ConfirmationChanged("newPassword123"))
-            awaitItem().eventSink(UpdateProfileFieldEvent.OldPasswordChanged("wrongPassword"))
-            val wrongOld = awaitItem()
-            assertNull(wrongOld.validation.oldPassword)
-            assertFalse(wrongOld.canSave)
-            wrongOld.eventSink(UpdateProfileFieldEvent.Save)
-            val submittedOld = awaitItem()
-            assertFalse(submittedOld.validation.oldPassword!!.isValid)
-            submittedOld.eventSink(UpdateProfileFieldEvent.OldPasswordChanged("demo1234"))
-            val valid = awaitItem()
-            assertTrue(valid.canSave)
-            assertNull(valid.validation.oldPassword)
-            assertTrue(valid.validation.confirmation!!.isValid)
-            valid.eventSink(UpdateProfileFieldEvent.Save)
-            assertEquals(
-                ProfileFieldResult(field = ProfileField.Password, value = "newPassword123"),
-                navigator.awaitPop().result,
-            )
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun invalidPasswordSaveDoesNotReturnAnUpdate() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Password, value = "demo1234")
-        val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
-            val invalid = awaitItem()
-            invalid.eventSink(UpdateProfileFieldEvent.Save)
-            awaitItem().eventSink(UpdateProfileFieldEvent.Back)
-            assertNull(navigator.awaitPop().result)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun requiredFieldsRejectBlankDraftsButPhoneAndBiographyCanBeCleared() = runTest {
-        for (field in ProfileField.entries.filter { it != ProfileField.Password }) {
+    @Test fun clearingOptionalFieldPreservesOtherOptionalField() = runTest {
+        for (field in listOf(ProfileField.Phone, ProfileField.About)) {
+            val repository = FakeEditProfileRepository()
             val screen = UpdateProfileFieldScreen(field = field, value = "Original")
             val navigator = FakeNavigator(EditProfileScreen, screen)
-            UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
+            UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
                 awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged(""))
-                val edited = awaitItem()
-                assertEquals(field == ProfileField.About || field == ProfileField.Phone, edited.canSave)
+                awaitItem().eventSink(UpdateProfileFieldEvent.Save)
+                navigator.awaitPop()
+                if (field == ProfileField.Phone) {
+                    assertNull(repository.user.phoneNumber)
+                    assertEquals("Keep my biography", repository.user.bio)
+                } else {
+                    assertNull(repository.user.bio)
+                    assertEquals("+212612345678", repository.user.phoneNumber)
+                }
                 cancelAndIgnoreRemainingEvents()
             }
         }
     }
 
-    @Test
-    fun validationAppearsOnSaveAndClearsWhenTheInputChanges() = runTest {
-        val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "buyer")
+    @Test fun passwordIsVerifiedByServerAndNeverReturnedInNavigationResult() = runTest {
+        val repository = FakeEditProfileRepository()
+        val screen = UpdateProfileFieldScreen(field = ProfileField.Password, value = "")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen).test {
-            val initial = awaitItem()
-            assertNull(initial.validation.value)
-            initial.eventSink(UpdateProfileFieldEvent.ValueChanged("invalid username"))
-            val invalid = awaitItem()
-            assertNull(invalid.validation.value)
-            assertFalse(invalid.canSave)
-            invalid.eventSink(UpdateProfileFieldEvent.Save)
-            val submitted = awaitItem()
-            assertFalse(submitted.validation.value!!.isValid)
-            submitted.eventSink(UpdateProfileFieldEvent.ValueChanged("new_buyer"))
-            val corrected = awaitItem()
-            assertNull(corrected.validation.value)
-            assertTrue(corrected.canSave)
-            corrected.eventSink(UpdateProfileFieldEvent.Save)
-            assertEquals(
-                ProfileFieldResult(field = ProfileField.Username, value = "new_buyer"),
-                navigator.awaitPop().result,
-            )
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
+            awaitItem().eventSink(UpdateProfileFieldEvent.OldPasswordChanged("actualPassword456"))
+            awaitItem().eventSink(UpdateProfileFieldEvent.ConfirmationChanged("newPassword123"))
+            awaitItem().eventSink(UpdateProfileFieldEvent.Save)
+            assertEquals(ProfileFieldResult(field = ProfileField.Password, value = ""), navigator.awaitPop().result)
+            assertEquals(listOf("actualPassword456", "newPassword123", "newPassword123"), repository.passwordArguments)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
+    @Test fun invalidSaveDoesNotCallRepositoryAndBackDiscardsDraft() = runTest {
+        val repository = FakeEditProfileRepository()
+        val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "actual_buyer")
+        val navigator = FakeNavigator(EditProfileScreen, screen)
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+            awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("invalid username"))
+            awaitItem().eventSink(UpdateProfileFieldEvent.Save)
+            val invalid = awaitItem()
+            assertFalse(invalid.validation.isValid)
+            assertEquals(0, repository.updateCalls)
+            invalid.eventSink(UpdateProfileFieldEvent.Back)
+            assertNull(navigator.awaitPop().result)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

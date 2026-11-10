@@ -13,6 +13,8 @@ data class UpdateProfileFieldState(
     val oldPassword: String,
     val confirmation: String,
     val validation: UpdateProfileFieldValidation,
+    val isSaving: Boolean = false,
+    val error: String? = null,
     val eventSink: (UpdateProfileFieldEvent) -> Unit,
 ) : CircuitUiState
 

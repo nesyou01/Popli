@@ -84,6 +84,10 @@ interface SharedUiComponent : UiAuthComponent,
                         polymorphic(CircuitSaveable::class) {
                             subclassesOfSealed(AppScreen.serializer())
                             subclass(
+                                com.nesyou.popli.ui.navigation.ProfileUpdatedResult::class,
+                                com.nesyou.popli.ui.navigation.ProfileUpdatedResult.serializer(),
+                            )
+                            subclass(
                                 com.nesyou.popli.ui.navigation.ProfileFieldResult::class,
                                 com.nesyou.popli.ui.navigation.ProfileFieldResult.serializer(),
                             )

@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.slack.circuit.retained.rememberRetained
 import kotlinx.coroutines.CancellationException
 
@@ -23,6 +24,9 @@ class ScreenData<T> internal constructor() {
     var isLoading: Boolean by mutableStateOf(true)
         private set
 
+    internal var retryAttempt by mutableStateOf(0)
+        private set
+
     private var hasLoaded = false
 
     fun retry() {
@@ -32,22 +36,34 @@ class ScreenData<T> internal constructor() {
 
     fun refresh() {
         if (isLoading) return
-        hasLoaded = false
-        isLoading = true
-        error = null
+        Snapshot.withMutableSnapshot {
+            hasLoaded = false
+            isLoading = true
+            error = null
+            retryAttempt++
+        }
     }
 
     internal suspend fun load(loader: suspend () -> T) {
         if (hasLoaded) return
-        isLoading = true
-        error = null
+        Snapshot.withMutableSnapshot {
+            isLoading = true
+            error = null
+        }
         try {
-            data = loader()
-            hasLoaded = true
+            val result = loader()
+            Snapshot.withMutableSnapshot {
+                data = result
+                hasLoaded = true
+                isLoading = false
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (exception: Exception) {
-            error = exception
+            Snapshot.withMutableSnapshot {
+                error = exception
+                isLoading = false
+            }
         } finally {
             isLoading = false
         }
@@ -62,7 +78,7 @@ fun <T> rememberScreenData(
     val state = rememberRetained(key1) { ScreenData<T>() }
     val loader by rememberUpdatedState(load)
 
-    LaunchedEffect(state) {
+    LaunchedEffect(state, state.retryAttempt) {
         state.load { loader() }
     }
 

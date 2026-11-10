@@ -13,12 +13,16 @@ fun AsyncImage(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     colorFilter: ColorFilter? = null,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Crop,
+    onLoadingStateChanged: (Boolean) -> Unit = {},
 ) =
     coil3.compose.AsyncImage(
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = contentScale,
         model = model,
-        colorFilter = colorFilter
+        colorFilter = colorFilter,
+        onLoading = { onLoadingStateChanged(true) },
+        onSuccess = { onLoadingStateChanged(false) },
+        onError = { onLoadingStateChanged(false) },
     )

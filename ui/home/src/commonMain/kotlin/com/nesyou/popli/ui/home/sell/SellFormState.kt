@@ -14,11 +14,11 @@ import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.CreatedListing
 import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.domain.sell.models.SellingMethod
+import com.nesyou.popli.ui.common.media.isValidImageUpload
 import com.nesyou.popli.ui.core.utils.currentTimeMillis
 import com.nesyou.popli.ui.home.controllers.SellValidationController
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.models.SellTextFields
-import com.nesyou.popli.ui.home.utils.isValidUpload
 import com.nesyou.popli.ui.home.utils.toListing
 import com.slack.circuit.runtime.Navigator
 import kotlin.time.Clock
@@ -144,7 +144,7 @@ internal class SellFormState {
             is SellEvent.EndChanged -> end = event.value
             is SellEvent.PhotosSelected -> {
                 validation.clear(SellInput.Photos)
-                if (event.photos.all { it.isValidUpload() }) {
+                if (event.photos.all { it.isValidImageUpload() }) {
                     photos = ImmutableList(photos + event.photos.take(10 - photos.size))
                 } else {
                     error = SellError.Media

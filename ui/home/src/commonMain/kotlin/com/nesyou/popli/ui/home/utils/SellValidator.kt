@@ -19,6 +19,7 @@ import com.nesyou.popli.resources.photos_required
 import com.nesyou.popli.resources.selling_method_required
 import com.nesyou.popli.resources.start_must_be_future
 import com.nesyou.popli.resources.title_too_long
+import com.nesyou.popli.ui.common.media.isValidImageUpload
 import com.nesyou.popli.ui.common.validation.ValidationResult
 import com.nesyou.popli.ui.home.models.SellInput
 import com.nesyou.popli.ui.home.models.SellValidation
@@ -93,7 +94,7 @@ internal object SellValidator {
             SellInput.Condition -> result(state.condition != null, Res.string.condition_required)
 
             SellInput.Photos -> result(
-                valid = state.photos.size in 1..10 && state.photos.all { it.isValidUpload() },
+                valid = state.photos.size in 1..10 && state.photos.all { it.isValidImageUpload() },
                 message = Res.string.photos_required,
             )
 

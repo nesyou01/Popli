@@ -18,7 +18,7 @@ class UpdateProfileFieldValidationTest {
     @Test
     fun validatesAllPasswordInputsAndConfirmation() {
         assertFalse(password(old = "", new = "newPassword123", confirmation = "newPassword123"))
-        assertFalse(password(old = "wrong", new = "newPassword123", confirmation = "newPassword123"))
+        assertTrue(password(old = "wrong", new = "newPassword123", confirmation = "newPassword123"))
         assertFalse(password(old = "demo1234", new = "demo1234", confirmation = "demo1234"))
         assertFalse(password(old = "demo1234", new = "short", confirmation = "short"))
         assertFalse(password(old = "demo1234", new = "newPassword123", confirmation = "different"))
@@ -36,6 +36,5 @@ class UpdateProfileFieldValidationTest {
             value = new,
             oldPassword = old,
             confirmation = confirmation,
-            currentPassword = "demo1234",
         ).isValid
 }

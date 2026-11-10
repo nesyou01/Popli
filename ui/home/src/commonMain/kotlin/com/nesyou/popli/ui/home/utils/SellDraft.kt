@@ -2,17 +2,12 @@ package com.nesyou.popli.ui.home.utils
 
 import com.nesyou.popli.domain.sell.models.CreateListing
 import com.nesyou.popli.domain.sell.models.ListingDelivery
-import com.nesyou.popli.domain.sell.models.ListingMedia
 import com.nesyou.popli.domain.sell.models.ListingPricing
 import com.nesyou.popli.domain.sell.models.SellingMethod
 import com.nesyou.popli.ui.home.sell.SellState
 import kotlin.time.Instant
 
 internal fun parsePriceMinor(value: String): Long? = SellValidator.parsePriceMinor(value)
-
-internal fun ListingMedia.isValidUpload(): Boolean = bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024 &&
-    contentType in setOf("image/jpeg", "image/png", "image/webp") &&
-    fileName.isNotBlank() && fileName.none { it in "\"\r\n\\/" }
 
 internal fun SellState.pricingOrNull(now: Instant): ListingPricing? {
     if (!SellValidator.validate(state = this, now = now).isStepValid(4)) return null

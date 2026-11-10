@@ -20,6 +20,7 @@ kotlin {
         }
         commonMain {
             dependencies {
+                implementation(libs.androidx.navigationevent.compose)
                 implementation(projects.domain)
                 implementation(projects.data.catalog)
                 implementation(projects.data.user)

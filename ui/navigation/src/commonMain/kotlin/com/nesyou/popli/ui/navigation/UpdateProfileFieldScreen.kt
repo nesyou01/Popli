@@ -21,3 +21,6 @@ data class UpdateProfileFieldScreen(
 
 @Serializable
 data class ProfileFieldResult(val field: ProfileField, val value: String) : PopResult
+
+@Serializable
+data object ProfileUpdatedResult : PopResult

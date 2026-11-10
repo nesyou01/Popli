@@ -109,7 +109,8 @@ class EditProfileRepositoryImpl(
                     append("avatar", bytes, Headers.build {
                         append(HttpHeaders.ContentType, ContentType.parse(contentType).toString())
                         append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                    })
+                    }
+                    )
                 })
                 contentType(multipart.contentType)
                 setBody(multipart)
