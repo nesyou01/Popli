@@ -14,6 +14,8 @@ data class ProfileState(
 
 @Immutable
 sealed interface ProfileEvent : CircuitUiEvent {
+    data object MyShop : ProfileEvent
+    data object ListItem : ProfileEvent
     data object EditProfile : ProfileEvent
     data object MyReviews : ProfileEvent
     data object MyOrders : ProfileEvent

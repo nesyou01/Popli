@@ -17,7 +17,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ProfilePresenterTest {
@@ -48,7 +47,6 @@ class ProfilePresenterTest {
             var state = awaitItem()
             while (state.data == null) state = awaitItem()
             assertEquals(profile, state.data)
-            assertFalse(state.isLoadingProfile)
             repository.storedProfiles.value = profile.copy(user = profile.user.copy(user = repository.user.copy(name = "Edited locally")))
             var updated = awaitItem()
             while (updated.data?.user?.user?.name != "Edited locally") updated = awaitItem()

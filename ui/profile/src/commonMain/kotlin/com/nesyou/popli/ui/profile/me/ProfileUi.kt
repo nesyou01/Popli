@@ -61,8 +61,8 @@ fun ProfileUi(
 
             item(key = "actions") {
                 ProfileActions(
-                    onListItem = { },
-                    onMyShop = { },
+                    onListItem = { state.eventSink(ProfileEvent.ListItem) },
+                    onMyShop = { state.eventSink(ProfileEvent.MyShop) },
                 )
             }
 

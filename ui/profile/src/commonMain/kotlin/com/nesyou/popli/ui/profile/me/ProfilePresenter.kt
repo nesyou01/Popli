@@ -11,8 +11,10 @@ import com.nesyou.popli.ui.navigation.HelpSupportScreen
 import com.nesyou.popli.ui.navigation.MyBidsScreen
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
 import com.nesyou.popli.ui.navigation.MyReviewsScreen
+import com.nesyou.popli.ui.navigation.MyShopScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.navigation.SavedItemsScreen
+import com.nesyou.popli.ui.navigation.SellScreen
 import com.nesyou.popli.ui.navigation.TermsPoliciesScreen
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
@@ -35,6 +37,8 @@ class ProfilePresenter(
             data = profile,
         ) { event ->
             when (event) {
+                ProfileEvent.MyShop -> navigator.goTo(MyShopScreen)
+                ProfileEvent.ListItem -> navigator.goTo(SellScreen)
                 ProfileEvent.TermsPolicies -> navigator.goTo(TermsPoliciesScreen)
                 ProfileEvent.HelpSupport -> navigator.goTo(HelpSupportScreen)
                 ProfileEvent.Addresses -> navigator.goTo(AddressesScreen)

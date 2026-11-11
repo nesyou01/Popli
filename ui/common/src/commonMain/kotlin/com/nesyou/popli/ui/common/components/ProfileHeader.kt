@@ -40,9 +40,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ProfileHeader(
     profile: Profile,
-    onChangePhoto: () -> Unit
+    onChangePhoto: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
