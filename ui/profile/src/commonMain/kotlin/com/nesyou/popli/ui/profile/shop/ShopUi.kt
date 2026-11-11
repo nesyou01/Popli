@@ -9,20 +9,16 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,10 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.close
 import com.nesyou.popli.resources.empty_collection
-import com.nesyou.popli.resources.ic_add
 import com.nesyou.popli.resources.ic_settings
 import com.nesyou.popli.resources.ic_share
-import com.nesyou.popli.resources.list_an_item
 import com.nesyou.popli.resources.my_shop
 import com.nesyou.popli.resources.no_items_filter_description
 import com.nesyou.popli.resources.no_reviews_yet
@@ -54,7 +48,6 @@ import com.nesyou.popli.ui.common.components.ProfileHeader
 import com.nesyou.popli.ui.common.components.ProfileStats
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyShopScreen
-import com.nesyou.popli.ui.profile.shop.components.ShopFilters
 import com.nesyou.popli.ui.profile.shop.components.ShopProductCard
 import com.nesyou.popli.ui.profile.shop.components.ShopTabs
 import com.slack.circuit.runtime.CircuitContext
@@ -105,28 +98,7 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
                     }
                 },
             )
-        },
-        bottomBar = {
-            Surface {
-                Button(
-                    onClick = { state.eventSink(ShopEvent.ListItem) },
-                    modifier = Modifier.navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth().height(54.dp),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    IconLabel(
-                        icon = Res.drawable.ic_add,
-                        label = Res.string.list_an_item,
-                        size = 24.dp
-                    )
-                    Spacer(Modifier.size(10.dp))
-                    Text(
-                        text = stringResource(Res.string.list_an_item),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-        },
+        }
     ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
@@ -152,18 +124,10 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
             item(key = "tabs", span = { GridItemSpan(maxLineSpan) }) {
                 ShopTabs(
                     tab = state.tab,
-                    onTabSelected = { state.eventSink(ShopEvent.TabSelected(it)) })
+                    onTabSelected = { state.eventSink(ShopEvent.TabSelected(it)) }
+                )
             }
 
-            if (state.tab != ShopTab.Reviews) {
-                item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
-                    ShopFilters(
-                        filter = state.filter,
-                        counts = state.counts,
-                        onFilterSelected = { state.eventSink(ShopEvent.FilterSelected(it)) },
-                    )
-                }
-            }
             if (state.products.isEmpty()) {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
@@ -172,6 +136,7 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
                     )
                 }
             }
+
             items(
                 items = state.products,
                 key = { it.id },
