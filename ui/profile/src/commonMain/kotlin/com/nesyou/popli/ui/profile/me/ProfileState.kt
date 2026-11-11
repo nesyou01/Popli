@@ -9,8 +9,6 @@ import com.slack.circuit.runtime.CircuitUiState
 @Stable
 data class ProfileState(
     val data: ProfileOverview? = null,
-    val isLoadingProfile: Boolean = true,
-    val hasProfileError: Boolean = false,
     val eventSink: (ProfileEvent) -> Unit,
 ) : CircuitUiState
 

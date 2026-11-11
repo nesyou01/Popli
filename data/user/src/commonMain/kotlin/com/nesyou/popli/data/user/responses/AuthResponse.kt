@@ -12,6 +12,8 @@ data class AuthResponse(
     @SerialName("token")
     val token: String,
     @SerialName("user")
-    val user: UserResponse
+    val user: UserResponse,
+    @SerialName("profile")
+    val profile: ProfileResponse,
 )
 

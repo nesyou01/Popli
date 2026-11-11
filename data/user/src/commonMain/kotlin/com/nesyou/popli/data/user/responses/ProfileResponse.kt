@@ -13,10 +13,6 @@ data class ProfileResponse(
     val username: String? = null,
     @SerialName("avatar_url")
     val avatarUrl: String? = null,
-    @SerialName("email")
-    val email: String = "",
-    @SerialName("email_verified_at")
-    val emailVerifiedAt: String? = null,
     @SerialName("created_at")
     val createdAt: String? = null,
     @SerialName("updated_at")
@@ -37,8 +33,6 @@ data class ProfileResponse(
     val followersCount: Long,
     @SerialName("following_count")
     val followingCount: Long,
-    @SerialName("phone_number")
-    val phoneNumber: String? = null,
     @SerialName("bio")
     val bio: String? = null,
 )

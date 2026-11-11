@@ -6,6 +6,7 @@ import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.requests.LoginRequest
 import com.nesyou.popli.data.user.requests.RegisterRequest
 import com.nesyou.popli.data.user.responses.AuthResponse
+import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
 import com.nesyou.popli.domain.user.repositories.AuthRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -56,7 +57,7 @@ class AuthRepositoryImpl(
     override suspend fun logout() {
         withContext(appDispatchers.io) {
             userSessionDataSource.updateData {
-                it.copy(token = null, user = null)
+                it.copy(token = null, profile = null)
             }
         }
     }
@@ -67,7 +68,12 @@ class AuthRepositoryImpl(
         userSessionDataSource.updateData {
             it.copy(
                 token = response.token,
-                user = response.user
+                profile = ProfileOverviewResponse(
+                    user = response.user,
+                    profile = response.profile,
+                    unreadNotificationCount = 0,
+                    cartItemCount = 0,
+                ),
             )
         }
 

@@ -11,7 +11,6 @@ import com.nesyou.popli.ui.common.components.ProfileHeader
 import com.nesyou.popli.ui.common.components.ProfileStats
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.profile.components.ProfileActions
-import com.nesyou.popli.ui.profile.components.ProfileError
 import com.nesyou.popli.ui.profile.components.ProfileMenus
 import com.nesyou.popli.ui.profile.components.profileHeaderLoadingSkeleton
 import com.slack.circuit.runtime.CircuitContext
@@ -45,15 +44,9 @@ fun ProfileUi(
         ) {
             val profile = state.data?.user
 
-            if (state.isLoadingProfile && profile == null) {
+            if (profile == null) {
                 profileHeaderLoadingSkeleton()
-            } else if (state.hasProfileError) {
-                item(key = "profileError") {
-                    ProfileError(
-                        onRetry = { state.eventSink(ProfileEvent.RetryProfile) }
-                    )
-                }
-            } else if (profile != null) {
+            } else {
                 item(key = "header") {
                     ProfileHeader(
                         profile = profile,

@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.nesyou.popli.domain.user.repositories.EditProfileRepository
+import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.common.utils.localizedMessage
 import com.nesyou.popli.ui.core.utils.currentLoadingManager
 import com.nesyou.popli.ui.navigation.ProfileField
@@ -26,6 +27,7 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class UpdateProfileFieldPresenter(
     private val repository: EditProfileRepository,
+    private val profileRepository: ProfileRepository,
     @Assisted private val navigator: Navigator,
     @Assisted private val screen: UpdateProfileFieldScreen,
 ) : Presenter<UpdateProfileFieldState> {
@@ -80,7 +82,7 @@ class UpdateProfileFieldPresenter(
                                         ProfileField.Name -> repository.updateProfile(name = submittedValue).name
                                         ProfileField.Username -> repository.updateProfile(username = submittedValue).username.orEmpty()
                                         ProfileField.Phone, ProfileField.About -> {
-                                            val user = requireNotNull(repository.getStoredUser())
+                                            val user = requireNotNull(profileRepository.getStoredUser())
                                             val updatedUser = repository.updateProfile(
                                                 phoneNumber = if (screen.field == ProfileField.Phone) submittedValue.ifBlank { null } else user.phoneNumber,
                                                 bio = if (screen.field == ProfileField.About) submittedValue.ifBlank { null } else user.bio,

@@ -3,7 +3,6 @@ package com.nesyou.popli.data.user
 import androidx.datastore.core.DataStore
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.user.local.models.UserSession
-import com.nesyou.popli.data.user.repositories.impl.EditProfileRepositoryImpl
 import com.nesyou.popli.data.user.repositories.impl.ProfileRepositoryImpl
 import com.nesyou.popli.domain.user.models.BidsFilter
 import io.ktor.client.HttpClient
@@ -160,15 +159,11 @@ private fun testClient(engine: MockEngine) = HttpClient(engine) {
 private fun repository(client: HttpClient) = ProfileRepositoryImpl(
     httpClient = client,
     appDispatchers = AppDispatchers(),
-    editProfileRepository = EditProfileRepositoryImpl(
-        httpClient = client,
-        appDispatchers = AppDispatchers(),
-        userSessionDataSource = object : DataStore<UserSession> {
-            override val data = flowOf(UserSession())
-            override suspend fun updateData(transform: suspend (UserSession) -> UserSession): UserSession =
-                error("Bids must not update the user session")
-        },
-    ),
+    userSessionDataSource = object : DataStore<UserSession> {
+        override val data = flowOf(UserSession())
+        override suspend fun updateData(transform: suspend (UserSession) -> UserSession): UserSession =
+            error("Bids must not update the user session")
+    },
 )
 
 private val bidsPage = """

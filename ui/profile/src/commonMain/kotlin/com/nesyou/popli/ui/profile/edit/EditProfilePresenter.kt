@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nesyou.popli.domain.user.repositories.EditProfileRepository
+import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.avatar_upload_error
 import com.nesyou.popli.ui.common.media.isValidImageUpload
@@ -34,11 +35,12 @@ import org.jetbrains.compose.resources.StringResource
 class EditProfilePresenter(
     @Assisted private val navigator: Navigator,
     private val repository: EditProfileRepository,
+    private val profileRepository: ProfileRepository,
 ) : Presenter<EditProfileState> {
 
     @Composable
     override fun present(): EditProfileState {
-        val profile by remember(repository::observeStoredUser)
+        val profile by remember(profileRepository::observeStoredUser)
             .collectAsStateWithLifecycle(null)
         var changed by rememberRetained { mutableStateOf(false) }
         var isUploading by remember { mutableStateOf(false) }
@@ -62,7 +64,7 @@ class EditProfilePresenter(
                         navigator.pop(if (changed) ProfileUpdatedResult else null)
 
                 EditProfileEvent.PhotoReadFailed -> photoError = Res.string.avatar_upload_error
-                is EditProfileEvent.PhotoSelected -> if (profile != null) {
+                is EditProfileEvent.PhotoSelected -> if (profile != null && !isUploading) {
                     val photo = event.photo
                     uploadError = null
                     photoError = null
@@ -79,7 +81,7 @@ class EditProfilePresenter(
                                         contentType = photo.contentType,
                                     )
                                     changed = true
-                                    repository.getProfile()
+                                    profileRepository.getProfile()
                                 }
                             } catch (exception: CancellationException) {
                                 throw exception

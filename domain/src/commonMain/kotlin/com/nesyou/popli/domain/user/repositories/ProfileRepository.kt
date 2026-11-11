@@ -12,8 +12,15 @@ import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
 import com.nesyou.popli.domain.user.models.User
+import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {
+    fun observeStoredProfile(): Flow<ProfileOverview?>
+
+    fun observeStoredUser(): Flow<User?>
+
+    suspend fun getStoredUser(): User?
+
     suspend fun getProfile(): ProfileOverview
 
     suspend fun getListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
@@ -43,11 +50,5 @@ interface ProfileRepository {
     suspend fun getFollowers(page: Int = 1, perPage: Int = 20): ImmutableList<PublicUser>
 
     suspend fun getFollowing(page: Int = 1, perPage: Int = 20): ImmutableList<PublicUser>
-
-    suspend fun updateProfile(name: String? = null, username: String? = null, email: String? = null): User
-
-    suspend fun updatePassword(currentPassword: String, password: String, passwordConfirmation: String): Unit
-
-    suspend fun uploadAvatar(bytes: ByteArray, fileName: String, contentType: String): User
 
 }

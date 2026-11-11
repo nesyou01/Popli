@@ -13,17 +13,17 @@ import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
 import com.nesyou.popli.domain.user.models.User
 
-internal fun UserResponse.toDomain(): User = User(
+internal fun UserResponse.toDomain(profile: ProfileResponse): User = User(
     id = id,
-    name = name,
-    username = username,
-    avatarUrl = avatarUrl,
+    name = profile.name,
+    username = profile.username,
+    avatarUrl = profile.avatarUrl,
     phoneNumber = phoneNumber,
-    bio = bio,
-    email = email,
+    bio = profile.bio,
+    email = email.orEmpty(),
     emailVerifiedAt = emailVerifiedAt,
-    createdAt = createdAt,
-    updatedAt = updatedAt,
+    createdAt = profile.createdAt,
+    updatedAt = profile.updatedAt,
 )
 
 internal fun PublicUserResponse.toDomain(): PublicUser = PublicUser(
@@ -60,19 +60,8 @@ internal fun ReviewResponse.toDomain(): Review = Review(
     reviewer = reviewer.toDomain(),
 )
 
-internal fun ProfileResponse.toDomain(): Profile = Profile(
-    user = User(
-        id = id,
-        name = name,
-        username = username,
-        avatarUrl = avatarUrl,
-        phoneNumber = phoneNumber,
-        bio = bio,
-        email = email,
-        emailVerifiedAt = emailVerifiedAt,
-        createdAt = createdAt,
-        updatedAt = updatedAt,
-    ),
+internal fun ProfileResponse.toDomain(account: UserResponse): Profile = Profile(
+    user = account.toDomain(profile = this),
     isVerified = isVerified,
     isTopSeller = isTopSeller,
     rating = rating,
@@ -84,20 +73,7 @@ internal fun ProfileResponse.toDomain(): Profile = Profile(
 )
 
 internal fun ProfileOverviewResponse.toDomain(): ProfileOverview = ProfileOverview(
-    user = user.toDomain(),
+    user = profile.toDomain(account = user),
     unreadNotificationCount = unreadNotificationCount,
     cartItemCount = cartItemCount,
-)
-
-internal fun ProfileResponse.toUserResponse(): UserResponse = UserResponse(
-    id = id,
-    name = name,
-    username = username,
-    avatarUrl = avatarUrl,
-    phoneNumber = phoneNumber,
-    bio = bio,
-    email = email,
-    emailVerifiedAt = emailVerifiedAt,
-    createdAt = createdAt,
-    updatedAt = updatedAt,
 )

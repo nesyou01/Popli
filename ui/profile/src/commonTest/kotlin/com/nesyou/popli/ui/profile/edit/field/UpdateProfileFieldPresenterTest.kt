@@ -39,7 +39,7 @@ class UpdateProfileFieldPresenterTest {
         repository.beforeUpdate = { pending.await() }
         val screen = UpdateProfileFieldScreen(field = ProfileField.Name, value = "Actual Buyer")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository, profileRepository = repository).test(LocalLoadingManager provides loadingManager) {
             awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("New Name"))
             val edited = awaitItem()
             edited.eventSink(UpdateProfileFieldEvent.Save)
@@ -62,7 +62,7 @@ class UpdateProfileFieldPresenterTest {
         val repository = FakeEditProfileRepository().apply { failure = com.nesyou.popli.data.core.exceptions.ApiException("offline") }
         val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "actual_buyer")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository, profileRepository = repository).test(LocalLoadingManager provides loadingManager) {
             awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("new_buyer"))
             awaitItem().eventSink(UpdateProfileFieldEvent.Save)
             var failed = awaitItem()
@@ -84,7 +84,7 @@ class UpdateProfileFieldPresenterTest {
             val repository = FakeEditProfileRepository()
             val screen = UpdateProfileFieldScreen(field = field, value = "Original")
             val navigator = FakeNavigator(EditProfileScreen, screen)
-            UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+            UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository, profileRepository = repository).test(LocalLoadingManager provides loadingManager) {
                 awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged(""))
                 awaitItem().eventSink(UpdateProfileFieldEvent.Save)
                 navigator.awaitPop()
@@ -105,7 +105,7 @@ class UpdateProfileFieldPresenterTest {
         val repository = FakeEditProfileRepository()
         val screen = UpdateProfileFieldScreen(field = ProfileField.Password, value = "")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository, profileRepository = repository).test(LocalLoadingManager provides loadingManager) {
             awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("newPassword123"))
             awaitItem().eventSink(UpdateProfileFieldEvent.OldPasswordChanged("actualPassword456"))
             awaitItem().eventSink(UpdateProfileFieldEvent.ConfirmationChanged("newPassword123"))
@@ -120,7 +120,7 @@ class UpdateProfileFieldPresenterTest {
         val repository = FakeEditProfileRepository()
         val screen = UpdateProfileFieldScreen(field = ProfileField.Username, value = "actual_buyer")
         val navigator = FakeNavigator(EditProfileScreen, screen)
-        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository).test(LocalLoadingManager provides loadingManager) {
+        UpdateProfileFieldPresenter(navigator = navigator, screen = screen, repository = repository, profileRepository = repository).test(LocalLoadingManager provides loadingManager) {
             awaitItem().eventSink(UpdateProfileFieldEvent.ValueChanged("invalid username"))
             awaitItem().eventSink(UpdateProfileFieldEvent.Save)
             val invalid = awaitItem()

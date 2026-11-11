@@ -154,6 +154,9 @@ private class FakeBidsRepository : ProfileRepository {
         )
     }
 
+    override fun observeStoredProfile() = error("Unused")
+    override fun observeStoredUser() = error("Unused")
+    override suspend fun getStoredUser() = error("Unused")
     override suspend fun getProfile() = error("Unused")
     override suspend fun getListings(page: Int, perPage: Int) = error("Unused")
     override suspend fun getSoldListings(page: Int, perPage: Int) = error("Unused")
@@ -164,9 +167,6 @@ private class FakeBidsRepository : ProfileRepository {
     override suspend fun deleteMyReview(reviewId: Long) = error("Unused")
     override suspend fun getFollowers(page: Int, perPage: Int) = error("Unused")
     override suspend fun getFollowing(page: Int, perPage: Int) = error("Unused")
-    override suspend fun updateProfile(name: String?, username: String?, email: String?) = error("Unused")
-    override suspend fun updatePassword(currentPassword: String, password: String, passwordConfirmation: String) = error("Unused")
-    override suspend fun uploadAvatar(bytes: ByteArray, fileName: String, contentType: String) = error("Unused")
 }
 
 private val activeBid = ProfileListing(

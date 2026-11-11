@@ -1,17 +1,9 @@
 package com.nesyou.popli.domain.user.repositories
 
-import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.User
-import kotlinx.coroutines.flow.Flow
 
 /** Profile editing operations, including nullable contact and biography fields. */
 interface EditProfileRepository {
-    fun observeStoredUser(): Flow<User?>
-
-    suspend fun getStoredUser(): User?
-
-    suspend fun getProfile(): ProfileOverview
-
     suspend fun updateProfile(name: String? = null, username: String? = null, email: String? = null): User
 
     /**

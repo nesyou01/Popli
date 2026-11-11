@@ -7,22 +7,14 @@ import kotlinx.serialization.Serializable
 data class UserResponse(
     @SerialName("id")
     val id: Long,
-    @SerialName("name")
-    val name: String = "",
-    @SerialName("username")
-    val username: String? = null,
-    @SerialName("avatar_url")
-    val avatarUrl: String? = null,
-    @SerialName("email")
-    val email: String = "",
-    @SerialName("email_verified_at")
-    val emailVerifiedAt: String? = null,
-    @SerialName("created_at")
-    val createdAt: String? = null,
-    @SerialName("updated_at")
-    val updatedAt: String? = null,
+    @SerialName("roles")
+    val roles: List<String>,
+    @SerialName("capabilities")
+    val capabilities: UserCapabilitiesResponse,
     @SerialName("phone_number")
     val phoneNumber: String? = null,
-    @SerialName("bio")
-    val bio: String? = null,
+    @SerialName("email")
+    val email: String? = null,
+    @SerialName("email_verified_at")
+    val emailVerifiedAt: String? = null,
 )
