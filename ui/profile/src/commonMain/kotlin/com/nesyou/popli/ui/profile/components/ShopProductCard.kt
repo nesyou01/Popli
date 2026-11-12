@@ -2,6 +2,7 @@ package com.nesyou.popli.ui.profile.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -66,26 +66,29 @@ internal fun ShopProductCard(
                 painter = painterResource(product.image),
                 contentDescription = stringResource(product.title),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(MaterialTheme.shapes.large),
+                modifier = Modifier.fillMaxWidth().aspectRatio(1.5f)
+                    .clip(MaterialTheme.shapes.large),
             )
             ShopStatusBadge(
                 status = product.status,
                 modifier = Modifier.align(Alignment.TopStart).padding(7.dp),
             )
 
-            IconButton(
-                onClick = onClick,
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(6.dp)
-                    .size(24.dp)
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f), CircleShape),
+                    .padding(top = 6.dp, end = 8.dp)
+                    .size(28.dp)
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f), CircleShape)
+                    .clip(CircleShape)
+                    .clickable(onClick = onClick),
+                contentAlignment = Alignment.Center
             ) {
                 IconLabel(
                     icon = Res.drawable.ic_more_horizontal,
                     label = Res.string.more_options,
                     tint = MaterialTheme.colorScheme.inverseOnSurface,
-                    size = 18.dp,
+                    size = 22.dp,
                 )
             }
         }
@@ -111,8 +114,16 @@ internal fun ShopProductCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                ProductMetric(icon = Res.drawable.ic_eye, count = product.views, label = Res.string.views)
-                ProductMetric(icon = Res.drawable.ic_heart, count = product.favorites, label = Res.string.favorites)
+                ProductMetric(
+                    icon = Res.drawable.ic_eye,
+                    count = product.views,
+                    label = Res.string.views
+                )
+                ProductMetric(
+                    icon = Res.drawable.ic_heart,
+                    count = product.favorites,
+                    label = Res.string.favorites
+                )
             }
         }
     }
@@ -149,7 +160,12 @@ private fun ProductMetric(icon: DrawableResource, count: Int, label: StringResou
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        IconLabel(icon = icon, label = label, size = 16.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconLabel(
+            icon = icon,
+            label = label,
+            size = 16.dp,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.bodySmall,

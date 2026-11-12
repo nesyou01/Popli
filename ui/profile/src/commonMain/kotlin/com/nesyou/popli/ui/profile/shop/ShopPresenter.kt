@@ -37,6 +37,7 @@ class ShopPresenter(
             ShopTab.Items -> sampleShopProducts.filter { !it.isAuction }
             ShopTab.Auctions -> sampleShopProducts.filter { it.isAuction }
             ShopTab.Reviews -> emptyList()
+            ShopTab.Sold -> sampleShopProducts.filter { it.status == ShopProductStatus.Sold }
         }
 
         fun matches(product: ShopProduct, selected: ShopFilter): Boolean = when (selected) {

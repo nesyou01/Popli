@@ -6,6 +6,7 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.auctions
 import com.nesyou.popli.resources.items
 import com.nesyou.popli.resources.reviews
+import com.nesyou.popli.resources.sold
 import com.nesyou.popli.ui.core.components.AppTab
 import com.nesyou.popli.ui.profile.shop.ShopTab
 import org.jetbrains.compose.resources.stringResource
@@ -18,6 +19,7 @@ internal fun ShopTabs(tab: ShopTab, onTabSelected: (ShopTab) -> Unit, modifier: 
                 ShopTab.Items -> Res.string.items
                 ShopTab.Auctions -> Res.string.auctions
                 ShopTab.Reviews -> Res.string.reviews
+                ShopTab.Sold -> Res.string.sold
             }
 
             AppTab(

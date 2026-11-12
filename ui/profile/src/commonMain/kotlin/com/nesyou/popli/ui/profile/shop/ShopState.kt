@@ -9,7 +9,7 @@ import com.slack.circuit.runtime.CircuitUiState
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-enum class ShopTab { Items, Auctions, Reviews }
+enum class ShopTab { Items, Auctions, Reviews, Sold }
 enum class ShopFilter { All, Active, Sold, Drafts }
 enum class ShopProductStatus { Active, Sold, Draft }
 
