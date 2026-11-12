@@ -48,8 +48,8 @@ import com.nesyou.popli.ui.common.components.ProfileHeader
 import com.nesyou.popli.ui.common.components.ProfileStats
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyShopScreen
-import com.nesyou.popli.ui.profile.shop.components.ShopProductCard
-import com.nesyou.popli.ui.profile.shop.components.ShopTabs
+import com.nesyou.popli.ui.profile.components.ShopProductCard
+import com.nesyou.popli.ui.profile.components.ShopTabs
 import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
@@ -73,15 +73,20 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text(text = stringResource(Res.string.my_shop))
+                    Text(stringResource(Res.string.my_shop))
                 },
-                navigationIcon = { BackIconButton(onClick = { state.eventSink(ShopEvent.Back) }) },
+                navigationIcon = {
+                    BackIconButton(
+                        onClick = { state.eventSink(ShopEvent.Back) }
+                    )
+                },
                 actions = {
-                    IconButton(onClick = { showShareMessage = true }) {
+                    IconButton(
+                        onClick = { showShareMessage = true }
+                    ) {
                         IconLabel(
                             icon = Res.drawable.ic_share,
                             label = Res.string.share,
@@ -89,20 +94,24 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
                         )
                     }
 
-                    IconButton(onClick = { state.eventSink(ShopEvent.EditShop) }) {
+                    IconButton(
+                        onClick = { state.eventSink(ShopEvent.EditShop) }
+                    ) {
                         IconLabel(
                             icon = Res.drawable.ic_settings,
                             label = Res.string.settings,
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                },
+                }
             )
         }
     ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            modifier = Modifier.padding(padding).fillMaxSize(),
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -140,8 +149,12 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
             items(
                 items = state.products,
                 key = { it.id },
-                contentType = { "shopProduct" }) { product ->
-                ShopProductCard(product = product, onClick = { selectedProduct = product })
+                contentType = { "shopProduct" }
+            ) { product ->
+                ShopProductCard(
+                    product = product,
+                    onClick = { selectedProduct = product }
+                )
             }
         }
     }

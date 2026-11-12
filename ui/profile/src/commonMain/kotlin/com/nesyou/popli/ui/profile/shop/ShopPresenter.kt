@@ -27,7 +27,8 @@ class ShopPresenter(
 ) : Presenter<ShopState> {
     @Composable
     override fun present(): ShopState {
-        val profile by remember(repository::observeStoredProfile).collectAsStateWithLifecycle(null)
+        val profile by remember(repository::observeStoredProfile)
+            .collectAsStateWithLifecycle(null)
         var tabIndex by rememberSaveable { mutableIntStateOf(0) }
         var filterIndex by rememberSaveable { mutableIntStateOf(0) }
         val tab = ShopTab.entries[tabIndex]
@@ -37,12 +38,14 @@ class ShopPresenter(
             ShopTab.Auctions -> sampleShopProducts.filter { it.isAuction }
             ShopTab.Reviews -> emptyList()
         }
+
         fun matches(product: ShopProduct, selected: ShopFilter): Boolean = when (selected) {
             ShopFilter.All -> true
             ShopFilter.Active -> product.status == ShopProductStatus.Active
             ShopFilter.Sold -> product.status == ShopProductStatus.Sold
             ShopFilter.Drafts -> product.status == ShopProductStatus.Draft
         }
+
         return ShopState(
             profile = profile?.user,
             tab = tab,

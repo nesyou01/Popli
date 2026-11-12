@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.shop.components
+package com.nesyou.popli.ui.profile.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,16 +72,20 @@ internal fun ShopProductCard(
                 status = product.status,
                 modifier = Modifier.align(Alignment.TopStart).padding(7.dp),
             )
+
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(30.dp)
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(24.dp)
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.35f), CircleShape),
             ) {
                 IconLabel(
                     icon = Res.drawable.ic_more_horizontal,
                     label = Res.string.more_options,
                     tint = MaterialTheme.colorScheme.inverseOnSurface,
-                    size = 20.dp,
+                    size = 18.dp,
                 )
             }
         }
@@ -132,7 +137,7 @@ private fun ShopStatusBadge(status: ShopProductStatus, modifier: Modifier = Modi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Spacer(Modifier.size(5.dp).background(androidx.compose.material3.LocalContentColor.current, CircleShape))
+            Spacer(Modifier.size(5.dp).background(LocalContentColor.current, CircleShape))
             Text(text = stringResource(label), style = MaterialTheme.typography.labelSmall)
         }
     }

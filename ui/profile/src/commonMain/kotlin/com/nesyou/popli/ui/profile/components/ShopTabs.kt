@@ -1,4 +1,4 @@
-package com.nesyou.popli.ui.profile.shop.components
+package com.nesyou.popli.ui.profile.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -7,7 +7,6 @@ import com.nesyou.popli.resources.auctions
 import com.nesyou.popli.resources.items
 import com.nesyou.popli.resources.reviews
 import com.nesyou.popli.ui.core.components.AppTab
-import com.nesyou.popli.ui.profile.components.ItemFilterTabs
 import com.nesyou.popli.ui.profile.shop.ShopTab
 import org.jetbrains.compose.resources.stringResource
 
