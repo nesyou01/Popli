@@ -1,7 +1,7 @@
 package com.nesyou.popli.data.core.responses
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 //
 // Created by Youness Lagmah on 9/11/26.
@@ -9,6 +9,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ErrorResponse(
-    @SerialName("message")
-    val message: String
-)
+    val error: Error,
+) {
+    @Serializable
+    data class Error(
+        val message: String,
+        val details: JsonElement? = null,
+    )
+}

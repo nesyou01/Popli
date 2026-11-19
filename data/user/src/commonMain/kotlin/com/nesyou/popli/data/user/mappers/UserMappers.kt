@@ -5,7 +5,6 @@ import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
 import com.nesyou.popli.data.user.responses.ProfileResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
-import com.nesyou.popli.data.user.responses.UserResponse
 import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.domain.user.models.ProfileOverview
@@ -13,17 +12,17 @@ import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
 import com.nesyou.popli.domain.user.models.User
 
-internal fun UserResponse.toDomain(profile: ProfileResponse): User = User(
-    id = id,
-    name = profile.name,
-    username = profile.username,
-    avatarUrl = profile.avatarUrl,
+internal fun ProfileResponse.toDomainUser(accountId: Long): User = User(
+    id = accountId,
+    name = name.orEmpty(),
+    username = username,
+    avatarUrl = avatarUrl,
     phoneNumber = phoneNumber,
-    bio = profile.bio,
-    email = email.orEmpty(),
+    bio = bio,
+    email = email,
     emailVerifiedAt = emailVerifiedAt,
-    createdAt = profile.createdAt,
-    updatedAt = profile.updatedAt,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
 )
 
 internal fun PublicUserResponse.toDomain(): PublicUser = PublicUser(
@@ -60,20 +59,20 @@ internal fun ReviewResponse.toDomain(): Review = Review(
     reviewer = reviewer.toDomain(),
 )
 
-internal fun ProfileResponse.toDomain(account: UserResponse): Profile = Profile(
-    user = account.toDomain(profile = this),
-    isVerified = isVerified,
-    isTopSeller = isTopSeller,
-    rating = rating,
-    reviewCount = reviewCount,
-    itemsForSaleCount = itemsForSaleCount,
-    itemsSoldCount = itemsSoldCount,
-    followersCount = followersCount,
-    followingCount = followingCount,
+private fun ProfileResponse.toDomain(accountId: Long): Profile = Profile(
+    user = toDomainUser(accountId),
+    isVerified = sellerVerifiedAt != null,
+    isTopSeller = topSellerAt != null,
+    rating = null,
+    reviewCount = 0,
+    itemsForSaleCount = 0,
+    itemsSoldCount = 0,
+    followersCount = 0,
+    followingCount = 0,
 )
 
 internal fun ProfileOverviewResponse.toDomain(): ProfileOverview = ProfileOverview(
-    user = profile.toDomain(account = user),
+    user = profile.toDomain(accountId = user.id),
     unreadNotificationCount = unreadNotificationCount,
     cartItemCount = cartItemCount,
 )

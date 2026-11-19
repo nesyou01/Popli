@@ -6,7 +6,7 @@ package com.nesyou.popli.data.core.constants
 
 object NetworkConstants {
 
-    const val BASE_URL = "http://10.0.2.2:80"
+    const val BASE_URL = "http://10.0.2.2:3000"
     const val BASE_API_URL = "${BASE_URL}/api/v1/"
 
 }

@@ -6,7 +6,9 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
+import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,7 +44,17 @@ class HttpClientAuthTest {
 
     @Test
     fun excludesLoginRegistrationAndOtherOrigins() = runBlocking {
-        val engine = MockEngine { respond(content = "OK") }
+        val engine = MockEngine { request ->
+            if (request.headers[HttpHeaders.Authorization] == null) {
+                respond(
+                    content = "Unauthorized",
+                    status = HttpStatusCode.Unauthorized,
+                    headers = headersOf(HttpHeaders.WWWAuthenticate, "Bearer"),
+                )
+            } else {
+                respond(content = "OK")
+            }
+        }
         val client = HttpClient(engine) {
             installApiAuth { "session-token" }
         }
@@ -56,6 +68,7 @@ class HttpClientAuthTest {
                 "https://${apiUrl.host}/api/v1/products/1",
             )
             urls.forEach { client.get(it) }
+            assertEquals(urls.size, engine.requestHistory.size)
             engine.requestHistory.forEach {
                 assertNull(it.headers[HttpHeaders.Authorization])
             }

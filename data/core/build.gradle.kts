@@ -19,6 +19,7 @@ kotlin {
                 api(libs.kotlininject.runtime)
 
                 api(libs.coroutines.core)
+                api(libs.kotlinx.serialization)
 
                 implementation(libs.ktor.client.core)
 

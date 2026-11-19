@@ -68,8 +68,8 @@ kotlin {
                 implementation(libs.coil.network)
 
                 api(libs.ktor.client.core)
-                implementation(libs.bundles.ktor)
                 implementation(libs.ktor.client.auth)
+                implementation(libs.bundles.ktor)
             }
         }
 

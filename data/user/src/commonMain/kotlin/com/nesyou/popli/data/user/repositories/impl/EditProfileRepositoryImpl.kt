@@ -3,7 +3,7 @@ package com.nesyou.popli.data.user.repositories.impl
 import com.nesyou.popli.data.core.AppDispatchers
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.user.local.UserSessionDataSource
-import com.nesyou.popli.data.user.mappers.toDomain
+import com.nesyou.popli.data.user.mappers.toDomainUser
 import com.nesyou.popli.data.user.requests.ChangePasswordRequest
 import com.nesyou.popli.data.user.requests.UpdateProfileRequest
 import com.nesyou.popli.data.user.responses.UpdatedProfileResponse
@@ -114,7 +114,7 @@ class EditProfileRepositoryImpl(
                 )
             }
         }
-        return response.user.toDomain(profile = response.profile)
+        return response.profile.toDomainUser(accountId = response.user.id)
     }
 
 }

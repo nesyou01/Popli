@@ -84,12 +84,11 @@ class EditProfileRepositoryTest {
             val overview = stored["profile"]!!.jsonObject
             assertEquals("2", overview["unread_notification_count"]?.jsonPrimitive?.content)
             assertEquals("3", overview["cart_item_count"]?.jsonPrimitive?.content)
-            assertEquals("0", overview["profile"]?.jsonObject?.get("followers_count")?.jsonPrimitive?.content)
             assertEquals(listOf("seller"), session.value.profile?.user?.roles)
             assertEquals(true, session.value.profile?.user?.capabilities?.canCreateListing)
-            val saved = overview["user"]!!.jsonObject
             val savedProfile = overview["profile"]!!.jsonObject
-            assertEquals("+212612345678", saved["phone_number"]?.jsonPrimitive?.content)
+            assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FAV", savedProfile["id"]?.jsonPrimitive?.content)
+            assertEquals("+212612345678", savedProfile["phoneNumber"]?.jsonPrimitive?.content)
             assertEquals("Sneaker collector", savedProfile["bio"]?.jsonPrimitive?.content)
             assertEquals("+212612345678", user.phoneNumber)
             assertEquals("Sneaker collector", user.bio)
@@ -104,13 +103,13 @@ class EditProfileRepositoryTest {
             val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
             assertEquals(Json.parseToJsonElement("""{"name":"Buyer","username":"buyer","email":"buyer@example.test","phone_number":"+212612345678","bio":"Sneaker collector"}"""), body)
             """{"user":$userJson,"profile":$profileJson}"""
-        }) { repository, session, _ ->
+        }) { repository, session, profileRepository ->
             val editor: EditProfileRepository = repository
             val user = editor.updateProfile(name = "Buyer", username = "buyer", email = "buyer@example.test", phoneNumber = "+212612345678", bio = "Sneaker collector")
             assertEquals("+212612345678", user.phoneNumber)
             assertEquals("Sneaker collector", user.bio)
             assertEquals("token", session.value.token)
-            assertEquals(user.phoneNumber, session.value.profile?.user?.phoneNumber)
+            assertEquals(user.phoneNumber, profileRepository.getStoredUser()?.phoneNumber)
             assertEquals(user.bio, session.value.profile?.profile?.bio)
         }
     }
@@ -120,12 +119,12 @@ class EditProfileRepositoryTest {
         withRepository({ request ->
             val body = Json.parseToJsonElement((request.body as TextContent).text)
             assertEquals(Json.parseToJsonElement("""{"phone_number":null,"bio":null}"""), body)
-            """{"user":${userJson.replace("\"+212612345678\"", "null")},"profile":${profileJson.replace("\"Sneaker collector\"", "null")}}"""
-        }) { repository, session, _ ->
+            """{"user":$userJson,"profile":${profileJson.replace("\"+212612345678\"", "null").replace("\"Sneaker collector\"", "null")}}"""
+        }) { repository, _, profileRepository ->
             val user = repository.updateProfile(phoneNumber = null, bio = null)
             assertNull(user.phoneNumber)
             assertNull(user.bio)
-            assertNull(session.value.profile?.user?.phoneNumber)
+            assertNull(profileRepository.getStoredUser()?.phoneNumber)
         }
     }
 
@@ -176,18 +175,20 @@ class EditProfileRepositoryTest {
         }) { repository, session, profileRepository ->
             session.value = session.value.copy(
                 profile = profileTestJson.decodeFromString(
-                    """{"user":$userJson,"profile":${profileJson.replace("\"followers_count\":0", "\"followers_count\":27")},"unread_notification_count":2,"cart_item_count":3}"""
+                    """{"user":$userJson,"profile":${profileJson.replace("\"topSellerAt\":null", "\"topSellerAt\":\"2026-11-19T12:00:00Z\"")},"unread_notification_count":2,"cart_item_count":3}"""
                 ),
             )
             val restored = Json.decodeFromString<UserSession>(Json.encodeToString(session.value))
-            assertEquals(27L, restored.profile?.profile?.followersCount)
+            assertEquals(session.value, restored)
             val before = profileRepository.observeStoredProfile().first()
-            assertEquals(27L, before?.user?.followersCount)
+            assertEquals(true, before?.user?.isTopSeller)
+            assertEquals(true, before?.user?.isVerified)
             assertEquals(2L, before?.unreadNotificationCount)
             repository.updateProfile(name = "Buyer")
             val after = profileRepository.observeStoredProfile().first()
             assertEquals("Buyer", after?.user?.user?.name)
             assertEquals("Sneaker collector", after?.user?.user?.bio)
+            assertEquals(false, after?.user?.isTopSeller)
             assertEquals(0L, after?.user?.followersCount)
             assertEquals(3L, after?.cartItemCount)
         }
@@ -243,7 +244,22 @@ private suspend fun withRepository(
     } finally { client.close() }
 }
 
-private val userJson = """{"id":9,"email":"buyer@example.test","phone_number":"+212612345678","email_verified_at":null,"roles":["seller"],"capabilities":{"can_create_listing":true,"can_moderate_reels":false,"can_manage_roles":false}}"""
-private val profileJson = """{"id":9,"name":"Buyer","username":"buyer","avatar_url":null,"bio":"Sneaker collector","created_at":null,"updated_at":null,"is_verified":true,"is_top_seller":false,"rating":4.8,"review_count":12,"items_for_sale_count":3,"items_sold_count":7,"followers_count":0,"following_count":9}"""
+private val userJson = """{"id":9,"roles":["seller"],"capabilities":{"can_create_listing":true,"can_moderate_reels":false,"can_manage_roles":false}}"""
+private val profileJson = """{
+    "id":"01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "email":"buyer@example.test",
+    "name":"Buyer",
+    "phoneNumber":"+212612345678",
+    "emailVerifiedAt":null,
+    "username":"buyer",
+    "avatarPath":null,
+    "avatarUrl":null,
+    "bio":"Sneaker collector",
+    "createdAt":null,
+    "updatedAt":null,
+    "sellerVerifiedAt":"2026-11-19T09:00:00Z",
+    "topSellerAt":null,
+    "notificationPreferences":null
+}"""
 private val overviewJson = """{"user":$userJson,"profile":$profileJson,"unread_notification_count":2,"cart_item_count":3}"""
 private val profileTestJson = Json { ignoreUnknownKeys = true }

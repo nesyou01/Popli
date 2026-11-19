@@ -12,7 +12,7 @@ data class Api<T>(
     @SerialName("success")
     val success: Boolean,
     @SerialName("message")
-    val message: String,
+    val message: String = "",
     @SerialName("data")
     val data: T?
 )

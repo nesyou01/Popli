@@ -94,7 +94,7 @@ interface SharedAppComponent :
             }
 
             install(Logging) {
-                level = LogLevel.ALL
+                level = LogLevel.INFO
                 logger = object : Logger {
                     override fun log(message: String) {
                         // TODO: add a custom logger

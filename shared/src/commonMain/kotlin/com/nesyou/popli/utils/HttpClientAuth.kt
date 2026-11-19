@@ -10,23 +10,26 @@ import io.ktor.http.encodedPath
 
 internal fun HttpClientConfig<*>.installApiAuth(loadToken: suspend () -> String?) {
     val apiUrl = Url(BASE_API_URL)
+    val publicAuthPaths = setOf(
+        "${apiUrl.encodedPath}auth/login",
+        "${apiUrl.encodedPath}auth/register",
+    )
+
     install(Auth) {
         bearer {
             loadTokens {
-                loadToken()?.let { token ->
+                loadToken()?.takeIf { it.isNotBlank() }?.let { token ->
                     BearerTokens(accessToken = token, refreshToken = null)
                 }
             }
 
             sendWithoutRequest { request ->
-                request.url.protocol == apiUrl.protocol &&
-                        request.url.host == apiUrl.host &&
-                        request.url.port == apiUrl.port &&
-                        request.url.encodedPath.startsWith(apiUrl.encodedPath) &&
-                        request.url.encodedPath !in setOf(
-                    "${apiUrl.encodedPath}auth/login",
-                    "${apiUrl.encodedPath}auth/register",
-                )
+                val url = request.url
+                url.protocol == apiUrl.protocol &&
+                        url.host == apiUrl.host &&
+                        url.port == apiUrl.port &&
+                        url.encodedPath.startsWith(apiUrl.encodedPath) &&
+                        url.encodedPath !in publicAuthPaths
             }
         }
     }
