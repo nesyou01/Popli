@@ -17,19 +17,15 @@ internal fun HttpClientConfig<*>.installApiAuth(
     refresh: suspend (HttpClient) -> String?,
 ) {
     val apiUrl = Url(BASE_API_URL)
-    val publicAuthPaths = setOf("login", "register", "refresh", "logout")
-        .mapTo(mutableSetOf()) { "${apiUrl.encodedPath}auth/$it" }
+    val apiPath = apiUrl.encodedPath
+    val publicAuthRoutes = setOf("auth/login", "auth/register", "auth/refresh", "auth/logout")
 
     fun Url.needsAuth(): Boolean =
         protocol == apiUrl.protocol &&
-                host == apiUrl.host &&
-                port == apiUrl.port &&
-                encodedPath.startsWith(apiUrl.encodedPath) &&
-                encodedPath !in publicAuthPaths
-
-    fun UserSession.isSameLoginAs(other: UserSession): Boolean =
-        if (sessionId == null) other.sessionId == null && token == other.token
-        else sessionId == other.sessionId
+            host == apiUrl.host &&
+            port == apiUrl.port &&
+            encodedPath.startsWith(apiPath) &&
+            encodedPath.removePrefix(apiPath) !in publicAuthRoutes
 
     install(Auth) {
         bearer {
@@ -45,8 +41,7 @@ internal fun HttpClientConfig<*>.installApiAuth(
             }
 
             refreshTokens {
-                val session = response.call.request.attributes[requestSession]
-                val accessToken = refresh(client, session) ?: return@refreshTokens null
+                val accessToken = refresh(client) ?: return@refreshTokens null
                 BearerTokens(accessToken, loadSession().refreshToken)
             }
         }
@@ -57,10 +52,11 @@ internal fun HttpClientConfig<*>.installApiAuth(
                 return@reAuthorizeOnResponse false
             }
             if (request.attributes.contains(AuthCircuitBreaker)) return@reAuthorizeOnResponse false
-            val session =
-                request.attributes.getOrNull(requestSession) ?: return@reAuthorizeOnResponse false
-            request.headers[HttpHeaders.Authorization] == "Bearer ${session.token}" &&
-                    session.isSameLoginAs(loadSession())
+
+            val currentToken = loadSession().token?.takeIf { it.isNotBlank() }
+                ?: return@reAuthorizeOnResponse false
+
+            request.headers[HttpHeaders.Authorization] == "Bearer $currentToken"
         }
     }
 }
