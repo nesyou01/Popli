@@ -3,7 +3,9 @@ package com.nesyou.popli.ui.profile.me
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nesyou.popli.domain.user.repositories.AuthRepository
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.AddressesScreen
 import com.nesyou.popli.ui.navigation.EditProfileScreen
@@ -20,18 +22,21 @@ import com.slack.circuit.runtime.CircuitContext
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
+import kotlinx.coroutines.launch
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
 
 @Inject
 class ProfilePresenter(
     private val repository: ProfileRepository,
+    private val authRepository: AuthRepository,
     @Assisted private val navigator: Navigator,
 ) : Presenter<ProfileState> {
     @Composable
     override fun present(): ProfileState {
         val profile by remember(repository::observeStoredProfile)
             .collectAsStateWithLifecycle(null)
+        val scope = rememberCoroutineScope()
 
         return ProfileState(
             data = profile,
@@ -48,10 +53,10 @@ class ProfilePresenter(
                 ProfileEvent.SavedItems -> navigator.goTo(SavedItemsScreen)
                 ProfileEvent.RetryProfile -> Unit
                 ProfileEvent.EditProfile -> navigator.goTo(EditProfileScreen)
+                ProfileEvent.LogOut -> scope.launch { authRepository.logout() }
 
                 ProfileEvent.ReturnsDisputes,
-                ProfileEvent.PaymentsPayouts,
-                ProfileEvent.LogOut -> Unit
+                ProfileEvent.PaymentsPayouts -> Unit
             }
         }
     }

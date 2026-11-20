@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Inject
 
 @Inject
@@ -68,20 +67,12 @@ class ProfileRepositoryImpl(
 
     override suspend fun getProfile(): ProfileOverview =
         withContext(appDispatchers.io) {
-            val token = userSessionDataSource.data.first().token
             val response = httpClient.getBody<Api<ProfileOverviewResponse>>("profile")
 
             val data = requireNotNull(response.data)
 
             userSessionDataSource.updateData { session ->
-                if (
-                    session.token == token && token != null &&
-                    (session.profile == null || session.profile.user.id == data.user.id)
-                ) {
-                    session.copy(profile = data)
-                } else {
-                    session
-                }
+                session.copy(profile = data)
             }
 
             data.toDomain()
@@ -151,13 +142,14 @@ class ProfileRepositoryImpl(
 
     override suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?): MyReview =
         withContext(appDispatchers.io) {
-            require(rating in 1..5)
-            require(comment == null || comment.indices.count { index ->
-                index == 0 || !comment[index].isLowSurrogate() || !comment[index - 1].isHighSurrogate()
-            } <= 2000)
             val response = httpClient.put("profile/my-reviews/$reviewId") {
                 contentType(ContentType.Application.Json)
-                setBody(Json.encodeToString(UpdateReviewRequest(rating = rating, comment = comment)))
+                setBody(
+                    UpdateReviewRequest(
+                        rating = rating,
+                        comment = comment
+                    )
+                )
             }.body<Api<UpdatedMyReviewResponse>>()
             requireNotNull(response.data).review.toDomain()
         }

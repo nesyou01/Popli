@@ -6,6 +6,7 @@ import com.nesyou.popli.data.core.exceptions.ApiException
 import com.nesyou.popli.data.core.utils.throwOnError
 import com.nesyou.popli.data.user.local.models.UserSession
 import com.nesyou.popli.data.user.repositories.impl.AuthRepositoryImpl
+import com.nesyou.popli.data.user.session.AuthSessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -16,6 +17,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
@@ -44,12 +46,17 @@ class AuthRepositoryTest {
         val client = HttpClient(MockEngine { request ->
             assertEquals(HttpMethod.Post, request.method)
             assertEquals(expectedPath, request.url.encodedPath)
+            if (expectedPath.endsWith("/logout")) {
+                val body = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+                assertEquals("""{"refreshToken":"mobile-refresh"}""", body)
+                return@MockEngine respond(content = "", status = HttpStatusCode.NoContent)
+            }
             val content = if (validationFailure) {
                 """{"success":false,"error":{"code":"BAD_REQUEST","message":"Validation failed",
                     "details":{"password":["Password is too short"]}}}"""
             } else {
                 """{"success":true,"data":{
-                    "accessToken":"new-token","refreshToken":"unused","expiresIn":900,
+                    "accessToken":"new-token","refreshToken":"mobile-refresh","expiresIn":900,
                     "user":{
                         "id":"01KBEXAMPLE2M3N4P5Q6R7STVW","name":"Buyer","email":"buyer@example.test",
                         "emailVerifiedAt":null,"username":"buyer","phoneNumber":"+212612345678",
@@ -72,13 +79,18 @@ class AuthRepositoryTest {
             HttpResponseValidator { validateResponse { it.throwOnError() } }
         }
         try {
-            val auth = AuthRepositoryImpl(httpClient = client, appDispatchers = AppDispatchers(), userSessionDataSource = store)
+            val auth = AuthRepositoryImpl(httpClient = client, appDispatchers = AppDispatchers(), sessionManager = AuthSessionManager(store))
             assertTrue(auth.login(id = "buyer@example.test", password = "password"))
             assertEquals("new-token", session.value.token)
             val storedSession = Json.encodeToString(session.value)
+            assertEquals(
+                "mobile-refresh",
+                Json.parseToJsonElement(storedSession).jsonObject.getValue("refreshToken").jsonPrimitive.content,
+            )
             val storedUser = Json.parseToJsonElement(storedSession).jsonObject.getValue("user").jsonObject
             assertEquals("01KBEXAMPLE2M3N4P5Q6R7STVW", storedUser.getValue("id").jsonPrimitive.content)
             assertEquals("buyer@example.test", storedUser.getValue("email").jsonPrimitive.content)
+            expectedPath = "/api/v1/auth/logout"
             auth.logout()
             assertEquals(UserSession(), session.value)
 
@@ -90,9 +102,10 @@ class AuthRepositoryTest {
                 passwordConfirmation = "password",
             ))
             assertEquals("new-token", session.value.token)
-            assertEquals(storedSession, Json.encodeToString(session.value))
+            assertEquals(Json.decodeFromString<UserSession>(storedSession).copy(sessionId = null), session.value.copy(sessionId = null))
 
             validationFailure = true
+            val registeredSession = session.value
             val error = assertFailsWith<ApiException> {
                 auth.register(
                     email = "buyer@example.test",
@@ -106,7 +119,7 @@ class AuthRepositoryTest {
                 "Password is too short",
                 error.details?.jsonObject?.getValue("password")?.jsonArray?.single()?.jsonPrimitive?.content,
             )
-            assertEquals(storedSession, Json.encodeToString(session.value))
+            assertEquals(registeredSession, session.value)
         } finally {
             client.close()
         }

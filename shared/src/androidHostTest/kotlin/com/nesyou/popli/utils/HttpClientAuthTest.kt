@@ -1,15 +1,33 @@
 package com.nesyou.popli.utils
 
+import androidx.datastore.core.DataStore
 import com.nesyou.popli.data.core.constants.NetworkConstants.BASE_API_URL
+import com.nesyou.popli.data.core.utils.throwOnError
+import com.nesyou.popli.data.user.local.models.UserSession
+import com.nesyou.popli.data.user.session.AuthSessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.HttpResponseValidator
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
+import io.ktor.http.content.OutgoingContent
+import io.ktor.http.contentType
 import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -20,7 +38,7 @@ class HttpClientAuthTest {
         var token: String? = null
         val engine = MockEngine { respond(content = "OK") }
         val client = HttpClient(engine) {
-            installApiAuth { token }
+            installApiAuth(loadSession = { UserSession(token = token) }, refresh = { _, _ -> null })
         }
         try {
             client.get("${BASE_API_URL}products/1")
@@ -56,13 +74,18 @@ class HttpClientAuthTest {
             }
         }
         val client = HttpClient(engine) {
-            installApiAuth { "session-token" }
+            installApiAuth(
+                loadSession = { UserSession(token = "session-token") },
+                refresh = { _, _ -> error("Unexpected refresh") },
+            )
         }
         try {
             val apiUrl = Url(BASE_API_URL)
             val urls = listOf(
                 "${BASE_API_URL}auth/login",
                 "${BASE_API_URL}auth/register",
+                "${BASE_API_URL}auth/refresh",
+                "${BASE_API_URL}auth/logout",
                 "https://example.com/api/v1/products/1",
                 "http://${apiUrl.host}:12345/api/v1/products/1",
                 "https://${apiUrl.host}/api/v1/products/1",
@@ -76,6 +99,112 @@ class HttpClientAuthTest {
                 client.get("$BASE_API_URL$path")
                 assertEquals("Bearer session-token", engine.requestHistory.last().headers[HttpHeaders.Authorization])
             }
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun lateUnauthorizedRequestDoesNotRetryWithAnotherSessionsRefreshedToken() = runBlocking {
+        val firstSession = UserSession(token = "first-access", sessionId = "first")
+        val secondSession = UserSession(token = "second-access", sessionId = "second")
+        var session = firstSession
+        val firstRequestSent = CompletableDeferred<Unit>()
+        val rejectFirstRequest = CompletableDeferred<Unit>()
+        val engine = MockEngine { request ->
+            when (request.headers[HttpHeaders.Authorization]) {
+                "Bearer first-access" -> {
+                    firstRequestSent.complete(Unit)
+                    rejectFirstRequest.await()
+                    respond(content = "Unauthorized", status = HttpStatusCode.Unauthorized)
+                }
+                "Bearer second-access" ->
+                    respond(content = "Unauthorized", status = HttpStatusCode.Unauthorized)
+                "Bearer refreshed-access" -> respond(content = "OK")
+                else -> error("Unexpected Authorization header")
+            }
+        }
+        val client = HttpClient(engine) {
+            installApiAuth(
+                loadSession = { session },
+                refresh = { _, requestSession ->
+                    if (requestSession.sessionId == session.sessionId) {
+                        session = session.copy(token = "refreshed-access")
+                        session.token
+                    } else {
+                        null
+                    }
+                },
+            )
+        }
+        try {
+            withTimeout(5_000) {
+                val firstRequest = async { client.get("${BASE_API_URL}products/1") }
+                firstRequestSent.await()
+                session = secondSession
+                assertEquals(HttpStatusCode.OK, client.get("${BASE_API_URL}products/2").status)
+                rejectFirstRequest.complete(Unit)
+                assertEquals(HttpStatusCode.Unauthorized, firstRequest.await().status)
+                assertEquals(3, engine.requestHistory.size)
+            }
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun concurrentUnauthorizedRequestsRotateOnceAndUseThePersistedPair() = runBlocking {
+        val session = MutableStateFlow(
+            UserSession(token = "old-access", refreshToken = "old-refresh", sessionId = "session"),
+        )
+        val manager = AuthSessionManager(object : DataStore<UserSession> {
+            override val data = session
+            override suspend fun updateData(transform: suspend (UserSession) -> UserSession): UserSession =
+                transform(session.value).also { session.value = it }
+        })
+        val initialRequests = AtomicInteger()
+        val bothUnauthorized = CompletableDeferred<Unit>()
+        val refreshRequests = AtomicInteger()
+        val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
+        val client = HttpClient(MockEngine { request ->
+            val auth = request.headers[HttpHeaders.Authorization]
+            when {
+                request.url.encodedPath.endsWith("/auth/refresh") -> {
+                    assertNull(auth)
+                    assertEquals(1, refreshRequests.incrementAndGet())
+                    val body = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+                    assertEquals("""{"refreshToken":"old-refresh"}""", body)
+                    respond(
+                        content = """{"success":true,"data":{"accessToken":"next-access","refreshToken":"next-refresh","expiresIn":900}}""",
+                        headers = jsonHeaders,
+                    )
+                }
+                auth == "Bearer old-access" -> {
+                    if (initialRequests.incrementAndGet() == 2) bothUnauthorized.complete(Unit)
+                    bothUnauthorized.await()
+                    respond(content = "Unauthorized", status = HttpStatusCode.Unauthorized)
+                }
+                else -> {
+                    assertEquals("Bearer next-access", auth)
+                    assertEquals("next-refresh", session.value.refreshToken)
+                    respond(content = "OK")
+                }
+            }
+        }) {
+            defaultRequest {
+                url(BASE_API_URL)
+                contentType(ContentType.Application.Json)
+            }
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            HttpResponseValidator { validateResponse { it.throwOnError() } }
+            installApiAuth(loadSession = manager::current, refresh = manager::refresh)
+        }
+        try {
+            val responses = listOf(async { client.get("products/1") }, async { client.get("products/2") }).awaitAll()
+            assertEquals(listOf(HttpStatusCode.OK, HttpStatusCode.OK), responses.map { it.status })
+            assertEquals(1, refreshRequests.get())
+            assertEquals("next-access", session.value.token)
+            assertEquals("next-refresh", session.value.refreshToken)
         } finally {
             client.close()
         }

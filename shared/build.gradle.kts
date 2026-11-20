@@ -28,6 +28,7 @@ kotlin {
         }
         androidMain {
             dependencies {
+                implementation(libs.datastore.tink)
                 implementation(libs.ktor.client.okhttp)
             }
         }

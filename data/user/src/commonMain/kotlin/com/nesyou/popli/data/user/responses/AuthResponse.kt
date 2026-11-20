@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class AuthResponse(
     val accessToken: String,
+    val refreshToken: String,
     val user: ProfileResponse,
 )
 

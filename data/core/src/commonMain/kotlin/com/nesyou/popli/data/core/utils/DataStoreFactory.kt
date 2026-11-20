@@ -9,6 +9,9 @@ import androidx.datastore.core.okio.OkioSerializer
 
 interface DataStoreFactory {
 
-    fun <T> create(serializer: OkioSerializer<T>, fileName: String): DataStore<T>
+    fun <T> createSecure(
+        serializer: OkioSerializer<T>,
+        fileName: String,
+    ): DataStore<T>
 
 }

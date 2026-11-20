@@ -7,6 +7,7 @@ import com.nesyou.popli.data.user.local.UserSettingsSerializer
 import com.nesyou.popli.data.user.repositories.impl.AuthRepositoryImpl
 import com.nesyou.popli.data.user.repositories.impl.EditProfileRepositoryImpl
 import com.nesyou.popli.data.user.repositories.impl.ProfileRepositoryImpl
+import com.nesyou.popli.data.user.session.AuthSessionManager
 import com.nesyou.popli.domain.user.repositories.AuthRepository
 import com.nesyou.popli.domain.user.repositories.EditProfileRepository
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
@@ -34,9 +35,18 @@ interface DataUserComponent {
 
     @Singleton
     @Provides
+    fun provideAuthSessionManager(sessionDataSource: UserSessionDataSource): AuthSessionManager =
+        AuthSessionManager(sessionDataSource)
+
+    @Singleton
+    @Provides
     fun provideUserSessionDataStore(
         dataStoreFactory: DataStoreFactory,
         serializer: UserSettingsSerializer
     ): UserSessionDataSource =
-        dataStoreFactory.create(serializer, "session")
+        dataStoreFactory.createSecure(
+            serializer = serializer,
+            fileName = "session",
+        )
 }
+

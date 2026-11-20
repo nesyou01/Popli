@@ -9,7 +9,9 @@ import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 
 //
 // Created by Youness Lagmah on 9/14/26.
@@ -19,9 +21,16 @@ suspend fun HttpResponse.throwOnError(): Boolean {
     if (status.isSuccess())
         return true
 
-    val error = body<ErrorResponse>().error
+    val error = try {
+        body<ErrorResponse>().error
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        if (status != HttpStatusCode.Unauthorized) throw exception
+        throw ApiException(message = status.description, statusCode = status.value)
+    }
 
-    throw ApiException(message = error.message, details = error.details)
+    throw ApiException(message = error.message, details = error.details, statusCode = status.value)
 }
 
 

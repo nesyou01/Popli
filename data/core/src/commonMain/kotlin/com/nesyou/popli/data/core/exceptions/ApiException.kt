@@ -9,4 +9,5 @@ import kotlinx.serialization.json.JsonElement
 class ApiException(
     override val message: String?,
     val details: JsonElement? = null,
+    val statusCode: Int? = null,
 ) : Exception()

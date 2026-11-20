@@ -14,13 +14,14 @@ import com.nesyou.popli.data.notifications.di.DataNotificationsComponent
 import com.nesyou.popli.data.reels.di.DataReelsComponent
 import com.nesyou.popli.data.support.di.DataSupportComponent
 import com.nesyou.popli.data.user.di.DataUserComponent
-import com.nesyou.popli.data.user.local.UserSessionDataSource
+import com.nesyou.popli.data.user.session.AuthSessionManager
 import com.nesyou.popli.database.PopliDatabase
 import com.nesyou.popli.database.createPopliDatabase
 import com.nesyou.popli.utils.NetworkEngineFactory
 import com.nesyou.popli.utils.installApiAuth
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpResponseValidator
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
@@ -30,7 +31,6 @@ import io.ktor.client.request.accept
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.json.Json
 import me.tatarka.inject.annotations.Provides
 
@@ -72,7 +72,7 @@ interface SharedAppComponent :
     @Singleton
     fun providesHttpClient(
         json: Json,
-        userSessionDataSource: UserSessionDataSource,
+        sessionManager: AuthSessionManager,
     ): HttpClient =
         HttpClient(NetworkEngineFactory) {
             defaultRequest {
@@ -81,17 +81,19 @@ interface SharedAppComponent :
                 url(BASE_API_URL)
             }
 
-            installApiAuth { userSessionDataSource.data.firstOrNull()?.token }
-
             install(ContentNegotiation) {
                 json(json)
             }
+
+            install(HttpTimeout)
 
             HttpResponseValidator {
                 validateResponse { response ->
                     response.throwOnError()
                 }
             }
+
+            installApiAuth(loadSession = sessionManager::current, refresh = sessionManager::refresh)
 
             install(Logging) {
                 level = LogLevel.INFO
