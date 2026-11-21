@@ -18,6 +18,7 @@ import com.nesyou.popli.ui.core.utils.rememberLoadingManger
 import com.nesyou.popli.ui.navigation.LoginScreen
 import com.nesyou.popli.ui.navigation.MainScreen
 import com.nesyou.popli.ui.navigation.OTPScreen
+import com.nesyou.popli.ui.navigation.RegisterScreen
 import com.nesyou.popli.utils.rememberCircuitNavigator
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
@@ -40,7 +41,7 @@ class SharedAppContent(
     @Composable
     override operator fun invoke() {
         val navStack = rememberSaveableNavStack(
-            root = LoginScreen,
+            root = RegisterScreen,
             circuitSaver = requireNotNull(circuit.circuitSaver)
         )
         val navigator = rememberCircuitNavigator(navStack)
