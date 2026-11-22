@@ -29,7 +29,7 @@ import kotlin.math.roundToLong
 class AuctionListingsPresenter(
     @Assisted private val navigator: Navigator,
     @Assisted private val feed: AuctionFeed,
-    @Assisted private val categoryId: Long?,
+    @Assisted private val categoryId: String?,
     private val auctionPager: AuctionPager,
 ) : Presenter<AuctionListingsState> {
 
@@ -92,7 +92,7 @@ class AuctionListingsPresenter(
 
 @Inject
 class AuctionListingsPresenterFactory(
-    private val presenter: (Navigator, AuctionFeed, Long?) -> AuctionListingsPresenter,
+    private val presenter: (Navigator, AuctionFeed, String?) -> AuctionListingsPresenter,
 ) : Presenter.Factory {
 
     override fun create(

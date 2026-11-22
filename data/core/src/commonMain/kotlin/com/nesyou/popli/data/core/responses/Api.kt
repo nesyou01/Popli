@@ -14,5 +14,14 @@ data class Api<T>(
     @SerialName("message")
     val message: String = "",
     @SerialName("data")
-    val data: T?
+    val data: T?,
+    @SerialName("meta")
+    val meta: PaginationMetaResponse? = null,
+)
+
+@Serializable
+data class PaginationMetaResponse(
+    val page: Int,
+    val perPage: Int,
+    val total: Long,
 )

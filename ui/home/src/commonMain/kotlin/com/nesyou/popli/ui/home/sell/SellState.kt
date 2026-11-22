@@ -33,7 +33,7 @@ data class SellState(
     val serverMessage: String? = null,
     val eventSink: (SellEvent) -> Unit,
 ) : CircuitUiState {
-    val categoryId: Long? get() = selectedCategory?.id
+    val categoryId: String? get() = selectedCategory?.id
     val category: String get() = selectedCategory?.name.orEmpty()
     val canContinue: Boolean
         get() = !isPublishing && !isReadingMedia

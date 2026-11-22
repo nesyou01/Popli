@@ -34,17 +34,17 @@ class HomeRepositoryImpl(
 
     override suspend fun getCategories(): ImmutableList<Category> =
         withContext(appDispatchers.io) {
-            ImmutableList(categoryDataSource.getAll().map { it.toDomain() })
+            ImmutableList(categoryDataSource.getAll())
         }
 
     override suspend fun getCategories(page: Int, perPage: Int): Page<Category> =
         withContext(appDispatchers.io) {
-            categoryDataSource.getPage(page = page, perPage = perPage).toDomain { it.toDomain() }
+            categoryDataSource.getPage(page = page, perPage = perPage)
         }
 
     override suspend fun getAuctions(
         feed: AuctionFeed,
-        categoryId: Long?,
+        categoryId: String?,
         filters: AuctionFilters,
         page: Int,
         perPage: Int,
@@ -79,7 +79,7 @@ class HomeRepositoryImpl(
             response.toDomain { it.toDomain() }
         }
 
-    override suspend fun getHome(categoryId: Long?): Home =
+    override suspend fun getHome(categoryId: String?): Home =
         withContext(appDispatchers.io) {
             val body = httpClient.getBody<Api<HomeResponse>>("home") {
                 if (categoryId != null)

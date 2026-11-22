@@ -15,7 +15,7 @@ class AuctionPager(
 
     operator fun invoke(
         feed: AuctionFeed,
-        categoryId: Long? = null,
+        categoryId: String? = null,
         filters: AuctionFilters = AuctionFilters(),
     ): Pager<Int, Auction> =
         pagePager { page, perPage ->

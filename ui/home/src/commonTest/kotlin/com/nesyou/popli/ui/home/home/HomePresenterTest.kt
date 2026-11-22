@@ -66,10 +66,11 @@ class HomePresenterTest {
     @Test
     fun categoryChangesReloadHomeAndRetryDoesNotReloadSuccessfulCategories() = runTest {
         val categoryRepository = PresenterHomeRepositoryFake()
-        val requests = mutableListOf<Long?>()
+        val categoryId = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        val requests = mutableListOf<String?>()
         var fail = true
         val repository = object : HomeRepository by categoryRepository {
-            override suspend fun getHome(categoryId: Long?): Home {
+            override suspend fun getHome(categoryId: String?): Home {
                 requests += categoryId
                 if (fail) error("Offline")
                 return Home(
@@ -77,8 +78,8 @@ class HomePresenterTest {
                     endingSoon = ImmutableList(),
                     banners = ImmutableList(
                         Banner(
-                            id = categoryId ?: 0L,
-                            title = "Category ${categoryId ?: 0L}",
+                            id = if (categoryId == null) 0L else 9L,
+                            title = "Category ${categoryId.orEmpty()}",
                             imageUrl = "https://example.test/banner.jpg",
                             destinationUrl = null,
                         ),
@@ -105,11 +106,11 @@ class HomePresenterTest {
             while (loaded.data == null || loaded.hasHomeError) loaded = awaitItem()
             assertEquals(0L, loaded.data.banners.single().id)
             assertEquals(1, categoryRepository.allCategoryCalls)
-            loaded.eventSink(HomeEvent.CategorySelected(9L))
+            loaded.eventSink(HomeEvent.CategorySelected(categoryId))
             var selected = awaitItem()
             while (selected.data?.banners?.single()?.id != 9L) selected = awaitItem()
-            assertEquals(9L, selected.selectedCategoryId)
-            assertEquals(listOf(null, null, 9L), requests)
+            assertEquals(categoryId, selected.selectedCategoryId)
+            assertEquals(listOf(null, null, categoryId), requests)
             assertEquals(1, categoryRepository.allCategoryCalls)
             cancelAndIgnoreRemainingEvents()
         }

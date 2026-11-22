@@ -1,8 +1,10 @@
 package com.nesyou.popli.data.core.utils
 
 import com.nesyou.popli.data.core.exceptions.ApiException
+import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.ErrorResponse
+import com.nesyou.popli.domain.models.Page
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
@@ -60,3 +62,15 @@ suspend inline fun <reified T> HttpClient.getApiData(
     perPage: Int = 20,
     block: HttpRequestBuilder.() -> Unit = {}
 ): T = requireNotNull(getBody<Api<T>>(urlString, page, perPage, block).data)
+
+suspend inline fun <reified T, R> HttpClient.getApiData(
+    urlString: String,
+    page: Int,
+    perPage: Int,
+    noinline transform: (T) -> R,
+    block: HttpRequestBuilder.() -> Unit = {},
+): Page<R> = getBody<Api<List<T>>>(urlString) {
+    parameter(key = "page", value = page)
+    parameter(key = "perPage", value = perPage)
+    block()
+}.toDomain(transform)

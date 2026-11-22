@@ -2,7 +2,6 @@ package com.nesyou.popli.ui.home.sell
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.mutableStateMapOf
-import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.CategoryAttribute
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.sell.models.ListingDelivery
@@ -34,7 +33,7 @@ class SellDraftTest {
 
     @Test fun mapsBothPricingAndDeliveryVariants() {
         val auction = assertNotNull(validDraft().toListing(now))
-        assertEquals(9L, auction.categoryId)
+        assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FA9", auction.categoryId)
         assertEquals(12345L, assertIs<ListingPricing.Auction>(auction.pricing).startingPriceMinor)
         assertIs<ListingDelivery.Shipping>(auction.delivery)
         val fixed = assertNotNull(validDraft().copy(sellingMethod = SellingMethod.FixedPrice, shipping = false, start = 0, end = 0, textFields = validDraft().textFields.copy(increment = TextFieldState(""), dimensions = TextFieldState(""))).toListing(now))
@@ -53,7 +52,9 @@ class SellDraftTest {
     }
 
     @Test fun validatesCategoryAttributesAndUsesApiKeys() {
-        val category = Category(9, "Shoes", "shoes", "", "", listOf(CategoryAttribute("size", "Size", "select", listOf("40", "41"), true)))
+        val category = testCategory(9).copy(
+            attributes = listOf(CategoryAttribute("size", "Size", "select", listOf("40", "41"), true)),
+        )
         val draft = validDraft().copy(selectedCategory = category)
         assertNull(draft.toListing(now))
         assertNull(draft.copy(textFields = draft.textFields.copy(attributes = mutableStateMapOf("size" to TextFieldState("99")))).toListing(now))
@@ -72,7 +73,7 @@ internal fun validDraft() = SellState(
         weight = TextFieldState("1.2"),
         dimensions = TextFieldState("32 × 22 × 12"),
     ),
-    selectedCategory = Category(9, "Shoes", "shoes", "", ""),
+    selectedCategory = testCategory(9).copy(attributes = emptyList()),
     start = 2000,
     end = 3000,
     photos = ImmutableList(ListingMedia("photo.jpg", "image/jpeg", byteArrayOf(1))),

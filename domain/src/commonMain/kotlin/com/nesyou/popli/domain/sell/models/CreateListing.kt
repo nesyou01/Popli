@@ -4,7 +4,7 @@ import com.nesyou.popli.domain.catalog.models.ProductCondition
 
 /** Amounts are in MAD minor units. Category attributes use their API keys. */
 data class CreateListing(
-    val categoryId: Long,
+    val categoryId: String,
     val title: String,
     val description: String,
     val condition: ProductCondition,

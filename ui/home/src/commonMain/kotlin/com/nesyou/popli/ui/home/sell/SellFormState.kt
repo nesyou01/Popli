@@ -26,7 +26,7 @@ import kotlin.time.Clock
 internal class SellFormState {
     var step by mutableIntStateOf(1)
     var selectedCategory by mutableStateOf<Category?>(null)
-    val categoryId: Long? get() = selectedCategory?.id
+    val categoryId: String? get() = selectedCategory?.id
     var condition by mutableStateOf<ProductCondition?>(null)
     var sellingMethod by mutableStateOf<SellingMethod?>(null)
     var start by mutableLongStateOf(currentTimeMillis() + 3600000L)

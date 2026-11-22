@@ -255,7 +255,7 @@ class SellPresenterTest {
             val initial = awaitItem()
             initial.textFields.title.setTextAndPlaceCursorAtEnd("My draft")
             selectCategory(state = initial, id = 9)
-            val selected = awaitState { it.categoryId == 9L }
+            val selected = awaitState { it.categoryId == testCategory(9).id }
             assertEquals("My draft", selected.textFields.title.text.toString())
             assertTrue(initial.textFields === selected.textFields)
             assertEquals("Shoes", selected.category)
@@ -268,10 +268,10 @@ class SellPresenterTest {
         presenter().test {
             val initial = awaitItem()
             selectCategory(state = initial, id = 9)
-            val selected = awaitState { it.categoryId == 9L }
+            val selected = awaitState { it.categoryId == testCategory(9).id }
             selected.textFields.attributes.getValue("size").setTextAndPlaceCursorAtEnd("40")
             selectCategory(state = selected, id = 10)
-            assertTrue(awaitState { it.categoryId == 10L }.textFields.attributes.isEmpty())
+            assertTrue(awaitState { it.categoryId == testCategory(10).id }.textFields.attributes.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -406,15 +406,14 @@ internal class PresenterHomeRepositoryFake : HomeRepository {
         )
     }
     override suspend fun getHomeFeed(page: Int, perPage: Int): Page<com.nesyou.popli.domain.home.models.HomeFeedItem> = error("unused")
-    override suspend fun getHome(categoryId: Long?): Home = error("unused")
-    override suspend fun getAuctions(feed: AuctionFeed, categoryId: Long?, filters: AuctionFilters, page: Int, perPage: Int): Page<Auction> = error("unused")
+    override suspend fun getHome(categoryId: String?): Home = error("unused")
+    override suspend fun getAuctions(feed: AuctionFeed, categoryId: String?, filters: AuctionFilters, page: Int, perPage: Int): Page<Auction> = error("unused")
 }
 
 internal fun testCategory(id: Long): Category = Category(
-    id = id,
+    id = "01ARZ3NDEKTSV4RRFFQ69G5F${id.toString().padStart(2, 'A')}",
     name = if (id == 9L) "Shoes" else "Category $id",
     slug = "category-$id",
-    icon = "",
     iconUrl = "",
     attributes = if (id == 9L) listOf(CategoryAttribute("size", "Size", "text", emptyList(), false)) else emptyList(),
 )

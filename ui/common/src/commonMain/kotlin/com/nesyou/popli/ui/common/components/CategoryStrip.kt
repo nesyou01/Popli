@@ -41,8 +41,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CategoryStrip(
     categories: ImmutableList<Category>,
-    selectedCategoryId: Long?,
-    onCategorySelected: (Long?) -> Unit,
+    selectedCategoryId: String?,
+    onCategorySelected: (String?) -> Unit,
 ) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),

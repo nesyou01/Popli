@@ -43,7 +43,7 @@ class HomePresenter(
         var favorites by remember { mutableStateOf(emptyMap<Long, Boolean>()) }
         var updatingFavorites by remember { mutableStateOf(emptySet<Long>()) }
         var feedError by remember { mutableStateOf<String?>(null) }
-        var categoryId by rememberRetained { mutableStateOf<Long?>(null) }
+        var categoryId by rememberRetained { mutableStateOf<String?>(null) }
         val categories = rememberScreenData { repository.getCategories() }
         val home = rememberScreenData(key1 = categoryId) { repository.getHome(categoryId = categoryId) }
 

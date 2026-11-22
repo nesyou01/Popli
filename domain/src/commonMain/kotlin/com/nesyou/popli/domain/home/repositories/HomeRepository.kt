@@ -17,7 +17,7 @@ interface HomeRepository {
 
     suspend fun getAuctions(
         feed: AuctionFeed,
-        categoryId: Long? = null,
+        categoryId: String? = null,
         filters: AuctionFilters = AuctionFilters(),
         page: Int,
         perPage: Int,
@@ -25,6 +25,6 @@ interface HomeRepository {
 
     suspend fun getHomeFeed(page: Int, perPage: Int): Page<HomeFeedItem>
 
-    suspend fun getHome(categoryId: Long? = null): Home
+    suspend fun getHome(categoryId: String? = null): Home
 
 }

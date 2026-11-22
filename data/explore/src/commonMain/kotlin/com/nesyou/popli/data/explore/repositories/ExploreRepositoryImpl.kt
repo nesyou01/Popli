@@ -29,7 +29,7 @@ class ExploreRepositoryImpl(
     private val categoryDataSource: CategoryDataSource,
 ) : ExploreRepository {
 
-    override suspend fun getExplore(categoryId: Long?, page: Int): Explore =
+    override suspend fun getExplore(categoryId: String?, page: Int): Explore =
         withContext(appDispatchers.io) {
             val body = getResponse<Api<ExploreResponse>>(
                 path = "explore",
@@ -40,12 +40,12 @@ class ExploreRepositoryImpl(
             body.data?.toDomain(categories = categoryDataSource.getAll()) ?: error("Missing explore data")
         }
 
-    override suspend fun getCategories(categoryId: Long?, page: Int): Page<Category> =
+    override suspend fun getCategories(categoryId: String?, page: Int): Page<Category> =
         withContext(appDispatchers.io) {
-            categoryDataSource.getPage(page = page).toDomain { it.toDomain() }
+            categoryDataSource.getPage(page = page)
         }
 
-    override suspend fun getNewArrivals(categoryId: Long?, page: Int): Page<Auction> =
+    override suspend fun getNewArrivals(categoryId: String?, page: Int): Page<Auction> =
         withContext(appDispatchers.io) {
             val body = getResponse<Api<PageResponse<AuctionSummaryResponse>>>(
                 path = "explore/new-arrivals",
@@ -56,7 +56,7 @@ class ExploreRepositoryImpl(
             requireNotNull(body.data).toDomain(AuctionSummaryResponse::toDomain)
         }
 
-    override suspend fun getTopSellers(categoryId: Long?, page: Int): Page<Seller> =
+    override suspend fun getTopSellers(categoryId: String?, page: Int): Page<Seller> =
         withContext(appDispatchers.io) {
             val body = getResponse<Api<PageResponse<SellerResponse>>>(
                 path = "explore/top-sellers",
@@ -69,7 +69,7 @@ class ExploreRepositoryImpl(
 
     private suspend inline fun <reified T> getResponse(
         path: String,
-        categoryId: Long?,
+        categoryId: String?,
         page: Int,
     ): T = httpClient.getBody(urlString = path, page = page) {
         if (categoryId != null)

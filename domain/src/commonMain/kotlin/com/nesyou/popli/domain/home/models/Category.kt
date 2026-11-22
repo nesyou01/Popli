@@ -1,10 +1,9 @@
 package com.nesyou.popli.domain.home.models
 
 data class Category(
-    val id: Long,
+    val id: String,
     val name: String,
     val slug: String,
-    val icon: String,
     val iconUrl: String,
     val attributes: List<CategoryAttribute> = emptyList(),
 )

@@ -27,18 +27,11 @@ fun AuctionSummaryResponse.toDomain(): Auction = Auction(
     ),
 )
 
-fun CategoryResponse.toDomain(): Category = Category(
+internal fun CategoryResponse.toDomain(): Category = Category(
     id = id,
     name = name,
     slug = slug,
-    icon = icon,
     iconUrl = iconUrl,
-    attributes = attributes.sortedBy { it.sortOrder }.map {
-        com.nesyou.popli.domain.home.models.CategoryAttribute(
-            key = it.key, label = it.label, type = it.type,
-            options = it.options, isRequired = it.isRequired,
-        )
-    },
 )
 
 internal fun HomeResponse.toDomain(): Home = Home(

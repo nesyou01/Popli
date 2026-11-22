@@ -19,7 +19,7 @@ data class HomeState(
     val feedError: String? = null,
     val data: Home? = null,
     val categories: ImmutableList<Category>? = null,
-    val selectedCategoryId: Long? = null,
+    val selectedCategoryId: String? = null,
     val hasHomeError: Boolean = false,
     val hasCategoriesError: Boolean = false,
     val eventSink: (HomeEvent) -> Unit,
@@ -27,7 +27,7 @@ data class HomeState(
 
 @Immutable
 sealed interface HomeEvent : CircuitUiEvent {
-    data class CategorySelected(val id: Long?) : HomeEvent
+    data class CategorySelected(val id: String?) : HomeEvent
 
     data class SeeAllAuctions(val feed: AuctionFeed, val name: String) : HomeEvent
     data class OpenAuction(val id: Long) : HomeEvent

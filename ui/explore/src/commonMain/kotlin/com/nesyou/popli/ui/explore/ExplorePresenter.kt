@@ -28,7 +28,7 @@ class ExplorePresenter(
     @Composable
     override fun present(): ExploreState {
         var query by rememberRetained { mutableStateOf("") }
-        var category by rememberRetained { mutableStateOf<Long?>(null) }
+        var category by rememberRetained { mutableStateOf<String?>(null) }
 
         val explore = rememberScreenData(key1 = category) { repository.getExplore(categoryId = category) }
         val error by produceState<String?>(initialValue = null, key1 = explore.error) {

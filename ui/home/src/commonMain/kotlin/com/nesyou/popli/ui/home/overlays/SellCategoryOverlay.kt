@@ -42,7 +42,7 @@ internal data class SellCategoryResult(val category: Category? = null)
 
 internal class SellCategoryOverlay(
     private val categories: Flow<PagingData<Category>>,
-    private val selectedId: Long?,
+    private val selectedId: String?,
 ) : Overlay<SellCategoryResult> {
 
     @Composable

@@ -47,7 +47,7 @@ class SellRepositoryTest {
             assertField(body, "ends_at", "2030-01-02T10:00:00Z")
             assertField(body, "currency", "MAD")
             assertField(body, "condition", "like_new")
-            assertField(body, "category_id", "4")
+            assertField(body, "category_id", "01ARZ3NDEKTSV4RRFFQ69G5FAV")
             assertField(body, "title", "Sneakers")
             assertField(body, "description", "Original box")
             assertField(body, "delivery_method", "shipping")
@@ -127,7 +127,8 @@ class SellRepositoryTest {
     }
 
     private fun command() = CreateListing(
-        categoryId = 4, title = "Sneakers", description = "Original box", condition = ProductCondition.LikeNew,
+        categoryId = "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        title = "Sneakers", description = "Original box", condition = ProductCondition.LikeNew,
         pricing = ListingPricing.Auction(50001, 5000,
             Instant.parse("2030-01-01T10:00:00Z"), Instant.parse("2030-01-02T10:00:00Z")),
         images = listOf(photo()), delivery = ListingDelivery.LocalPickup,

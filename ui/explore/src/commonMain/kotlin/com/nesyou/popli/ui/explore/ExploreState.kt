@@ -12,7 +12,7 @@ data class ExploreState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val query: String = "",
-    val selectedCategoryId: Long? = null,
+    val selectedCategoryId: String? = null,
     val eventSink: (ExploreEvent) -> Unit,
 ) : CircuitUiState
 
@@ -22,5 +22,5 @@ sealed interface ExploreEvent : CircuitUiEvent {
     data class OpenAuction(val id: Long) : ExploreEvent
     data object Retry : ExploreEvent
     data class Search(val query: String) : ExploreEvent
-    data class CategorySelected(val id: Long?) : ExploreEvent
+    data class CategorySelected(val id: String?) : ExploreEvent
 }

@@ -46,7 +46,7 @@ data object ProfileScreen : AppScreen
 @Serializable
 data class AuctionListingsScreen(
     val category: String? = null,
-    val categoryId: Long? = null,
+    val categoryId: String? = null,
     val feed: AuctionFeed = AuctionFeed.ForYou,
 ) : AppScreen
 

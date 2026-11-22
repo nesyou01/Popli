@@ -17,7 +17,7 @@ internal fun CreateListing.toMultipart(): MultiPartFormDataContent {
     video?.let { validateMedia(it, 102400 * 1024, setOf("video/mp4", "video/quicktime", "video/webm")) }
 
     return MultiPartFormDataContent(formData {
-        append("category_id", categoryId.toString())
+        append("category_id", categoryId)
         append("title", title)
         append("description", description)
         append("condition", condition.value)
