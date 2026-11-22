@@ -40,8 +40,8 @@ class HomePresenter(
     override fun present(): HomeState {
         val scope = rememberCoroutineScope()
         val feed = remember { homeFeedPager().flow.cachedIn(scope) }
-        var favorites by remember { mutableStateOf(emptyMap<Long, Boolean>()) }
-        var updatingFavorites by remember { mutableStateOf(emptySet<Long>()) }
+        var favorites by remember { mutableStateOf(emptyMap<String, Boolean>()) }
+        var updatingFavorites by remember { mutableStateOf(emptySet<String>()) }
         var feedError by remember { mutableStateOf<String?>(null) }
         var categoryId by rememberRetained { mutableStateOf<String?>(null) }
         val categories = rememberScreenData { repository.getCategories() }
@@ -61,7 +61,7 @@ class HomePresenter(
                 is HomeEvent.CategorySelected ->
                     categoryId = event.id
 
-                is HomeEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(event.id))
+                is HomeEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(auctionId = event.id.toString()))
                 is HomeEvent.OpenProduct -> {
                     val auctionId = event.product.auctionId
                     if (event.product.sellingMethod == "auction" && auctionId != null) {

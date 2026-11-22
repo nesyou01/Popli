@@ -126,7 +126,7 @@ class SavedItemsPresenterTest {
         presenter(repository = FakeFavoritesRepository(), navigator = navigator).test {
             val state = awaitItem()
             state.eventSink(SavedItemsEvent.Action(auction))
-            assertEquals(AuctionDetailsScreen(auctionId = 51), navigator.awaitNextScreen())
+            assertEquals(AuctionDetailsScreen(auctionId = 51.toString()), navigator.awaitNextScreen())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -191,13 +191,13 @@ private class FakeFavoritesRepository : FavoritesRepository {
         )
     }
 
-    override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) {
+    override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) {
         assertTrue(!isFavorite)
         removed += "auction:$auctionId"
         remove(FavoriteType.Auction)
     }
 
-    override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) {
+    override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) {
         assertTrue(!isFavorite)
         removed += "product:$productId"
         remove(FavoriteType.Product)

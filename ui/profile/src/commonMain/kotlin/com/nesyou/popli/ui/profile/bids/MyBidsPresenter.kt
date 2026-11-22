@@ -46,7 +46,7 @@ class MyBidsPresenter(
             when (event) {
                 MyBidsEvent.Back -> navigator.pop()
                 is MyBidsEvent.Filter -> filter = event.value
-                is MyBidsEvent.Action -> navigator.goTo(AuctionDetailsScreen(auctionId = event.item.id))
+                is MyBidsEvent.Action -> navigator.goTo(AuctionDetailsScreen(auctionId = event.item.id.toString()))
             }
         }
     }

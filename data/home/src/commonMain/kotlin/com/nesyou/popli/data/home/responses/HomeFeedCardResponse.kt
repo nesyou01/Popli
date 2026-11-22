@@ -5,30 +5,35 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class HomeFeedCardResponse(
-    @SerialName("id")
-    val id: Long,
-    @SerialName("product_id")
-    val productId: Long,
-    @SerialName("selling_method")
+    @SerialName("productId")
+    val productId: String,
+    @SerialName("sellingMethod")
     val sellingMethod: String,
-    @SerialName("auction_id")
-    val auctionId: Long?,
-    @SerialName("offer_id")
-    val offerId: Long?,
+    @SerialName("auctionId")
+    val auctionId: String?,
+    @SerialName("offerId")
+    val offerId: String?,
     @SerialName("title")
     val title: String,
-    @SerialName("image_url")
+    @SerialName("imageUrl")
     val imageUrl: String?,
-    @SerialName("price_minor")
+    @SerialName("priceMinor")
     val priceMinor: Long,
     @SerialName("currency")
     val currency: String,
-    @SerialName("bid_count")
+    @SerialName("bidCount")
     val bidCount: Long?,
-    @SerialName("ends_at")
+    @SerialName("endsAt")
     val endsAt: String?,
-    @SerialName("is_favorited")
+    @SerialName("isFavorited")
     val isFavorited: Boolean,
     @SerialName("seller")
-    val seller: SellerResponse,
+    val seller: HomeFeedSellerResponse,
+)
+
+@Serializable
+data class HomeFeedSellerResponse(
+    val id: String,
+    val username: String?,
+    val avatarUrl: String?,
 )

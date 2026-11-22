@@ -74,7 +74,7 @@ class MyBidsPresenterTest {
         presenter(repository = FakeBidsRepository(), navigator = navigator).test {
             val state = awaitItem()
             state.eventSink(MyBidsEvent.Action(activeBid))
-            assertEquals(AuctionDetailsScreen(auctionId = 51), navigator.awaitNextScreen())
+            assertEquals(AuctionDetailsScreen(auctionId = 51.toString()), navigator.awaitNextScreen())
             cancelAndIgnoreRemainingEvents()
         }
     }

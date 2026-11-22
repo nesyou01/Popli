@@ -7,7 +7,7 @@ import com.nesyou.popli.domain.favorites.models.FavoritesPage
 import com.nesyou.popli.domain.favorites.repositories.FavoritesRepository
 import com.nesyou.popli.domain.home.models.Home
 import com.nesyou.popli.domain.home.models.HomeFeedItem
-import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.home.models.HomeFeedSeller
 import com.nesyou.popli.domain.home.repositories.HomeRepository
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.home.sell.PresenterHomeRepositoryFake
@@ -28,8 +28,8 @@ class HomePresenterTest {
         val navigator = FakeNavigator(HomeScreen)
         val favorites = object : FavoritesRepository {
             override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
-            override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) = Unit
-            override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) = Unit
+            override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) = Unit
+            override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) = Unit
         }
         HomePresenter(navigator, HomeFeedPager(home), favorites, home).test {
             awaitItem().eventSink(HomeEvent.OpenProduct(product()))
@@ -43,8 +43,8 @@ class HomePresenterTest {
         val home = PresenterHomeRepositoryFake()
         val repository = object : FavoritesRepository {
             override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
-            override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) = error("Fixed-price items must use product favorites")
-            override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) = Unit
+            override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) = error("Fixed-price items must use product favorites")
+            override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) = Unit
         }
         val presenter = HomePresenter(FakeNavigator(HomeScreen), HomeFeedPager(home), repository, home)
         presenter.test {
@@ -53,12 +53,12 @@ class HomePresenterTest {
             runCurrent()
             var updated = awaitItem()
             while (updated.favorites.isEmpty()) updated = awaitItem()
-            assertEquals(true, updated.favorites[10L])
+            assertEquals(true, updated.favorites["10"])
             updated.eventSink(HomeEvent.FavoriteChanged(product(), false))
             runCurrent()
             var removed = awaitItem()
-            while (removed.favorites[10L] != false) removed = awaitItem()
-            assertEquals(false, removed.favorites[10L])
+            while (removed.favorites["10"] != false) removed = awaitItem()
+            assertEquals(false, removed.favorites["10"])
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -89,8 +89,8 @@ class HomePresenterTest {
         }
         val favorites = object : FavoritesRepository {
             override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
-            override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) = Unit
-            override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) = Unit
+            override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) = Unit
+            override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) = Unit
         }
         HomePresenter(
             navigator = FakeNavigator(HomeScreen),
@@ -117,8 +117,8 @@ class HomePresenterTest {
     }
 
     private fun product() = HomeFeedItem(
-        id = 1, productId = 10, sellingMethod = "fixed_price", auctionId = null, offerId = 20,
+        productId = "10", sellingMethod = "fixed_price", auctionId = null, offerId = "20",
         title = "Watch", imageUrl = null, priceMinor = 100, currency = "MAD", bidCount = null,
-        endsAt = null, isFavorited = false, seller = Seller(1, "seller", "", null),
+        endsAt = null, isFavorited = false, seller = HomeFeedSeller(id = "1", username = "seller", avatarUrl = ""),
     )
 }

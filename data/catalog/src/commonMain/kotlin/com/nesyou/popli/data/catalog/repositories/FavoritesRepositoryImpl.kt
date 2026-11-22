@@ -33,12 +33,12 @@ class FavoritesRepositoryImpl(
             }.toDomain()
         }
 
-    override suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean) =
+    override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) =
         withContext(appDispatchers.io) {
             setFavorite(path = "listings/$auctionId/favorite", isFavorite = isFavorite)
         }
 
-    override suspend fun setProductFavorite(productId: Long, isFavorite: Boolean) =
+    override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) =
         withContext(appDispatchers.io) {
             setFavorite(path = "products/$productId/favorite", isFavorite = isFavorite)
         }

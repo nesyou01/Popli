@@ -1,11 +1,10 @@
 package com.nesyou.popli.domain.home.models
 
 data class HomeFeedItem(
-    val id: Long,
-    val productId: Long,
+    val productId: String,
     val sellingMethod: String,
-    val auctionId: Long?,
-    val offerId: Long?,
+    val auctionId: String?,
+    val offerId: String?,
     val title: String,
     val imageUrl: String?,
     val priceMinor: Long,
@@ -13,5 +12,11 @@ data class HomeFeedItem(
     val bidCount: Long?,
     val endsAt: String?,
     val isFavorited: Boolean,
-    val seller: Seller,
+    val seller: HomeFeedSeller,
+)
+
+data class HomeFeedSeller(
+    val id: String,
+    val username: String?,
+    val avatarUrl: String?,
 )

@@ -63,7 +63,7 @@ class AuctionListingsPresenter(
                 is AuctionListingsEvent.QueryChanged -> query = event.query.take(255)
                 is AuctionListingsEvent.SortChanged -> sort = event.sort
                 is AuctionListingsEvent.FiltersChanged -> filters = event.filters
-                is AuctionListingsEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(event.id))
+                is AuctionListingsEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(auctionId = event.id.toString()))
                 AuctionListingsEvent.Back -> navigator.pop()
                 AuctionListingsEvent.ShowFilters ->
                     scope.launch {

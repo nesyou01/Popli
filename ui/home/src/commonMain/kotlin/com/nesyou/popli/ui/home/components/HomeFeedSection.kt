@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.stringResource
 
 internal fun LazyGridScope.homeFeedSection(
     feed: LazyPagingItems<HomeFeedItem>,
-    favorites: Map<Long, Boolean>,
+    favorites: Map<String, Boolean>,
     error: String?,
     onProductClick: (HomeFeedItem) -> Unit,
     onFavoriteChange: (HomeFeedItem, Boolean) -> Unit,
@@ -47,7 +47,7 @@ internal fun LazyGridScope.homeFeedSection(
 
     items(
         count = feed.itemCount,
-        key = feed.itemKey { it.id },
+        key = feed.itemKey { it.productId },
         contentType = { "feedProduct" }
     ) { index ->
         feed[index]?.let { product ->

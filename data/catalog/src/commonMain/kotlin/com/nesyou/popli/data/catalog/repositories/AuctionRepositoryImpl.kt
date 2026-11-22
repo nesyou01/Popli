@@ -21,13 +21,13 @@ class AuctionRepositoryImpl(
     private val appDispatchers: AppDispatchers,
 ) : AuctionRepository {
 
-    override suspend fun getAuction(auctionId: Long): AuctionDetails =
+    override suspend fun getAuction(auctionId: String): AuctionDetails =
         withContext(appDispatchers.io) {
             val response = httpClient.getBody<Api<AuctionResultResponse>>("auctions/$auctionId")
             requireNotNull(response.data).auction.toDomain()
         }
 
-    override suspend fun setFavorite(auctionId: Long, isFavorite: Boolean) =
+    override suspend fun setFavorite(auctionId: String, isFavorite: Boolean) =
         withContext(appDispatchers.io) {
             emptyRequest(
                 path = "listings/$auctionId/favorite",
@@ -35,7 +35,7 @@ class AuctionRepositoryImpl(
             )
         }
 
-    override suspend fun recordView(auctionId: Long) = withContext(appDispatchers.io) {
+    override suspend fun recordView(auctionId: String) = withContext(appDispatchers.io) {
         emptyRequest(path = "listings/$auctionId/views", method = HttpMethod.Post)
     }
 

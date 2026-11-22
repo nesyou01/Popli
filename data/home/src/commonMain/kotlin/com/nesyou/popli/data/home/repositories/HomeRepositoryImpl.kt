@@ -71,12 +71,13 @@ class HomeRepositoryImpl(
 
     override suspend fun getHomeFeed(page: Int, perPage: Int): Page<HomeFeedItem> =
         withContext(appDispatchers.io) {
-            val response = httpClient.getApiData<PageResponse<HomeFeedCardResponse>>(
+            val response = httpClient.getApiData<HomeFeedCardResponse, HomeFeedItem>(
                 urlString = "home/feed",
                 page = page,
                 perPage = perPage,
+                transform = HomeFeedCardResponse::toDomain,
             )
-            response.toDomain { it.toDomain() }
+            response
         }
 
     override suspend fun getHome(categoryId: String?): Home =

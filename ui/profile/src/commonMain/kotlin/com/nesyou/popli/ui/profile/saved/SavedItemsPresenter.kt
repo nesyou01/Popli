@@ -74,11 +74,11 @@ class SavedItemsPresenter(
                             try {
                                 when (item.type) {
                                     FavoriteType.Auction -> repository.setAuctionFavorite(
-                                        auctionId = item.id,
+                                        auctionId = item.id.toString(),
                                         isFavorite = false,
                                     )
                                     FavoriteType.Product -> repository.setProductFavorite(
-                                        productId = item.productId,
+                                        productId = item.productId.toString(),
                                         isFavorite = false,
                                     )
                                 }
@@ -96,7 +96,7 @@ class SavedItemsPresenter(
                 is SavedItemsEvent.Action -> {
                     if (event.item.canView) {
                         when (event.item.type) {
-                            FavoriteType.Auction -> navigator.goTo(AuctionDetailsScreen(auctionId = event.item.id))
+                            FavoriteType.Auction -> navigator.goTo(AuctionDetailsScreen(auctionId = event.item.id.toString()))
                             FavoriteType.Product -> scope.launch {
                                 error = getString(Res.string.purchase_unavailable)
                             }

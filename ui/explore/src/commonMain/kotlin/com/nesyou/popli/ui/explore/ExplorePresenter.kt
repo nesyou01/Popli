@@ -47,7 +47,7 @@ class ExplorePresenter(
                 is ExploreEvent.CategorySelected -> category = event.id
                 ExploreEvent.Retry -> explore.retry()
                 ExploreEvent.Browse -> navigator.goTo(AuctionListingsScreen(categoryId = category))
-                is ExploreEvent.OpenAuction -> navigator.goTo(AuctionDetailsScreen(event.id))
+                is ExploreEvent.OpenAuction -> navigator.goTo(AuctionDetailsScreen(auctionId = event.id.toString()))
             }
         }
     }

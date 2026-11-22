@@ -28,7 +28,7 @@ import me.tatarka.inject.annotations.Inject
 @Inject
 class AuctionDetailsPresenter(
     @Assisted private val navigator: Navigator,
-    @Assisted private val auctionId: Long,
+    @Assisted private val auctionId: String,
     private val repository: AuctionRepository,
     private val discussionsRepository: DiscussionsRepository,
 ) : Presenter<AuctionDetailsState> {
@@ -129,7 +129,7 @@ class AuctionDetailsPresenter(
 
 @Inject
 class AuctionDetailsPresenterFactory(
-    private val presenter: (Navigator, Long) -> AuctionDetailsPresenter,
+    private val presenter: (Navigator, String) -> AuctionDetailsPresenter,
 ) : Presenter.Factory {
     override fun create(
         screen: Screen,

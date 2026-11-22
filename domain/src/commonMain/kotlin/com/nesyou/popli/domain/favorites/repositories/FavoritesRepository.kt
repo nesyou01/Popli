@@ -10,7 +10,7 @@ interface FavoritesRepository {
         filter: FavoritesFilter = FavoritesFilter.All,
     ): FavoritesPage
 
-    suspend fun setAuctionFavorite(auctionId: Long, isFavorite: Boolean)
+    suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean)
 
-    suspend fun setProductFavorite(productId: Long, isFavorite: Boolean)
+    suspend fun setProductFavorite(productId: String, isFavorite: Boolean)
 }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 @Stable
 data class HomeState(
     val feed: Flow<PagingData<HomeFeedItem>>,
-    val favorites: Map<Long, Boolean> = emptyMap(),
+    val favorites: Map<String, Boolean> = emptyMap(),
     val feedError: String? = null,
     val data: Home? = null,
     val categories: ImmutableList<Category>? = null,

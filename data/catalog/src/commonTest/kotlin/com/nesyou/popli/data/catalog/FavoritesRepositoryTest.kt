@@ -137,10 +137,10 @@ class FavoritesRepositoryTest {
         }
         try {
             val repository = repository(client)
-            repository.setAuctionFavorite(auctionId = 51, isFavorite = true)
-            repository.setAuctionFavorite(auctionId = 51, isFavorite = false)
-            repository.setProductFavorite(productId = 21, isFavorite = true)
-            repository.setProductFavorite(productId = 21, isFavorite = false)
+            repository.setAuctionFavorite(auctionId = "51", isFavorite = true)
+            repository.setAuctionFavorite(auctionId = "51", isFavorite = false)
+            repository.setProductFavorite(productId = "21", isFavorite = true)
+            repository.setProductFavorite(productId = "21", isFavorite = false)
             assertEquals(listOf(
                 "/api/v1/listings/51/favorite" to HttpMethod.Put,
                 "/api/v1/listings/51/favorite" to HttpMethod.Delete,
@@ -169,8 +169,8 @@ class FavoritesRepositoryTest {
             try {
                 val repository = repository(client)
                 assertFailsWith<ClientRequestException> { repository.getFavorites() }
-                assertFailsWith<ClientRequestException> { repository.setAuctionFavorite(auctionId = 51, isFavorite = true) }
-                assertFailsWith<ClientRequestException> { repository.setProductFavorite(productId = 21, isFavorite = false) }
+                assertFailsWith<ClientRequestException> { repository.setAuctionFavorite(auctionId = "51", isFavorite = true) }
+                assertFailsWith<ClientRequestException> { repository.setProductFavorite(productId = "21", isFavorite = false) }
             } finally { client.close() }
         }
     }
