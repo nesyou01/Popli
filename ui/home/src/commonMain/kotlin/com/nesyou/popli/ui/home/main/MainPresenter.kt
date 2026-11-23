@@ -11,7 +11,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.CartScreen
 import com.nesyou.popli.ui.navigation.ExploreScreen
-import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.MainScreen
 import com.nesyou.popli.ui.navigation.NotificationsScreen
 import com.nesyou.popli.ui.navigation.SellScreen
@@ -44,7 +43,7 @@ class MainPresenter(
                 }
             }
         }
-        var mainScreen by retain { mutableStateOf<Screen>(HomeScreen) }
+        var mainScreen by retain { mutableStateOf<Screen>(ExploreScreen) }
 
         return MainState(
             mainScreen = mainScreen

@@ -12,7 +12,13 @@ kotlin {
     }
 
     sourceSets {
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.ktor.negotiation)
+            implementation(libs.ktor.serialization)
+        }
         commonMain {
             dependencies {
                 implementation(projects.data.catalog)

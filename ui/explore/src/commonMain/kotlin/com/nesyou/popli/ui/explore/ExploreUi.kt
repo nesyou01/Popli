@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.resources.Res
-import com.nesyou.popli.resources.featured_auctions
+import com.nesyou.popli.resources.new_arrivals
 import com.nesyou.popli.resources.trending_auctions
 import com.nesyou.popli.ui.common.components.CategoryStrip
 import com.nesyou.popli.ui.common.components.DiscoveryHero
@@ -17,6 +17,7 @@ import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.utils.rememberBannerOpener
 import com.nesyou.popli.ui.core.components.SearchTextField
 import com.nesyou.popli.ui.explore.components.ListingSection
+import com.nesyou.popli.ui.explore.components.TopSellersSection
 import com.nesyou.popli.ui.explore.components.exploreLoadingSkeleton
 import com.nesyou.popli.ui.navigation.ExploreScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -89,10 +90,16 @@ fun ExploreUi(state: ExploreState, modifier: Modifier = Modifier) {
                     }
                 }
 
+                if (data.topSellers.isNotEmpty()) {
+                    item(key = "topSellers", contentType = "sellers") {
+                        TopSellersSection(sellers = data.topSellers)
+                    }
+                }
+
                 if (data.newArrivals.isNotEmpty()) {
                     item(key = "newArrivals", contentType = "listings") {
                         ListingSection(
-                            title = Res.string.featured_auctions,
+                            title = Res.string.new_arrivals,
                             listings = data.newArrivals,
                             onClick = { state.eventSink(ExploreEvent.OpenAuction(it)) },
                             onSeeAll = { state.eventSink(ExploreEvent.Browse) }

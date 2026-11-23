@@ -1,21 +1,17 @@
 package com.nesyou.popli.data.explore.repositories
 
-import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.AppDispatchers
-import com.nesyou.popli.data.core.mappers.toDomain
-import com.nesyou.popli.data.core.responses.Api
-import com.nesyou.popli.data.core.responses.PageResponse
-import com.nesyou.popli.data.core.utils.getBody
+import com.nesyou.popli.data.core.utils.getApiData
 import com.nesyou.popli.data.explore.mappers.toDomain
 import com.nesyou.popli.data.explore.responses.ExploreResponse
+import com.nesyou.popli.data.explore.responses.ExploreSellerResponse
 import com.nesyou.popli.data.home.mappers.toDomain
-import com.nesyou.popli.data.home.responses.SellerResponse
+import com.nesyou.popli.data.home.responses.HomeFeedCardResponse
 import com.nesyou.popli.data.home.sources.CategoryDataSource
 import com.nesyou.popli.domain.explore.models.Explore
+import com.nesyou.popli.domain.explore.models.ExploreSeller
 import com.nesyou.popli.domain.explore.repositories.ExploreRepository
-import com.nesyou.popli.domain.home.models.Auction
-import com.nesyou.popli.domain.home.models.Category
-import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.home.models.HomeFeedItem
 import com.nesyou.popli.domain.models.Page
 import io.ktor.client.HttpClient
 import io.ktor.client.request.parameter
@@ -29,50 +25,42 @@ class ExploreRepositoryImpl(
     private val categoryDataSource: CategoryDataSource,
 ) : ExploreRepository {
 
-    override suspend fun getExplore(categoryId: String?, page: Int): Explore =
+    override suspend fun getExplore(categoryId: String?): Explore =
         withContext(appDispatchers.io) {
-            val body = getResponse<Api<ExploreResponse>>(
-                path = "explore",
-                categoryId = categoryId,
-                page = page,
-            )
+            val response = httpClient.getApiData<ExploreResponse>(urlString = "explore") {
+                if (categoryId != null) parameter(key = "categoryId", value = categoryId)
+            }
 
-            body.data?.toDomain(categories = categoryDataSource.getAll()) ?: error("Missing explore data")
+            response.toDomain(categories = categoryDataSource.getAll())
         }
 
-    override suspend fun getCategories(categoryId: String?, page: Int): Page<Category> =
-        withContext(appDispatchers.io) {
-            categoryDataSource.getPage(page = page)
-        }
-
-    override suspend fun getNewArrivals(categoryId: String?, page: Int): Page<Auction> =
-        withContext(appDispatchers.io) {
-            val body = getResponse<Api<PageResponse<AuctionSummaryResponse>>>(
-                path = "explore/new-arrivals",
-                categoryId = categoryId,
-                page = page,
-            )
-
-            requireNotNull(body.data).toDomain(AuctionSummaryResponse::toDomain)
-        }
-
-    override suspend fun getTopSellers(categoryId: String?, page: Int): Page<Seller> =
-        withContext(appDispatchers.io) {
-            val body = getResponse<Api<PageResponse<SellerResponse>>>(
-                path = "explore/top-sellers",
-                categoryId = categoryId,
-                page = page,
-            )
-
-            requireNotNull(body.data).toDomain(SellerResponse::toDomain)
-        }
-
-    private suspend inline fun <reified T> getResponse(
-        path: String,
+    override suspend fun getNewArrivals(
         categoryId: String?,
         page: Int,
-    ): T = httpClient.getBody(urlString = path, page = page) {
-        if (categoryId != null)
-            parameter(key = "category_id", value = categoryId)
+        perPage: Int,
+    ): Page<HomeFeedItem> = withContext(appDispatchers.io) {
+        httpClient.getApiData<HomeFeedCardResponse, HomeFeedItem>(
+            urlString = "explore/new-arrivals",
+            page = page,
+            perPage = perPage,
+            transform = HomeFeedCardResponse::toDomain,
+        ) {
+            if (categoryId != null) parameter(key = "categoryId", value = categoryId)
+        }
+    }
+
+    override suspend fun getTopSellers(
+        categoryId: String?,
+        page: Int,
+        perPage: Int,
+    ): Page<ExploreSeller> = withContext(appDispatchers.io) {
+        httpClient.getApiData<ExploreSellerResponse, ExploreSeller>(
+            urlString = "explore/top-sellers",
+            page = page,
+            perPage = perPage,
+            transform = ExploreSellerResponse::toDomain,
+        ) {
+            if (categoryId != null) parameter(key = "categoryId", value = categoryId)
+        }
     }
 }
