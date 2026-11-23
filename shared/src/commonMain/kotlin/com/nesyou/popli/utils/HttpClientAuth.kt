@@ -22,10 +22,10 @@ internal fun HttpClientConfig<*>.installApiAuth(
 
     fun Url.needsAuth(): Boolean =
         protocol == apiUrl.protocol &&
-            host == apiUrl.host &&
-            port == apiUrl.port &&
-            encodedPath.startsWith(apiPath) &&
-            encodedPath.removePrefix(apiPath) !in publicAuthRoutes
+                host == apiUrl.host &&
+                port == apiUrl.port &&
+                encodedPath.startsWith(apiPath) &&
+                encodedPath.removePrefix(apiPath) !in publicAuthRoutes
 
     install(Auth) {
         bearer {
@@ -41,7 +41,12 @@ internal fun HttpClientConfig<*>.installApiAuth(
             }
 
             refreshTokens {
+                println("HTTP refreshTokens")
+
                 val accessToken = refresh(client) ?: return@refreshTokens null
+
+                println("HTTP refreshTokens accessToken")
+
                 BearerTokens(accessToken, loadSession().refreshToken)
             }
         }
@@ -56,7 +61,11 @@ internal fun HttpClientConfig<*>.installApiAuth(
             val currentToken = loadSession().token?.takeIf { it.isNotBlank() }
                 ?: return@reAuthorizeOnResponse false
 
-            request.headers[HttpHeaders.Authorization] == "Bearer $currentToken"
+            val re = request.headers[HttpHeaders.Authorization] == "Bearer $currentToken"
+
+            println("HTTP reAuthorizeOnResponse ${re}")
+
+            re
         }
     }
 }

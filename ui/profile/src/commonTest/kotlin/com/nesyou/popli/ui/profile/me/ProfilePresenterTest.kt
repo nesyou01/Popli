@@ -1,8 +1,7 @@
 package com.nesyou.popli.ui.profile.me
 
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.nesyou.popli.domain.user.models.Profile
-import com.nesyou.popli.domain.user.models.ProfileOverview
+import com.nesyou.popli.domain.user.repositories.AuthRepository
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.profile.FakeProfileRepository
 import com.nesyou.popli.ui.profile.resumedLifecycleOwner
@@ -26,31 +25,26 @@ class ProfilePresenterTest {
     @Test
     fun displaysAndObservesLocalProfileWithoutFetching() = runTest {
         val repository = FakeProfileRepository()
-        val profile = ProfileOverview(
-            user = Profile(
-                user = repository.user,
-                isVerified = true,
-                isTopSeller = true,
-                rating = 4.8,
-                reviewCount = 12,
-                itemsForSaleCount = 3,
-                itemsSoldCount = 7,
-                followersCount = 27,
-                followingCount = 9,
-            ),
-            unreadNotificationCount = 2,
-            cartItemCount = 3,
-        )
-        repository.storedProfiles.value = profile
+        val profile = repository.profile.copy(isVerifiedSeller = true, isTopSeller = true)
+        repository.storedProfile = profile
         repository.profileFailure = IllegalStateException("Profile must remain local")
-        ProfilePresenter(repository = repository, navigator = FakeNavigator(ProfileScreen)).test(LocalLifecycleOwner provides resumedLifecycleOwner()) {
+        ProfilePresenter(
+            repository = repository,
+            authRepository = object : AuthRepository {
+                override suspend fun logout() = Unit
+                override suspend fun login(id: String, password: String) = error("Unused")
+                override suspend fun register(email: String, name: String, password: String, passwordConfirmation: String) = error("Unused")
+            },
+            navigator = FakeNavigator(ProfileScreen),
+        ).test(LocalLifecycleOwner provides resumedLifecycleOwner()) {
             var state = awaitItem()
-            while (state.data == null) state = awaitItem()
-            assertEquals(profile, state.data)
-            repository.storedProfiles.value = profile.copy(user = profile.user.copy(user = repository.user.copy(name = "Edited locally")))
+            while (state.profile == null) state = awaitItem()
+            assertEquals(profile, state.profile)
+            repository.storedProfile = profile.copy(name = "Edited locally")
             var updated = awaitItem()
-            while (updated.data?.user?.user?.name != "Edited locally") updated = awaitItem()
-            assertEquals(27L, updated.data.user.followersCount)
+            while (updated.profile?.name != "Edited locally") updated = awaitItem()
+            assertEquals(true, updated.profile.isVerifiedSeller)
+            assertEquals(true, updated.profile.isTopSeller)
             assertEquals(0, repository.getCalls)
             cancelAndIgnoreRemainingEvents()
         }

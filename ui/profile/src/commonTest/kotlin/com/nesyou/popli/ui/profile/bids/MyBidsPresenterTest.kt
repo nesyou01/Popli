@@ -155,8 +155,7 @@ private class FakeBidsRepository : ProfileRepository {
     }
 
     override fun observeStoredProfile() = error("Unused")
-    override fun observeStoredUser() = error("Unused")
-    override suspend fun getStoredUser() = error("Unused")
+    override suspend fun getStoredProfile() = error("Unused")
     override suspend fun getProfile() = error("Unused")
     override suspend fun getListings(page: Int, perPage: Int) = error("Unused")
     override suspend fun getSoldListings(page: Int, perPage: Int) = error("Unused")

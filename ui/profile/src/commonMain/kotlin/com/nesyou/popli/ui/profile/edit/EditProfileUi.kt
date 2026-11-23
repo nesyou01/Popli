@@ -108,7 +108,7 @@ internal fun EditProfileUi(
                 return@Column
             }
 
-            val user = state.profile
+            val profile = state.profile
 
             Column(
                 modifier = Modifier
@@ -118,8 +118,8 @@ internal fun EditProfileUi(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 EditProfileAvatar(
-                    name = user.name,
-                    avatarUrl = user.avatarUrl,
+                    name = profile.name,
+                    avatarUrl = profile.avatarUrl,
                     onChangePhoto = onChangePhoto,
                     enabled = !state.isUploading && !isReadingPhoto,
                     isLoading = state.isUploading || isReadingPhoto,
@@ -145,19 +145,19 @@ internal fun EditProfileUi(
             ) {
                 EditProfileRow(
                     title = Res.string.full_name,
-                    value = user.name,
+                    value = profile.name,
                     icon = Res.drawable.ic_profile,
                     onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Name)) },
                 )
                 EditProfileRow(
                     title = Res.string.phone_number,
-                    value = user.phoneNumber.orEmpty(),
+                    value = profile.phoneNumber.orEmpty(),
                     icon = Res.drawable.ic_phone,
                     onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Phone)) },
                 )
                 EditProfileRow(
                     title = Res.string.about_you,
-                    value = user.bio.orEmpty(),
+                    value = profile.bio.orEmpty(),
                     icon = Res.drawable.ic_document,
                     onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.About)) },
                     showDivider = false,
@@ -168,7 +168,7 @@ internal fun EditProfileUi(
             ) {
                 EditProfileRow(
                     title = Res.string.username,
-                    value = "@${user.username.orEmpty()}",
+                    value = "@${profile.username.orEmpty()}",
                     icon = Res.drawable.ic_hash,
                     onClick = { state.eventSink(EditProfileEvent.Edit(field = ProfileField.Username)) },
                 )

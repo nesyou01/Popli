@@ -27,9 +27,7 @@ import com.nesyou.popli.resources.change_photo
 import com.nesyou.popli.resources.ic_camera
 import com.nesyou.popli.resources.ic_check_circle
 import com.nesyou.popli.resources.ic_tag
-import com.nesyou.popli.resources.no_ratings
 import com.nesyou.popli.resources.photo_preview
-import com.nesyou.popli.resources.review_count
 import com.nesyou.popli.resources.top_seller
 import com.nesyou.popli.resources.verified_user
 import com.nesyou.popli.ui.core.components.AsyncImage
@@ -50,7 +48,7 @@ fun ProfileHeader(
     ) {
         Box {
             AsyncImage(
-                model = profile.user.avatarUrl,
+                model = profile.avatarUrl,
                 contentDescription = stringResource(Res.string.photo_preview),
                 modifier = Modifier
                     .size(86.dp)
@@ -77,45 +75,23 @@ fun ProfileHeader(
             modifier = Modifier.weight(1f),
         ) {
             Text(
-                text = profile.user.name,
+                text = profile.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = profile.user.username?.let { "@$it" }.orEmpty(),
+                text = profile.username?.let { "@$it" }.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 4.dp)
-            ) {
-                Text(
-                    text = "★",
-                    color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = profile.rating?.toString() ?: stringResource(Res.string.no_ratings),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 5.dp, end = 4.dp)
-                )
-
-                Text(
-                    text = stringResource(Res.string.review_count, profile.reviewCount),
-                    style = MaterialTheme.typography.labelSmall
-                )
-            }
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (profile.isVerified) ProfileBadge(
+                if (profile.isVerifiedSeller) ProfileBadge(
                     label = Res.string.verified_user,
                     icon = Res.drawable.ic_check_circle
                 )

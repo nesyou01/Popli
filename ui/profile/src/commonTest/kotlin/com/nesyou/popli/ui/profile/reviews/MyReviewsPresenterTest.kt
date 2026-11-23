@@ -240,8 +240,7 @@ private class ReviewsRepository : ProfileRepository {
     override suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?) = error("Unused")
 
     override fun observeStoredProfile() = error("Unused")
-    override fun observeStoredUser() = error("Unused")
-    override suspend fun getStoredUser() = error("Unused")
+    override suspend fun getStoredProfile() = error("Unused")
     override suspend fun getProfile() = error("Unused")
     override suspend fun getListings(page: Int, perPage: Int) = error("Unused")
     override suspend fun getBids(page: Int, perPage: Int, filter: BidsFilter) = error("Unused")

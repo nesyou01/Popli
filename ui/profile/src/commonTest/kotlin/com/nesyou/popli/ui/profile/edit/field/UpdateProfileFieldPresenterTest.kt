@@ -49,10 +49,10 @@ class UpdateProfileFieldPresenterTest {
             assertTrue(loadingManager.isLoading)
             edited.eventSink(UpdateProfileFieldEvent.Save)
             assertEquals(1, repository.updateCalls)
-            assertEquals("Actual Buyer", repository.user.name)
+            assertEquals("Actual Buyer", repository.profile.name)
             pending.complete(Unit)
             assertEquals(ProfileFieldResult(field = ProfileField.Name, value = "New Name"), navigator.awaitPop().result)
-            assertEquals("New Name", repository.user.name)
+            assertEquals("New Name", repository.profile.name)
             assertFalse(loadingManager.isLoading)
             cancelAndIgnoreRemainingEvents()
         }
@@ -70,11 +70,11 @@ class UpdateProfileFieldPresenterTest {
             assertFalse(failed.isSaving)
             assertFalse(loadingManager.isLoading)
             assertEquals("new_buyer", failed.value)
-            assertEquals("actual_buyer", repository.user.username)
+            assertEquals("actual_buyer", repository.profile.username)
             repository.failure = null
             failed.eventSink(UpdateProfileFieldEvent.Save)
             assertEquals(ProfileFieldResult(field = ProfileField.Username, value = "new_buyer"), navigator.awaitPop().result)
-            assertEquals("new_buyer", repository.user.username)
+            assertEquals("new_buyer", repository.profile.username)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -90,11 +90,11 @@ class UpdateProfileFieldPresenterTest {
                 navigator.awaitPop()
                 assertEquals(0, repository.getCalls)
                 if (field == ProfileField.Phone) {
-                    assertNull(repository.user.phoneNumber)
-                    assertEquals("Keep my biography", repository.user.bio)
+                    assertNull(repository.profile.phoneNumber)
+                    assertEquals("Keep my biography", repository.profile.bio)
                 } else {
-                    assertNull(repository.user.bio)
-                    assertEquals("+212612345678", repository.user.phoneNumber)
+                    assertNull(repository.profile.bio)
+                    assertEquals("+212612345678", repository.profile.phoneNumber)
                 }
                 cancelAndIgnoreRemainingEvents()
             }

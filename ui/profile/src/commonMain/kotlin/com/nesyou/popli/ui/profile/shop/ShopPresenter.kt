@@ -48,7 +48,7 @@ class ShopPresenter(
         }
 
         return ShopState(
-            profile = profile?.user,
+            profile = profile,
             tab = tab,
             filter = filter,
             products = ImmutableList(products.filter { matches(product = it, selected = filter) }),

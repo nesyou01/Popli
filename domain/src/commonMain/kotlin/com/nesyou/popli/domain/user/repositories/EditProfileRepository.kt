@@ -1,10 +1,10 @@
 package com.nesyou.popli.domain.user.repositories
 
-import com.nesyou.popli.domain.user.models.User
+import com.nesyou.popli.domain.user.models.Profile
 
 /** Profile editing operations, including nullable contact and biography fields. */
 interface EditProfileRepository {
-    suspend fun updateProfile(name: String? = null, username: String? = null, email: String? = null): User
+    suspend fun updateProfile(name: String? = null, username: String? = null, email: String? = null): Profile
 
     /**
      * Updates phone and biography together; null clears either field.
@@ -16,9 +16,9 @@ interface EditProfileRepository {
         name: String? = null,
         username: String? = null,
         email: String? = null,
-    ): User
+    ): Profile
 
     suspend fun updatePassword(currentPassword: String, password: String, passwordConfirmation: String)
 
-    suspend fun uploadAvatar(bytes: ByteArray, fileName: String, contentType: String): User
+    suspend fun uploadAvatar(bytes: ByteArray, fileName: String, contentType: String): Profile
 }

@@ -1,5 +1,6 @@
 package com.nesyou.popli.data.user.responses
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 //
@@ -10,6 +11,7 @@ import kotlinx.serialization.Serializable
 internal data class AuthResponse(
     val accessToken: String,
     val refreshToken: String,
-    val user: ProfileResponse,
+    @SerialName("user")
+    val profile: ProfileResponse,
 )
 

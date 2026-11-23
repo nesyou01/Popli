@@ -7,21 +7,18 @@ import com.nesyou.popli.domain.user.models.BidsPage
 import com.nesyou.popli.domain.user.models.MyReview
 import com.nesyou.popli.domain.user.models.MyReviewsFilter
 import com.nesyou.popli.domain.user.models.MyReviewsSummary
+import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.domain.user.models.ProfileListing
-import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
-import com.nesyou.popli.domain.user.models.User
 import kotlinx.coroutines.flow.Flow
 
 interface ProfileRepository {
-    fun observeStoredProfile(): Flow<ProfileOverview?>
+    fun observeStoredProfile(): Flow<Profile?>
 
-    fun observeStoredUser(): Flow<User?>
+    suspend fun getStoredProfile(): Profile?
 
-    suspend fun getStoredUser(): User?
-
-    suspend fun getProfile(): ProfileOverview
+    suspend fun getProfile(): Profile
 
     suspend fun getListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
 

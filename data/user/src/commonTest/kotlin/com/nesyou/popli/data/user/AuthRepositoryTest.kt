@@ -6,6 +6,7 @@ import com.nesyou.popli.data.core.exceptions.ApiException
 import com.nesyou.popli.data.core.utils.throwOnError
 import com.nesyou.popli.data.user.local.models.UserSession
 import com.nesyou.popli.data.user.repositories.impl.AuthRepositoryImpl
+import com.nesyou.popli.data.user.repositories.impl.ProfileRepositoryImpl
 import com.nesyou.popli.data.user.session.AuthSessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AuthRepositoryTest {
@@ -60,8 +62,8 @@ class AuthRepositoryTest {
                     "user":{
                         "id":"01KBEXAMPLE2M3N4P5Q6R7STVW","name":"Buyer","email":"buyer@example.test",
                         "emailVerifiedAt":null,"username":"buyer","phoneNumber":"+212612345678",
-                        "bio":"Collector","avatarPath":null,"avatarUrl":null,"sellerVerifiedAt":null,
-                        "topSellerAt":null,"notificationPreferences":null,"createdAt":null,"updatedAt":null
+                        "bio":"Collector","avatarUrl":null,"isVerifiedSeller":false,
+                        "isTopSeller":false,"notificationPreferences":null,"createdAt":null,"updatedAt":null
                     }
                 }}"""
             }
@@ -82,17 +84,28 @@ class AuthRepositoryTest {
             val auth = AuthRepositoryImpl(httpClient = client, appDispatchers = AppDispatchers(), sessionManager = AuthSessionManager(store))
             assertTrue(auth.login(id = "buyer@example.test", password = "password"))
             assertEquals("new-token", session.value.token)
+            val profiles = ProfileRepositoryImpl(
+                httpClient = client,
+                appDispatchers = AppDispatchers(),
+                userSessionDataSource = store,
+            )
+            val storedProfile = profiles.getStoredProfile()
+            assertEquals("Buyer", storedProfile?.name)
+            assertEquals("buyer", storedProfile?.username)
+            assertEquals("Collector", storedProfile?.bio)
+            assertEquals("01KBEXAMPLE2M3N4P5Q6R7STVW", storedProfile?.id)
             val storedSession = Json.encodeToString(session.value)
             assertEquals(
                 "mobile-refresh",
                 Json.parseToJsonElement(storedSession).jsonObject.getValue("refreshToken").jsonPrimitive.content,
             )
-            val storedUser = Json.parseToJsonElement(storedSession).jsonObject.getValue("user").jsonObject
-            assertEquals("01KBEXAMPLE2M3N4P5Q6R7STVW", storedUser.getValue("id").jsonPrimitive.content)
-            assertEquals("buyer@example.test", storedUser.getValue("email").jsonPrimitive.content)
+            val storedProfileJson = Json.parseToJsonElement(storedSession).jsonObject.getValue("profile").jsonObject
+            assertEquals("01KBEXAMPLE2M3N4P5Q6R7STVW", storedProfileJson.getValue("id").jsonPrimitive.content)
+            assertEquals("buyer@example.test", storedProfileJson.getValue("email").jsonPrimitive.content)
             expectedPath = "/api/v1/auth/logout"
             auth.logout()
             assertEquals(UserSession(), session.value)
+            assertNull(profiles.getStoredProfile())
 
             expectedPath = "/api/v1/auth/register"
             assertTrue(auth.register(

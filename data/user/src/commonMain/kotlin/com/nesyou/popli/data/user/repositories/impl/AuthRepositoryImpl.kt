@@ -65,7 +65,7 @@ class AuthRepositoryImpl(
         sessionManager.signIn(
             accessToken = response.accessToken,
             refreshToken = response.refreshToken,
-            profile = response.user,
+            profile = response.profile,
         )
 
         return true

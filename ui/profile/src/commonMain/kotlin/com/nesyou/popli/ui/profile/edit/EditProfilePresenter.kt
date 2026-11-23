@@ -40,7 +40,7 @@ class EditProfilePresenter(
 
     @Composable
     override fun present(): EditProfileState {
-        val profile by remember(profileRepository::observeStoredUser)
+        val profile by remember(profileRepository::observeStoredProfile)
             .collectAsStateWithLifecycle(null)
         var changed by rememberRetained { mutableStateOf(false) }
         var isUploading by remember { mutableStateOf(false) }

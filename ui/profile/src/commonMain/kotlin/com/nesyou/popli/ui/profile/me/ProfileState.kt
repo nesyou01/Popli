@@ -2,13 +2,13 @@ package com.nesyou.popli.ui.profile.me
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
-import com.nesyou.popli.domain.user.models.ProfileOverview
+import com.nesyou.popli.domain.user.models.Profile
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 
 @Stable
 data class ProfileState(
-    val data: ProfileOverview? = null,
+    val profile: Profile? = null,
     val eventSink: (ProfileEvent) -> Unit,
 ) : CircuitUiState
 
@@ -27,5 +27,4 @@ sealed interface ProfileEvent : CircuitUiEvent {
     data object HelpSupport : ProfileEvent
     data object TermsPolicies : ProfileEvent
     data object LogOut : ProfileEvent
-    data object RetryProfile : ProfileEvent
 }

@@ -41,7 +41,7 @@ class AuthSessionManager(private val sessionDataSource: UserSessionDataSource) {
             UserSession(
                 token = accessToken,
                 refreshToken = refreshToken,
-                user = profile,
+                profile = profile,
                 sessionId = Uuid.random().toString(),
             )
         }

@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.ui.common.components.ProfileHeader
-import com.nesyou.popli.ui.common.components.ProfileStats
 import com.nesyou.popli.ui.navigation.ProfileScreen
 import com.nesyou.popli.ui.profile.components.ProfileActions
 import com.nesyou.popli.ui.profile.components.ProfileMenus
@@ -42,7 +41,7 @@ fun ProfileUi(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            val profile = state.data?.user
+            val profile = state.profile
 
             if (profile == null) {
                 profileHeaderLoadingSkeleton()
@@ -52,10 +51,6 @@ fun ProfileUi(
                         profile = profile,
                         onChangePhoto = { }
                     )
-                }
-
-                item(key = "stats") {
-                    ProfileStats(profile)
                 }
             }
 

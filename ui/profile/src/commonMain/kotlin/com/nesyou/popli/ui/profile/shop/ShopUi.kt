@@ -4,11 +4,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -45,7 +43,6 @@ import com.nesyou.popli.resources.shop_reviews_description
 import com.nesyou.popli.ui.common.components.EmptyState
 import com.nesyou.popli.ui.common.components.IconLabel
 import com.nesyou.popli.ui.common.components.ProfileHeader
-import com.nesyou.popli.ui.common.components.ProfileStats
 import com.nesyou.popli.ui.core.components.BackIconButton
 import com.nesyou.popli.ui.navigation.MyShopScreen
 import com.nesyou.popli.ui.profile.components.ShopProductCard
@@ -124,8 +121,6 @@ internal fun ShopUi(state: ShopState, modifier: Modifier = Modifier) {
                             onChangePhoto = { state.eventSink(ShopEvent.EditShop) },
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 16.dp),
                         )
-                        Spacer(Modifier.height(2.dp))
-                        ProfileStats(profile = profile)
                     }
                 }
             }

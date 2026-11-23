@@ -7,7 +7,6 @@ import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
 import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.core.utils.getApiData
-import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.mappers.toDomain
 import com.nesyou.popli.data.user.requests.UpdateReviewRequest
@@ -15,7 +14,7 @@ import com.nesyou.popli.data.user.responses.BidsResponse
 import com.nesyou.popli.data.user.responses.CollectionResponse
 import com.nesyou.popli.data.user.responses.MyReviewResponse
 import com.nesyou.popli.data.user.responses.MyReviewsSummaryResponse
-import com.nesyou.popli.data.user.responses.ProfileOverviewResponse
+import com.nesyou.popli.data.user.responses.ProfileResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
 import com.nesyou.popli.data.user.responses.UpdatedMyReviewResponse
 import com.nesyou.popli.domain.models.ImmutableList
@@ -25,11 +24,10 @@ import com.nesyou.popli.domain.user.models.BidsPage
 import com.nesyou.popli.domain.user.models.MyReview
 import com.nesyou.popli.domain.user.models.MyReviewsFilter
 import com.nesyou.popli.domain.user.models.MyReviewsSummary
+import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.domain.user.models.ProfileListing
-import com.nesyou.popli.domain.user.models.ProfileOverview
 import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
-import com.nesyou.popli.domain.user.models.User
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -53,30 +51,29 @@ class ProfileRepositoryImpl(
     private val userSessionDataSource: UserSessionDataSource,
 ) : ProfileRepository {
 
-    override fun observeStoredProfile(): Flow<ProfileOverview?> = userSessionDataSource.data
-        .map { null}
+    override fun observeStoredProfile(): Flow<Profile?> = userSessionDataSource.data
+        .map { session -> session.profile?.toDomain() }
         .distinctUntilChanged()
 
-    override fun observeStoredUser(): Flow<User?> = userSessionDataSource.data
-        .map { null }
-        .distinctUntilChanged()
-
-    override suspend fun getStoredUser(): User? = withContext(appDispatchers.io) {
-        observeStoredUser().first()
+    override suspend fun getStoredProfile(): Profile? = withContext(appDispatchers.io) {
+        observeStoredProfile().first()
     }
 
-    override suspend fun getProfile(): ProfileOverview =
-        withContext(appDispatchers.io) {
-            val response = httpClient.getBody<Api<ProfileOverviewResponse>>("profile")
-
-            val data = requireNotNull(response.data)
-
-//            userSessionDataSource.updateData { session ->
-//                session.copy(user = data)
-//            }
-
-            data.toDomain()
+    override suspend fun getProfile(): Profile = withContext(appDispatchers.io) {
+        val requestedSession = userSessionDataSource.data.first()
+        val profile = httpClient.getApiData<ProfileResponse>("profile")
+        userSessionDataSource.updateData { session ->
+            if (session.sessionId == requestedSession.sessionId &&
+                session.profile?.id == requestedSession.profile?.id &&
+                !session.token.isNullOrBlank()
+            ) {
+                session.copy(profile = profile)
+            } else {
+                session
+            }
         }
+        profile.toDomain()
+    }
 
     override suspend fun getListings(page: Int, perPage: Int): Page<ProfileListing> =
         withContext(appDispatchers.io) {

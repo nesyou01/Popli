@@ -31,10 +31,10 @@ class MainPresenter(
 
     @Composable
     override fun present(): MainState {
-        val user by remember(profileRepository::observeStoredUser)
+        val profile by remember(profileRepository::observeStoredProfile)
             .collectAsStateWithLifecycle(null)
-        LaunchedEffect(user?.id) {
-            if (user != null) {
+        LaunchedEffect(profile?.id) {
+            if (profile != null) {
                 try {
                     profileRepository.getProfile()
                 } catch (exception: CancellationException) {

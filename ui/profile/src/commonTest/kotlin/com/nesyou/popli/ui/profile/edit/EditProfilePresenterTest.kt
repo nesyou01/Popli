@@ -37,7 +37,7 @@ class EditProfilePresenterTest {
 
     @Test fun loadsOnlyStoredUserWithoutFetchingProfile() = runTest {
         val repository = FakeEditProfileRepository()
-        repository.storedUser = repository.user.copy(name = "Stored Buyer")
+        repository.storedProfile = repository.profile.copy(name = "Stored Buyer")
         repository.failure = com.nesyou.popli.data.core.exceptions.ApiException("Backend must not be called")
         EditProfilePresenter(navigator = FakeNavigator(EditProfileScreen), repository = repository, profileRepository = repository).test(LocalLifecycleOwner provides resumedLifecycleOwner(), LocalLoadingManager provides loadingManager) {
             var loaded = awaitItem()
@@ -57,13 +57,13 @@ class EditProfilePresenterTest {
         EditProfilePresenter(navigator = FakeNavigator(EditProfileScreen), repository = repository, profileRepository = repository).test(LocalLifecycleOwner provides resumedLifecycleOwner(), LocalLoadingManager provides loadingManager) {
             var loaded = awaitItem()
             while (loaded.profile == null) loaded = awaitItem()
-            repository.storedUser = repository.user.copy(name = "Updated In Storage")
+            repository.storedProfile = repository.profile.copy(name = "Updated In Storage")
             var updated = awaitItem()
             while (updated.profile?.name != "Updated In Storage") updated = awaitItem()
             assertEquals(0, repository.getCalls)
             assertEquals(0, repository.storedReads)
             assertEquals(1, repository.storedSubscriptions)
-            repository.storedUser = null
+            repository.storedProfile = null
             var cleared = awaitItem()
             while (cleared.profile != null) cleared = awaitItem()
             assertNull(cleared.profile)
@@ -72,7 +72,7 @@ class EditProfilePresenterTest {
     }
 
     @Test fun missingStoredUserDoesNotFetchBackend() = runTest {
-        val repository = FakeEditProfileRepository().apply { storedUser = null }
+        val repository = FakeEditProfileRepository().apply { storedProfile = null }
         EditProfilePresenter(navigator = FakeNavigator(EditProfileScreen), repository = repository, profileRepository = repository).test(LocalLifecycleOwner provides resumedLifecycleOwner(), LocalLoadingManager provides loadingManager) {
             val loaded = awaitItem()
             assertNull(loaded.profile)
@@ -83,7 +83,7 @@ class EditProfilePresenterTest {
 
     @Test fun avatarUploadRefreshesStoredUserFromBackendBeforeUpdatingScreen() = runTest {
         val repository = FakeEditProfileRepository()
-        repository.refreshedUser = repository.user.copy(
+        repository.refreshedProfile = repository.profile.copy(
             name = "Server Buyer",
             avatarUrl = "https://example.com/canonical-avatar.jpg",
         )
@@ -104,7 +104,7 @@ class EditProfilePresenterTest {
             assertEquals("image/jpeg", repository.avatar?.third)
             assertEquals(1, repository.getCalls)
             assertEquals("Server Buyer", updated.profile.name)
-            assertEquals("https://example.com/canonical-avatar.jpg", repository.storedUser?.avatarUrl)
+            assertEquals("https://example.com/canonical-avatar.jpg", repository.storedProfile?.avatarUrl)
             assertEquals(1, repository.storedSubscriptions)
             assertEquals(0, repository.storedReads)
             updated.eventSink(EditProfileEvent.Back)

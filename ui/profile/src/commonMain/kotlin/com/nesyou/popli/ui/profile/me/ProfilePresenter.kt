@@ -39,7 +39,7 @@ class ProfilePresenter(
         val scope = rememberCoroutineScope()
 
         return ProfileState(
-            data = profile,
+            profile = profile,
         ) { event ->
             when (event) {
                 ProfileEvent.MyShop -> navigator.goTo(MyShopScreen)
@@ -51,7 +51,6 @@ class ProfilePresenter(
                 ProfileEvent.MyOrders -> navigator.goTo(MyOrdersScreen)
                 ProfileEvent.MyBids -> navigator.goTo(MyBidsScreen)
                 ProfileEvent.SavedItems -> navigator.goTo(SavedItemsScreen)
-                ProfileEvent.RetryProfile -> Unit
                 ProfileEvent.EditProfile -> navigator.goTo(EditProfileScreen)
                 ProfileEvent.LogOut -> scope.launch { authRepository.logout() }
 
