@@ -38,7 +38,7 @@ class HomeRepositoryTest {
             assertEquals(setOf("categoryId"), request.url.parameters.names())
             assertEquals(categoryId, request.url.parameters["categoryId"])
             respond(
-                content = """{"success":true,"data":{"popularAuctions":[$card],"endingSoon":[$card],"serverTime":"2026-11-23T12:00:00.000Z"}}""",
+                content = """{"success":true,"data":{"banners":[{"id":"01ARZ3NDEKTSV4RRFFQ69G5FAZ","title":"Summer collection","imageUrl":"https://cdn.example.com/banner.webp","destinationUrl":"https://example.com/summer"},{"id":"01ARZ3NDEKTSV4RRFFQ69G5FB0","title":"Discover Popli","imageUrl":"https://cdn.example.com/popli.webp","destinationUrl":null}],"popularAuctions":[$card],"endingSoon":[$card],"serverTime":"2026-11-23T12:00:00.000Z"}}""",
                 headers = headersOf(HttpHeaders.ContentType, "application/json"),
             )
         }) {
@@ -51,6 +51,11 @@ class HomeRepositoryTest {
                 categoryDataSource = CategoryDataSource(client),
             )
             val home = repository.getHome(categoryId)
+            assertEquals(listOf("01ARZ3NDEKTSV4RRFFQ69G5FAZ", "01ARZ3NDEKTSV4RRFFQ69G5FB0"), home.banners.map { it.id })
+            assertEquals("Summer collection", home.banners.first().title)
+            assertEquals("https://cdn.example.com/banner.webp", home.banners.first().imageUrl)
+            assertEquals("https://example.com/summer", home.banners.first().destinationUrl)
+            assertNull(home.banners.last().destinationUrl)
             val auction = home.popularAuctions.single()
             assertEquals(auctionId, auction.auctionId)
             assertEquals(productId, auction.productId)
@@ -75,7 +80,7 @@ class HomeRepositoryTest {
         HttpClient(MockEngine { request ->
             assertTrue(request.url.parameters.isEmpty())
             respond(
-                content = """{"success":true,"data":{"popularAuctions":[],"endingSoon":[],"serverTime":"2026-11-23T12:00:00.000Z"}}""",
+                content = """{"success":true,"data":{"banners":[],"popularAuctions":[],"endingSoon":[],"serverTime":"2026-11-23T12:00:00.000Z"}}""",
                 headers = headersOf(HttpHeaders.ContentType, "application/json"),
             )
         }) {
@@ -87,6 +92,7 @@ class HomeRepositoryTest {
                 appDispatchers = AppDispatchers(io = StandardTestDispatcher(testScheduler)),
                 categoryDataSource = CategoryDataSource(client),
             ).getHome()
+            assertTrue(home.banners.isEmpty())
             assertTrue(home.popularAuctions.isEmpty())
             assertTrue(home.endingSoon.isEmpty())
         }

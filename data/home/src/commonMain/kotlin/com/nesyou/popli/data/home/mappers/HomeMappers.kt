@@ -35,6 +35,7 @@ internal fun CategoryResponse.toDomain(): Category = Category(
 )
 
 internal fun HomeResponse.toDomain(): Home = Home(
+    banners = ImmutableList(banners.map { it.toDomain() }),
     popularAuctions = ImmutableList(popularAuctions.map { it.toDomain() }),
     endingSoon = ImmutableList(endingSoon.map { it.toDomain() }),
     serverTime = serverTime,

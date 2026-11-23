@@ -13,8 +13,10 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ending_soon
 import com.nesyou.popli.resources.popular_auctions
 import com.nesyou.popli.ui.common.components.CategoryStrip
+import com.nesyou.popli.ui.common.components.DiscoveryHero
 import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.components.fullWidthItem
+import com.nesyou.popli.ui.common.utils.rememberBannerOpener
 import com.nesyou.popli.ui.home.components.AuctionSectionSkeleton
 import com.nesyou.popli.ui.home.components.CategorySkeleton
 import com.nesyou.popli.ui.home.components.HomeAuctionSection
@@ -37,6 +39,7 @@ class HomeUiFactory : Ui.Factory {
 
 @Composable
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
+    val openBanner = rememberBannerOpener()
     val data = state.data
     val categories = state.categories
     val feed = state.feed.collectAsLazyPagingItems()
@@ -67,6 +70,15 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                         selectedCategoryId = state.selectedCategoryId,
                         onCategorySelected = { state.eventSink(HomeEvent.CategorySelected(it)) }
                     )
+                }
+            }
+
+            if (data != null && data.banners.isNotEmpty()) {
+                fullWidthItem(
+                    key = "banners",
+                    contentType = "banners",
+                ) {
+                    DiscoveryHero(banners = data.banners, onBannerClick = openBanner)
                 }
             }
 

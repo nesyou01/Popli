@@ -15,12 +15,12 @@ class ExploreBannerMappingTest {
     fun explorePreservesBannersAlongsideExistingSections() {
         val response = json.decodeFromString<ExploreResponse>(payload("""
             "banners":[
-                {"id":8,"title":"Explore watches","image_url":"https://cdn.example.com/watch.webp","destination_url":null},
-                {"id":3,"title":"Shop sneakers","image_url":"https://cdn.example.com/shoes.webp","destination_url":"https://example.com/sneakers"}
+                {"id":"01ARZ3NDEKTSV4RRFFQ69G5FAV","title":"Explore watches","imageUrl":"https://cdn.example.com/watch.webp","destinationUrl":null},
+                {"id":"01ARZ3NDEKTSV4RRFFQ69G5FAW","title":"Shop sneakers","imageUrl":"https://cdn.example.com/shoes.webp","destinationUrl":"https://example.com/sneakers"}
             ],
         """))
         val explore = response.toDomain(categories = emptyList())
-        assertEquals(listOf(8L, 3L), explore.banners.map { it.id })
+        assertEquals(listOf("01ARZ3NDEKTSV4RRFFQ69G5FAV", "01ARZ3NDEKTSV4RRFFQ69G5FAW"), explore.banners.map { it.id })
         assertEquals("Explore watches", explore.banners.first().title)
         assertEquals("https://cdn.example.com/watch.webp", explore.banners.first().imageUrl)
         assertNull(explore.banners.first().destinationUrl)
