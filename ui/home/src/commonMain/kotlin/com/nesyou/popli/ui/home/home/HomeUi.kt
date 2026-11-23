@@ -9,16 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.nesyou.popli.domain.home.models.AuctionFeed
+import com.nesyou.popli.resources.Res
+import com.nesyou.popli.resources.ending_soon
+import com.nesyou.popli.resources.popular_auctions
 import com.nesyou.popli.ui.common.components.CategoryStrip
-import com.nesyou.popli.ui.common.components.DiscoveryHero
 import com.nesyou.popli.ui.common.components.ErrorState
 import com.nesyou.popli.ui.common.components.fullWidthItem
-import com.nesyou.popli.ui.common.utils.rememberBannerOpener
-import com.nesyou.popli.ui.home.components.AuctionGrid
 import com.nesyou.popli.ui.home.components.AuctionSectionSkeleton
 import com.nesyou.popli.ui.home.components.CategorySkeleton
-import com.nesyou.popli.ui.home.components.EndingSoonSection
+import com.nesyou.popli.ui.home.components.HomeAuctionSection
 import com.nesyou.popli.ui.home.components.homeFeedSection
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.slack.circuit.runtime.CircuitContext
@@ -26,6 +25,7 @@ import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.runtime.ui.Ui
 import com.slack.circuit.runtime.ui.ui
 import me.tatarka.inject.annotations.Inject
+import org.jetbrains.compose.resources.stringResource
 
 @Inject
 class HomeUiFactory : Ui.Factory {
@@ -37,7 +37,6 @@ class HomeUiFactory : Ui.Factory {
 
 @Composable
 fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
-    val openBanner = rememberBannerOpener()
     val data = state.data
     val categories = state.categories
     val feed = state.feed.collectAsLazyPagingItems()
@@ -71,16 +70,6 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                 }
             }
 
-            if (data != null && data.banners.isNotEmpty()) {
-                fullWidthItem(
-                    key = "banners",
-                    contentType = "banners"
-                ) {
-                    DiscoveryHero(banners = data.banners, onBannerClick = openBanner)
-                }
-            }
-
-
             if (data == null && !state.hasHomeError) {
                 fullWidthItem(key = "loadingAuctions") {
                     AuctionSectionSkeleton(endingSoon = false)
@@ -94,42 +83,37 @@ fun HomeUi(state: HomeState, modifier: Modifier = Modifier) {
                     ErrorState(onRetry = { state.eventSink(HomeEvent.Retry) })
                 }
             } else if (data != null) {
-                if (data.auctionsForYou.isNotEmpty()) {
+                if (data.popularAuctions.isNotEmpty()) {
                     fullWidthItem(
-                        key = AuctionFeed.ForYou,
-                        contentType = "AuctionGrid"
+                        key = "popularAuctions",
+                        contentType = "auctionSection",
                     ) {
-                        AuctionGrid(
-                            onAuctionClick = { state.eventSink(HomeEvent.OpenAuction(it)) },
-                            auctions = data.auctionsForYou,
-                            onSeeAllClicked = {
-                                state.eventSink(
-                                    HomeEvent.SeeAllAuctions(
-                                        AuctionFeed.ForYou,
-                                        it
-                                    )
-                                )
-                            }
+                        HomeAuctionSection(
+                            title = stringResource(Res.string.popular_auctions),
+                            auctions = data.popularAuctions,
+                            favorites = state.favorites,
+                            onAuctionClick = { state.eventSink(HomeEvent.OpenProduct(it)) },
+                            onFavoriteChange = { product, favorite ->
+                                state.eventSink(HomeEvent.FavoriteChanged(product, favorite))
+                            },
                         )
                     }
                 }
 
                 if (data.endingSoon.isNotEmpty()) {
                     fullWidthItem(
-                        key = AuctionFeed.EndingSoon,
-                        contentType = "EndingSoonSection"
+                        key = "endingSoon",
+                        contentType = "auctionSection",
                     ) {
-                        EndingSoonSection(
-                            onAuctionClick = { state.eventSink(HomeEvent.OpenAuction(it)) },
+                        HomeAuctionSection(
+                            title = stringResource(Res.string.ending_soon),
                             auctions = data.endingSoon,
-                            onSeeAllClicked = {
-                                state.eventSink(
-                                    HomeEvent.SeeAllAuctions(
-                                        AuctionFeed.EndingSoon,
-                                        it
-                                    )
-                                )
-                            }
+                            favorites = state.favorites,
+                            onAuctionClick = { state.eventSink(HomeEvent.OpenProduct(it)) },
+                            onFavoriteChange = { product, favorite ->
+                                state.eventSink(HomeEvent.FavoriteChanged(product, favorite))
+                            },
+                            clock = true,
                         )
                     }
                 }

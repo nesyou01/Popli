@@ -32,7 +32,7 @@ class CategoryDataSourceTest {
                             "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
                             "name": "Watches",
                             "slug": "watches",
-                            "icon_url": "https://example.test/icons/lucide/watch.svg"
+                            "iconUrl": "https://example.test/icons/lucide/watch.svg"
                         }
                     ],
                     "meta": {"page": 2, "perPage": 1, "total": 3}
@@ -62,7 +62,7 @@ class CategoryDataSourceTest {
             check(page in 1..2)
             assertEquals("8", url.parameters["perPage"])
             val items = (if (page == 1) 1..8 else 9..9).joinToString(",") { index ->
-                """{"id":"01ARZ3NDEKTSV4RRFFQ69G5FA$index","name":"Category $index","slug":"category-$index","icon_url":"https://example.test/icon.svg"}"""
+                """{"id":"01ARZ3NDEKTSV4RRFFQ69G5FA$index","name":"Category $index","slug":"category-$index","iconUrl":"https://example.test/icon.svg"}"""
             }
             """{"success":true,"data":[$items],"meta":{"page":$page,"perPage":8,"total":9}}"""
         }.use { httpClient ->

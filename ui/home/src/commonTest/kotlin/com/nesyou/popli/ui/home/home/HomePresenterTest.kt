@@ -1,7 +1,6 @@
 package com.nesyou.popli.ui.home.home
 
 import com.nesyou.popli.data.home.paging.HomeFeedPager
-import com.nesyou.popli.domain.banners.models.Banner
 import com.nesyou.popli.domain.favorites.models.FavoritesFilter
 import com.nesyou.popli.domain.favorites.models.FavoritesPage
 import com.nesyou.popli.domain.favorites.repositories.FavoritesRepository
@@ -11,6 +10,7 @@ import com.nesyou.popli.domain.home.models.HomeFeedSeller
 import com.nesyou.popli.domain.home.repositories.HomeRepository
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.ui.home.sell.PresenterHomeRepositoryFake
+import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProductDetailsScreen
 import com.slack.circuit.test.FakeNavigator
@@ -34,6 +34,25 @@ class HomePresenterTest {
         HomePresenter(navigator, HomeFeedPager(home), favorites, home).test {
             awaitItem().eventSink(HomeEvent.OpenProduct(product()))
             assertEquals(ProductDetailsScreen, navigator.awaitNextScreen())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun summaryAuctionClickPreservesStringAuctionId() = runTest {
+        val home = PresenterHomeRepositoryFake()
+        val navigator = FakeNavigator(HomeScreen)
+        val favorites = object : FavoritesRepository {
+            override suspend fun getFavorites(page: Int, perPage: Int, filter: FavoritesFilter): FavoritesPage = error("unused")
+            override suspend fun setAuctionFavorite(auctionId: String, isFavorite: Boolean) = Unit
+            override suspend fun setProductFavorite(productId: String, isFavorite: Boolean) = Unit
+        }
+        val auctionId = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        HomePresenter(navigator, HomeFeedPager(home), favorites, home).test {
+            awaitItem().eventSink(
+                HomeEvent.OpenProduct(product().copy(sellingMethod = "auction", auctionId = auctionId))
+            )
+            assertEquals(AuctionDetailsScreen(auctionId), navigator.awaitNextScreen())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -74,16 +93,9 @@ class HomePresenterTest {
                 requests += categoryId
                 if (fail) error("Offline")
                 return Home(
-                    auctionsForYou = ImmutableList(),
+                    popularAuctions = ImmutableList(),
                     endingSoon = ImmutableList(),
-                    banners = ImmutableList(
-                        Banner(
-                            id = if (categoryId == null) 0L else 9L,
-                            title = "Category ${categoryId.orEmpty()}",
-                            imageUrl = "https://example.test/banner.jpg",
-                            destinationUrl = null,
-                        ),
-                    ),
+                    serverTime = if (categoryId == null) "2026-11-23T12:00:00Z" else "2026-11-23T12:01:00Z",
                 )
             }
         }
@@ -104,11 +116,11 @@ class HomePresenterTest {
             failed.eventSink(HomeEvent.Retry)
             var loaded = awaitItem()
             while (loaded.data == null || loaded.hasHomeError) loaded = awaitItem()
-            assertEquals(0L, loaded.data.banners.single().id)
+            assertEquals("2026-11-23T12:00:00Z", loaded.data.serverTime)
             assertEquals(1, categoryRepository.allCategoryCalls)
             loaded.eventSink(HomeEvent.CategorySelected(categoryId))
             var selected = awaitItem()
-            while (selected.data?.banners?.single()?.id != 9L) selected = awaitItem()
+            while (selected.data?.serverTime != "2026-11-23T12:01:00Z") selected = awaitItem()
             assertEquals(categoryId, selected.selectedCategoryId)
             assertEquals(listOf(null, null, categoryId), requests)
             assertEquals(1, categoryRepository.allCategoryCalls)

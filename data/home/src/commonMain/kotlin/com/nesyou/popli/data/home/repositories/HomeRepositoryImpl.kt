@@ -84,7 +84,7 @@ class HomeRepositoryImpl(
         withContext(appDispatchers.io) {
             val body = httpClient.getBody<Api<HomeResponse>>("home") {
                 if (categoryId != null)
-                    parameter(key = "category_id", value = categoryId)
+                    parameter(key = "categoryId", value = categoryId)
             }
 
             (body.data ?: error("Missing home data")).toDomain()

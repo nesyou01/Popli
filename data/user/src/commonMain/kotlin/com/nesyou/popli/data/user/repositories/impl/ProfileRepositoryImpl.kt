@@ -54,11 +54,11 @@ class ProfileRepositoryImpl(
 ) : ProfileRepository {
 
     override fun observeStoredProfile(): Flow<ProfileOverview?> = userSessionDataSource.data
-        .map { it.profile?.toDomain() }
+        .map { null}
         .distinctUntilChanged()
 
     override fun observeStoredUser(): Flow<User?> = userSessionDataSource.data
-        .map { it.profile?.toDomain()?.user?.user }
+        .map { null }
         .distinctUntilChanged()
 
     override suspend fun getStoredUser(): User? = withContext(appDispatchers.io) {
@@ -71,9 +71,9 @@ class ProfileRepositoryImpl(
 
             val data = requireNotNull(response.data)
 
-            userSessionDataSource.updateData { session ->
-                session.copy(profile = data)
-            }
+//            userSessionDataSource.updateData { session ->
+//                session.copy(user = data)
+//            }
 
             data.toDomain()
         }

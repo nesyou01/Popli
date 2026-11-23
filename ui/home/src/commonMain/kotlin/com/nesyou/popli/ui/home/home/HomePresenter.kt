@@ -14,7 +14,7 @@ import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.purchase_unavailable
 import com.nesyou.popli.ui.common.components.rememberScreenData
 import com.nesyou.popli.ui.common.utils.localizedMessage
-import com.nesyou.popli.ui.navigation.AuctionListingsScreen
+import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.nesyou.popli.ui.navigation.HomeScreen
 import com.nesyou.popli.ui.navigation.ProductDetailsScreen
 import com.slack.circuit.retained.rememberRetained
@@ -61,11 +61,10 @@ class HomePresenter(
                 is HomeEvent.CategorySelected ->
                     categoryId = event.id
 
-                is HomeEvent.OpenAuction -> navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(auctionId = event.id.toString()))
                 is HomeEvent.OpenProduct -> {
                     val auctionId = event.product.auctionId
                     if (event.product.sellingMethod == "auction" && auctionId != null) {
-                        navigator.goTo(com.nesyou.popli.ui.navigation.AuctionDetailsScreen(auctionId))
+                        navigator.goTo(AuctionDetailsScreen(auctionId))
                     } else if (event.product.sellingMethod == "fixed_price") {
                         navigator.goTo(ProductDetailsScreen)
                     } else {
@@ -100,15 +99,6 @@ class HomePresenter(
                     home.retry()
                     categories.retry()
                 }
-
-                is HomeEvent.SeeAllAuctions ->
-                    navigator.goTo(
-                        AuctionListingsScreen(
-                            category = event.name,
-                            categoryId = categoryId,
-                            feed = event.feed,
-                        )
-                    )
             }
         }
     }

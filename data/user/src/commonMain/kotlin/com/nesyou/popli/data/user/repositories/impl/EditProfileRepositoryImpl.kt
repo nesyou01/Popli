@@ -105,14 +105,9 @@ class EditProfileRepositoryImpl(
 
     private suspend fun saveProfile(response: UpdatedProfileResponse): User {
         userSessionDataSource.updateData { session ->
-            val profile = session.profile
-            if (session.token == null || profile == null || profile.user.id != response.user.id) {
-                session
-            } else {
-                session.copy(
-                    profile = profile.copy(user = response.user, profile = response.profile),
-                )
-            }
+            session.copy(
+                user = response.profile
+            )
         }
         return response.profile.toDomainUser(accountId = response.user.id)
     }
