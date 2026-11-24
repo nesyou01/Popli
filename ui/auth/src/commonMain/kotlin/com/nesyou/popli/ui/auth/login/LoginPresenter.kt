@@ -37,8 +37,8 @@ class LoginPresenter(
     @Composable
     override fun present(): LoginState {
         val scope = rememberCoroutineScope()
-        var email by remember { mutableStateOf("test@gmail.com") }
-        var password by remember { mutableStateOf("unessuness1") }
+        var email by remember { mutableStateOf("demo.alex@example.test") }
+        var password by remember { mutableStateOf("testtest1") }
         var isPasswordVisible by remember { mutableStateOf(false) }
         val loadingManager = currentLoadingManager
         val snackbarHostState = LocalSnackbarHostState.current
