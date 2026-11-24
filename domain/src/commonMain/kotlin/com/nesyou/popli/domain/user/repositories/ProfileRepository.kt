@@ -30,7 +30,19 @@ interface ProfileRepository {
 
     suspend fun getSoldListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
 
-    suspend fun getReviews(page: Int = 1, perPage: Int = 20): ImmutableList<Review>
+    suspend fun getReviews(sellerId: String, page: Int = 1, perPage: Int = 20): Page<Review>
+
+    suspend fun getReviewsSummary(sellerId: String): MyReviewsSummary
+
+    suspend fun createReview(orderId: String, rating: Int, comment: String?): Review
+
+    suspend fun getReviewsForModeration(
+        page: Int = 1,
+        perPage: Int = 20,
+        filter: MyReviewsFilter = MyReviewsFilter.All,
+    ): Page<MyReview>
+
+    suspend fun deleteReviewForModeration(reviewId: String)
 
     suspend fun getMyReviews(
         page: Int = 1,
@@ -40,9 +52,9 @@ interface ProfileRepository {
 
     suspend fun getMyReviewsSummary(): MyReviewsSummary
 
-    suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?): MyReview
+    suspend fun updateMyReview(reviewId: String, rating: Int, comment: String?): MyReview
 
-    suspend fun deleteMyReview(reviewId: Long)
+    suspend fun deleteMyReview(reviewId: String)
 
     suspend fun getFollowers(page: Int = 1, perPage: Int = 20): ImmutableList<PublicUser>
 

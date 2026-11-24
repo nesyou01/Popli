@@ -12,6 +12,7 @@ internal fun MyReviewResponse.toDomain(): MyReview = MyReview(
     rating = rating,
     comment = comment,
     createdAt = createdAt,
+    updatedAt = updatedAt,
     reviewer = reviewer.toDomain(),
     orderId = orderId,
     product = MyReviewProduct(id = product.id, title = product.title, imageUrl = product.imageUrl),
@@ -23,7 +24,7 @@ internal fun MyReviewsSummaryResponse.toDomain(): MyReviewsSummary = MyReviewsSu
     averageRating = averageRating,
     positivePercentage = positivePercentage,
     counts = MyReviewCounts(
-        all = counts.all,
+        all = total,
         positive = counts.positive,
         neutral = counts.neutral,
         negative = counts.negative,

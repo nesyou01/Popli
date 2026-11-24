@@ -17,6 +17,8 @@ data class ProfileResponse(
     val notificationPreferences: Map<String, Boolean>?,
     val itemsForSaleCount: Long = 0,
     val soldAuctionCount: Long = 0,
+    val reviewCount: Long = 0,
+    val averageRating: Double? = null,
     val createdAt: String?,
     val updatedAt: String?,
 )

@@ -37,29 +37,29 @@ class ProfileMyReviewsRepositoryTest {
     @Test
     fun listsWrittenReviewsWithDefaultsAndMapsNestedDetails() = runBlocking {
         withRepository({ request ->
-            assertEquals("/api/v1/profile/my-reviews", request.url.encodedPath)
+            assertEquals("/api/v1/reviews/mine", request.url.encodedPath)
             assertEquals(HttpMethod.Get, request.method)
             assertEquals("1", request.url.parameters["page"])
-            assertEquals("20", request.url.parameters["per_page"])
+            assertEquals("20", request.url.parameters["perPage"])
             assertEquals("all", request.url.parameters["filter"])
             pageJson
         }) { repository ->
             val page = repository.getMyReviews()
             val review = page.data.single()
-            assertEquals(71L, review.id)
+            assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FAV", review.id)
             assertEquals(5, review.rating)
             assertNull(review.comment)
-            assertNull(review.createdAt)
-            assertEquals(81L, review.orderId)
-            assertEquals(9L, review.reviewer.id)
+            assertEquals("2026-11-24T10:00:00Z", review.createdAt)
+            assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FAW", review.orderId)
+            assertEquals("buyer-id", review.reviewer.id)
             assertEquals("Buyer", review.reviewer.name)
             assertNull(review.reviewer.username)
             assertNull(review.reviewer.avatarUrl)
-            assertEquals(10L, review.seller.id)
+            assertEquals("seller-id", review.seller.id)
             assertEquals("Seller", review.seller.name)
             assertEquals("seller", review.seller.username)
             assertEquals("https://example.test/avatar.jpg", review.seller.avatarUrl)
-            assertEquals(21L, review.product.id)
+            assertEquals("product-id", review.product.id)
             assertEquals("Air Jordan 4", review.product.title)
             assertNull(review.product.imageUrl)
             assertEquals(1, page.currentPage)
@@ -79,7 +79,7 @@ class ProfileMyReviewsRepositoryTest {
             withRepository({ request ->
                 assertEquals(value, request.url.parameters["filter"])
                 assertEquals("2", request.url.parameters["page"])
-                assertEquals("50", request.url.parameters["per_page"])
+                assertEquals("50", request.url.parameters["perPage"])
                 emptyPageJson
             }) { repository ->
                 assertTrue(repository.getMyReviews(page = 2, perPage = 50, filter = filter).data.isEmpty())
@@ -110,10 +110,10 @@ class ProfileMyReviewsRepositoryTest {
     @Test
     fun fetchesSummaryIndependentOfListFilter() = runBlocking {
         withRepository({ request ->
-            assertEquals("/api/v1/profile/my-reviews/summary", request.url.encodedPath)
+            assertEquals("/api/v1/reviews/mine/summary", request.url.encodedPath)
             assertEquals(HttpMethod.Get, request.method)
             assertTrue(request.url.parameters.isEmpty())
-            """{"total":3,"average_rating":3.7,"positive_percentage":66.7,"counts":{"all":3,"positive":2,"neutral":0,"negative":1}}"""
+            """{"total":3,"averageRating":3.7,"positivePercentage":66.7,"counts":{"positive":2,"neutral":0,"negative":1}}"""
         }) { repository ->
             val summary = repository.getMyReviewsSummary()
             assertEquals(3L, summary.total)
@@ -130,42 +130,100 @@ class ProfileMyReviewsRepositoryTest {
     fun updatesReviewAndExplicitlySendsNullToClearComment() = runBlocking {
         for (comment in listOf(null, "Excellent", "", "😀".repeat(2000))) {
             withRepository({ request ->
-                assertEquals("/api/v1/profile/my-reviews/71", request.url.encodedPath)
+                assertEquals("/api/v1/reviews/01ARZ3NDEKTSV4RRFFQ69G5FAV", request.url.encodedPath)
                 assertEquals(HttpMethod.Put, request.method)
                 val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
                 assertEquals(5, body.getValue("rating").jsonPrimitive.int)
                 assertTrue("comment" in body)
                 assertEquals(comment, body.getValue("comment").jsonPrimitive.contentOrNull)
-                """{"review":$reviewJson}"""
+                reviewJson
             }) { repository ->
-                assertEquals(71L, repository.updateMyReview(reviewId = 71, rating = 5, comment = comment).id)
+                assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FAV", repository.updateMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV", rating = 5, comment = comment).id)
             }
         }
     }
 
     @Test
-    fun deletesReviewWithNullResponseData() = runBlocking {
+    fun deletesReviewWithEmptyNoContentResponse() = runBlocking {
         withRepository({ request ->
-            assertEquals("/api/v1/profile/my-reviews/71", request.url.encodedPath)
+            assertEquals("/api/v1/reviews/01ARZ3NDEKTSV4RRFFQ69G5FAV", request.url.encodedPath)
             assertEquals(HttpMethod.Delete, request.method)
             "null"
-        }) { repository -> repository.deleteMyReview(reviewId = 71) }
+        }, HttpStatusCode.NoContent) { repository -> repository.deleteMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV") }
     }
 
     @Test
     fun rejectsInvalidInputsBeforeNetworkAccess() = runBlocking {
         withRepository({ error("Invalid arguments must not reach the server") }) { repository ->
-            for ((page, perPage) in listOf(0 to 20, -1 to 20, 1 to 0, 1 to 51)) {
+            for ((page, perPage) in listOf(0 to 20, -1 to 20, 1 to 0, 1 to 101)) {
                 assertFailsWith<IllegalArgumentException> { repository.getMyReviews(page = page, perPage = perPage) }
             }
             for (rating in listOf(0, 6)) {
-                assertFailsWith<IllegalArgumentException> { repository.updateMyReview(reviewId = 71, rating = rating, comment = null) }
+                assertFailsWith<IllegalArgumentException> { repository.updateMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV", rating = rating, comment = null) }
             }
             for (comment in listOf("x".repeat(2001), "😀".repeat(2001))) {
                 assertFailsWith<IllegalArgumentException> {
-                    repository.updateMyReview(reviewId = 71, rating = 5, comment = comment)
+                    repository.updateMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV", rating = 5, comment = comment)
                 }
             }
+        }
+    }
+
+    @Test
+    fun createsReviewForCompletedOrder() = runBlocking {
+        withRepository({ request ->
+            assertEquals("/api/v1/orders/order-id/review", request.url.encodedPath)
+            assertEquals(HttpMethod.Post, request.method)
+            val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+            assertEquals(5, body.getValue("rating").jsonPrimitive.int)
+            assertEquals("Excellent", body.getValue("comment").jsonPrimitive.contentOrNull)
+            reviewJson
+        }, HttpStatusCode.Created) { repository ->
+            val review = repository.createReview(orderId = "order-id", rating = 5, comment = "Excellent")
+            assertEquals("01ARZ3NDEKTSV4RRFFQ69G5FAV", review.id)
+            assertEquals("2026-11-24T10:00:00Z", review.updatedAt)
+        }
+    }
+
+    @Test
+    fun listsSellerReviewsAndPreservesNullableReviewerDetails() = runBlocking {
+        withRepository({ request ->
+            assertEquals("/api/v1/users/seller-id/reviews", request.url.encodedPath)
+            assertEquals("100", request.url.parameters["perPage"])
+            """[${reviewJson.replace("\"Buyer\"", "null")} ]"""
+        }) { repository ->
+            val page = repository.getReviews(sellerId = "seller-id", page = 2, perPage = 100)
+            assertEquals(2, page.currentPage)
+            assertEquals(100, page.perPage)
+            assertNull(page.data.single().reviewer.name)
+        }
+    }
+
+    @Test
+    fun fetchesSellerSummary() = runBlocking {
+        withRepository({ request ->
+            assertEquals("/api/v1/users/seller-id/reviews/summary", request.url.encodedPath)
+            emptySummaryJson
+        }) { repository ->
+            assertNull(repository.getReviewsSummary(sellerId = "seller-id").averageRating)
+        }
+    }
+
+    @Test
+    fun listsAndDeletesReviewsForModeration() = runBlocking {
+        withRepository({ request ->
+            assertEquals("/api/v1/admin/reviews", request.url.encodedPath)
+            assertEquals("negative", request.url.parameters["filter"])
+            pageJson
+        }) { repository ->
+            assertEquals(1, repository.getReviewsForModeration(filter = MyReviewsFilter.Negative).data.size)
+        }
+        withRepository({ request ->
+            assertEquals(HttpMethod.Delete, request.method)
+            assertEquals("/api/v1/admin/reviews/review-id", request.url.encodedPath)
+            ""
+        }, HttpStatusCode.NoContent) { repository ->
+            repository.deleteReviewForModeration(reviewId = "review-id")
         }
     }
 
@@ -175,8 +233,13 @@ class ProfileMyReviewsRepositoryTest {
             withRepository({ "null" }, status) { repository ->
                 val operations: List<suspend () -> Unit> = listOf(
                     { repository.getMyReviews() }, { repository.getMyReviewsSummary() },
-                    { repository.updateMyReview(reviewId = 71, rating = 5, comment = null) },
-                    { repository.deleteMyReview(reviewId = 71) },
+                    { repository.updateMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV", rating = 5, comment = null) },
+                    { repository.deleteMyReview(reviewId = "01ARZ3NDEKTSV4RRFFQ69G5FAV") },
+                    { repository.createReview(orderId = "order-id", rating = 5, comment = null) },
+                    { repository.getReviews(sellerId = "seller-id") },
+                    { repository.getReviewsSummary(sellerId = "seller-id") },
+                    { repository.getReviewsForModeration() },
+                    { repository.deleteReviewForModeration(reviewId = "review-id") },
                 )
                 for (operation in operations) {
                     val failure = assertFailsWith<ClientRequestException> { operation() }
@@ -193,8 +256,9 @@ private suspend fun withRepository(
     block: suspend (ProfileRepositoryImpl) -> Unit,
 ) {
     val client = HttpClient(MockEngine { request ->
+        val data = response(request)
         respond(
-            content = """{"success":${status == HttpStatusCode.OK},"message":"Reviews","data":${response(request)}}""",
+            content = if (status == HttpStatusCode.NoContent) "" else """{"success":${status.value in 200..299},"data":$data,"meta":{"page":${request.url.parameters["page"] ?: 1},"perPage":${request.url.parameters["perPage"] ?: 20},"total":${if (data == pageJson) 21 else 0}}}""",
             status = status,
             headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
@@ -217,11 +281,11 @@ private suspend fun withRepository(
 }
 
 private val reviewJson = """{
-    "id":71,"rating":5,"comment":null,"created_at":null,"order_id":81,
-    "reviewer":{"id":9,"name":"Buyer","username":null,"avatar_url":null},
-    "seller":{"id":10,"name":"Seller","username":"seller","avatar_url":"https://example.test/avatar.jpg"},
-    "product":{"id":21,"title":"Air Jordan 4","image_url":null}
+    "id":"01ARZ3NDEKTSV4RRFFQ69G5FAV","rating":5,"comment":null,"createdAt":"2026-11-24T10:00:00Z","updatedAt":"2026-11-24T10:00:00Z","orderId":"01ARZ3NDEKTSV4RRFFQ69G5FAW",
+    "reviewer":{"id":"buyer-id","name":"Buyer","username":null,"avatarUrl":null},
+    "seller":{"id":"seller-id","name":"Seller","username":"seller","avatarUrl":"https://example.test/avatar.jpg"},
+    "product":{"id":"product-id","title":"Air Jordan 4","imageUrl":null}
 }"""
-private val pageJson = """{"data":[$reviewJson],"links":{},"meta":{"current_page":1,"last_page":2,"per_page":20,"total":21}}"""
-private val emptyPageJson = """{"data":[],"links":{},"meta":{"current_page":1,"last_page":1,"per_page":20,"total":0}}"""
-private val emptySummaryJson = """{"total":0,"average_rating":null,"positive_percentage":0,"counts":{"all":0,"positive":0,"neutral":0,"negative":0}}"""
+private val pageJson = """[$reviewJson]"""
+private val emptyPageJson = """[]"""
+private val emptySummaryJson = """{"total":0,"averageRating":null,"positivePercentage":0,"counts":{"positive":0,"neutral":0,"negative":0}}"""

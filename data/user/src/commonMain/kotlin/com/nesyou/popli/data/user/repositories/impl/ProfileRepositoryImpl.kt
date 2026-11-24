@@ -16,7 +16,6 @@ import com.nesyou.popli.data.user.responses.MyReviewResponse
 import com.nesyou.popli.data.user.responses.MyReviewsSummaryResponse
 import com.nesyou.popli.data.user.responses.ProfileResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
-import com.nesyou.popli.data.user.responses.UpdatedMyReviewResponse
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.user.models.BidsFilter
@@ -33,6 +32,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -107,14 +107,30 @@ class ProfileRepositoryImpl(
             response.toDomain(AuctionSummaryResponse::toDomain)
         }
 
-    override suspend fun getReviews(page: Int, perPage: Int): ImmutableList<Review> =
+    override suspend fun getReviews(sellerId: String, page: Int, perPage: Int): Page<Review> =
         withContext(appDispatchers.io) {
-            val response = getCollection<CollectionResponse<ReviewResponse>>(
-                path = "profile/reviews",
+            validateReviewPagination(page = page, perPage = perPage)
+            httpClient.getApiData<ReviewResponse, Review>(
+                urlString = "users/$sellerId/reviews",
                 page = page,
                 perPage = perPage,
+                transform = ReviewResponse::toDomain,
             )
-            ImmutableList(response.data.map { it.toDomain() })
+        }
+
+    override suspend fun getReviewsSummary(sellerId: String): MyReviewsSummary =
+        withContext(appDispatchers.io) {
+            httpClient.getApiData<MyReviewsSummaryResponse>("users/$sellerId/reviews/summary").toDomain()
+        }
+
+    override suspend fun createReview(orderId: String, rating: Int, comment: String?): Review =
+        withContext(appDispatchers.io) {
+            validateReview(rating = rating, comment = comment)
+            val response = httpClient.post("orders/$orderId/review") {
+                contentType(ContentType.Application.Json)
+                setBody(UpdateReviewRequest(rating = rating, comment = comment))
+            }.body<Api<ReviewResponse>>()
+            requireNotNull(response.data).toDomain()
         }
 
     override suspend fun getMyReviews(
@@ -122,39 +138,69 @@ class ProfileRepositoryImpl(
         perPage: Int,
         filter: MyReviewsFilter,
     ): Page<MyReview> = withContext(appDispatchers.io) {
-        require(page >= 1)
-        require(perPage in 1..50)
-        val response = httpClient.getApiData<PageResponse<MyReviewResponse>>("profile/my-reviews") {
-            parameter(key = "page", value = page)
-            parameter(key = "per_page", value = perPage)
-            parameter(key = "filter", value = filter.value)
-        }
-        response.toDomain(MyReviewResponse::toDomain)
+        getReviewPage(path = "reviews/mine", page = page, perPage = perPage, filter = filter)
+    }
+
+    override suspend fun getReviewsForModeration(
+        page: Int,
+        perPage: Int,
+        filter: MyReviewsFilter,
+    ): Page<MyReview> = withContext(appDispatchers.io) {
+        getReviewPage(path = "admin/reviews", page = page, perPage = perPage, filter = filter)
     }
 
     override suspend fun getMyReviewsSummary(): MyReviewsSummary =
         withContext(appDispatchers.io) {
-            httpClient.getApiData<MyReviewsSummaryResponse>("profile/my-reviews/summary").toDomain()
+            httpClient.getApiData<MyReviewsSummaryResponse>("reviews/mine/summary").toDomain()
         }
 
-    override suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?): MyReview =
+    override suspend fun updateMyReview(reviewId: String, rating: Int, comment: String?): MyReview =
         withContext(appDispatchers.io) {
-            val response = httpClient.put("profile/my-reviews/$reviewId") {
+            validateReview(rating = rating, comment = comment)
+            val response = httpClient.put("reviews/$reviewId") {
                 contentType(ContentType.Application.Json)
-                setBody(
-                    UpdateReviewRequest(
-                        rating = rating,
-                        comment = comment
-                    )
-                )
-            }.body<Api<UpdatedMyReviewResponse>>()
-            requireNotNull(response.data).review.toDomain()
+                setBody(UpdateReviewRequest(rating = rating, comment = comment))
+            }.body<Api<MyReviewResponse>>()
+            requireNotNull(response.data).toDomain()
         }
 
-    override suspend fun deleteMyReview(reviewId: Long) {
+    override suspend fun deleteMyReview(reviewId: String) {
         withContext(appDispatchers.io) {
-            httpClient.delete("profile/my-reviews/$reviewId").body<Api<Unit>>()
+            httpClient.delete("reviews/$reviewId")
         }
+    }
+
+    override suspend fun deleteReviewForModeration(reviewId: String) {
+        withContext(appDispatchers.io) {
+            httpClient.delete("admin/reviews/$reviewId")
+        }
+    }
+
+    private suspend fun getReviewPage(
+        path: String,
+        page: Int,
+        perPage: Int,
+        filter: MyReviewsFilter,
+    ): Page<MyReview> {
+        validateReviewPagination(page = page, perPage = perPage)
+        return httpClient.getApiData<MyReviewResponse, MyReview>(
+            urlString = path,
+            page = page,
+            perPage = perPage,
+            transform = MyReviewResponse::toDomain,
+        ) {
+            parameter(key = "filter", value = filter.value)
+        }
+    }
+
+    private fun validateReviewPagination(page: Int, perPage: Int) {
+        require(page >= 1)
+        require(perPage in 1..100)
+    }
+
+    private fun validateReview(rating: Int, comment: String?) {
+        require(rating in 1..5)
+        require(comment == null || comment.count { !it.isLowSurrogate() } <= 2000)
     }
 
     override suspend fun getFollowers(page: Int, perPage: Int): ImmutableList<PublicUser> =

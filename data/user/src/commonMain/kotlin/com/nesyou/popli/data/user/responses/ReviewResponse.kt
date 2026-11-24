@@ -1,19 +1,21 @@
 package com.nesyou.popli.data.user.responses
 
-import com.nesyou.popli.data.core.responses.PublicUserResponse
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ReviewResponse(
-    @SerialName("id")
-    val id: Long,
-    @SerialName("rating")
+internal data class ReviewResponse(
+    val id: String,
     val rating: Int,
-    @SerialName("comment")
     val comment: String?,
-    @SerialName("created_at")
-    val createdAt: String?,
-    @SerialName("reviewer")
-    val reviewer: PublicUserResponse,
+    val createdAt: String,
+    val updatedAt: String,
+    val reviewer: ReviewUserResponse,
+)
+
+@Serializable
+internal data class ReviewUserResponse(
+    val id: String,
+    val name: String?,
+    val username: String?,
+    val avatarUrl: String?,
 )

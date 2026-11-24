@@ -23,7 +23,7 @@ fun ReviewCard(review: Review) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = review.reviewer.name,
+                text = review.reviewer.name ?: review.reviewer.username.orEmpty(),
                 style = MaterialTheme.typography.titleSmall
             )
             Text(

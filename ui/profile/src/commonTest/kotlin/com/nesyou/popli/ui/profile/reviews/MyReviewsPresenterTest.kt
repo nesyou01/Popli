@@ -15,7 +15,7 @@ import com.nesyou.popli.domain.user.models.MyReviewCounts
 import com.nesyou.popli.domain.user.models.MyReviewProduct
 import com.nesyou.popli.domain.user.models.MyReviewsFilter
 import com.nesyou.popli.domain.user.models.MyReviewsSummary
-import com.nesyou.popli.domain.user.models.PublicUser
+import com.nesyou.popli.domain.user.models.ReviewUser
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.MyReviewsScreen
 import com.nesyou.popli.ui.navigation.ProfileScreen
@@ -64,7 +64,7 @@ class MyReviewsPresenterTest {
             runCurrent()
             assertEquals(listOf(MyReviewsFilter.All, MyReviewsFilter.Negative), repository.requests.map { it.first })
             assertEquals(1, paging.size)
-            assertEquals(2L, paging.peek(0)?.id)
+            assertEquals("2", paging.peek(0)?.id)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -84,7 +84,7 @@ class MyReviewsPresenterTest {
             runCurrent()
             assertEquals(3, paging.size)
             assertTrue(repository.requests.any { it.second == 2 })
-            assertEquals(3L, paging.peek(2)?.id)
+            assertEquals("3", paging.peek(2)?.id)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -147,7 +147,7 @@ class MyReviewsPresenterTest {
             runCurrent()
             assertTrue(repository.listCancelled)
             assertEquals(1, paging.size)
-            assertEquals(2L, paging.peek(0)?.id)
+            assertEquals("2", paging.peek(0)?.id)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -185,7 +185,7 @@ class MyReviewsPresenterTest {
 }
 
 private class ReviewsRepository : ProfileRepository {
-    var reviews = listOf(firstReview, firstReview.copy(id = 2, rating = 1), firstReview.copy(id = 3, rating = 4))
+    var reviews = listOf(firstReview, firstReview.copy(id = "2", rating = 1), firstReview.copy(id = "3", rating = 4))
     val requests = mutableListOf<Pair<MyReviewsFilter, Int>>()
     var failList = false
     var failSummary = false
@@ -236,8 +236,8 @@ private class ReviewsRepository : ProfileRepository {
         )
     }
 
-    override suspend fun deleteMyReview(reviewId: Long) = error("Unused")
-    override suspend fun updateMyReview(reviewId: Long, rating: Int, comment: String?) = error("Unused")
+    override suspend fun deleteMyReview(reviewId: String) = error("Unused")
+    override suspend fun updateMyReview(reviewId: String, rating: Int, comment: String?) = error("Unused")
 
     override fun observeStoredProfile() = error("Unused")
     override suspend fun getStoredProfile() = error("Unused")
@@ -245,18 +245,23 @@ private class ReviewsRepository : ProfileRepository {
     override suspend fun getListings(page: Int, perPage: Int) = error("Unused")
     override suspend fun getBids(page: Int, perPage: Int, filter: BidsFilter) = error("Unused")
     override suspend fun getSoldListings(page: Int, perPage: Int) = error("Unused")
-    override suspend fun getReviews(page: Int, perPage: Int) = error("Unused")
+    override suspend fun getReviews(sellerId: String, page: Int, perPage: Int) = error("Unused")
+    override suspend fun getReviewsSummary(sellerId: String) = error("Unused")
+    override suspend fun createReview(orderId: String, rating: Int, comment: String?) = error("Unused")
+    override suspend fun getReviewsForModeration(page: Int, perPage: Int, filter: com.nesyou.popli.domain.user.models.MyReviewsFilter) = error("Unused")
+    override suspend fun deleteReviewForModeration(reviewId: String) = error("Unused")
     override suspend fun getFollowers(page: Int, perPage: Int) = error("Unused")
     override suspend fun getFollowing(page: Int, perPage: Int) = error("Unused")
 }
 
 private val firstReview = MyReview(
-    id = 1,
+    id = "1",
     rating = 5,
     comment = "Original",
-    createdAt = null,
-    reviewer = PublicUser(id = 9, name = "Buyer"),
-    orderId = 71,
-    product = MyReviewProduct(id = 21, title = "Product 1", imageUrl = null),
-    seller = PublicUser(id = 10, name = "Seller"),
+    createdAt = "2026-11-24T10:00:00Z",
+    updatedAt = "2026-11-24T10:00:00Z",
+    reviewer = ReviewUser(id = "9", name = "Buyer", username = null, avatarUrl = null),
+    orderId = "71",
+    product = MyReviewProduct(id = "21", title = "Product 1", imageUrl = null),
+    seller = ReviewUser(id = "10", name = "Seller", username = null, avatarUrl = null),
 )

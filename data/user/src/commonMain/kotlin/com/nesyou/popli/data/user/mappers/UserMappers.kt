@@ -4,10 +4,12 @@ import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.user.responses.ProfileResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
+import com.nesyou.popli.data.user.responses.ReviewUserResponse
 import com.nesyou.popli.domain.user.models.Profile
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.domain.user.models.PublicUser
 import com.nesyou.popli.domain.user.models.Review
+import com.nesyou.popli.domain.user.models.ReviewUser
 
 internal fun ProfileResponse.toDomain(): Profile = Profile(
     id = id,
@@ -17,6 +19,8 @@ internal fun ProfileResponse.toDomain(): Profile = Profile(
     notificationPreferences = notificationPreferences,
     itemsForSaleCount = itemsForSaleCount,
     soldAuctionCount = soldAuctionCount,
+    reviewCount = reviewCount,
+    averageRating = averageRating,
     username = username,
     avatarUrl = avatarUrl,
     phoneNumber = phoneNumber,
@@ -53,10 +57,18 @@ internal fun AuctionSummaryResponse.toDomain(): ProfileListing = ProfileListing(
     seller = seller.toDomain(),
 )
 
+internal fun ReviewUserResponse.toDomain(): ReviewUser = ReviewUser(
+    id = id,
+    name = name,
+    username = username,
+    avatarUrl = avatarUrl,
+)
+
 internal fun ReviewResponse.toDomain(): Review = Review(
     id = id,
     rating = rating,
     comment = comment,
     createdAt = createdAt,
+    updatedAt = updatedAt,
     reviewer = reviewer.toDomain(),
 )

@@ -16,4 +16,6 @@ data class Profile(
     val notificationPreferences: Map<String, Boolean>? = null,
     val itemsForSaleCount: Long = 0,
     val soldAuctionCount: Long = 0,
+    val reviewCount: Long = 0,
+    val averageRating: Double? = null,
 )

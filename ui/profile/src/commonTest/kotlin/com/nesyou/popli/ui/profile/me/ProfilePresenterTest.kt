@@ -25,7 +25,7 @@ class ProfilePresenterTest {
     @Test
     fun displaysAndObservesLocalProfileWithoutFetching() = runTest {
         val repository = FakeProfileRepository()
-        val profile = repository.profile.copy(isVerifiedSeller = true, isTopSeller = true)
+        val profile = repository.profile.copy(isVerifiedSeller = true, isTopSeller = true, reviewCount = 7, averageRating = 4.6)
         repository.storedProfile = profile
         repository.profileFailure = IllegalStateException("Profile must remain local")
         ProfilePresenter(
@@ -45,6 +45,8 @@ class ProfilePresenterTest {
             while (updated.profile?.name != "Edited locally") updated = awaitItem()
             assertEquals(true, updated.profile.isVerifiedSeller)
             assertEquals(true, updated.profile.isTopSeller)
+            assertEquals(7L, updated.profile.reviewCount)
+            assertEquals(4.6, updated.profile.averageRating)
             assertEquals(0, repository.getCalls)
             cancelAndIgnoreRemainingEvents()
         }
