@@ -101,6 +101,17 @@ class AuthSessionManager(private val sessionDataSource: UserSessionDataSource) {
         Unit
     }
 
+
+    suspend fun updateProfile(profile: ProfileResponse) {
+        sessionDataSource.updateData { session ->
+            if (!session.token.isNullOrBlank()) {
+                session.copy(profile = profile)
+            } else {
+                session
+            }
+        }
+    }
+
     private suspend fun updateCurrent(
         updateSession: (UserSession) -> UserSession,
     ): Boolean {

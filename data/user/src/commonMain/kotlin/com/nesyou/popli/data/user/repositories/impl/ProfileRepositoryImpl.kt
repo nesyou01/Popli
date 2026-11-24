@@ -16,6 +16,7 @@ import com.nesyou.popli.data.user.responses.MyReviewResponse
 import com.nesyou.popli.data.user.responses.MyReviewsSummaryResponse
 import com.nesyou.popli.data.user.responses.ProfileResponse
 import com.nesyou.popli.data.user.responses.ReviewResponse
+import com.nesyou.popli.data.user.session.AuthSessionManager
 import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.user.models.BidsFilter
@@ -49,6 +50,7 @@ class ProfileRepositoryImpl(
     private val httpClient: HttpClient,
     private val appDispatchers: AppDispatchers,
     private val userSessionDataSource: UserSessionDataSource,
+    private val authSessionManager: AuthSessionManager
 ) : ProfileRepository {
 
     override fun observeStoredProfile(): Flow<Profile?> = userSessionDataSource.data
@@ -60,20 +62,13 @@ class ProfileRepositoryImpl(
     }
 
     override suspend fun getProfile(): Profile = withContext(appDispatchers.io) {
-        val requestedSession = userSessionDataSource.data.first()
         val profile = httpClient.getApiData<ProfileResponse>("profile")
-        userSessionDataSource.updateData { session ->
-            if (session.sessionId == requestedSession.sessionId &&
-                session.profile?.id == requestedSession.profile?.id &&
-                !session.token.isNullOrBlank()
-            ) {
-                session.copy(profile = profile)
-            } else {
-                session
-            }
-        }
+
+        authSessionManager.updateProfile(profile)
+
         profile.toDomain()
     }
+
 
     override suspend fun getListings(page: Int, perPage: Int): Page<ProfileListing> =
         withContext(appDispatchers.io) {
@@ -120,7 +115,8 @@ class ProfileRepositoryImpl(
 
     override suspend fun getReviewsSummary(sellerId: String): MyReviewsSummary =
         withContext(appDispatchers.io) {
-            httpClient.getApiData<MyReviewsSummaryResponse>("users/$sellerId/reviews/summary").toDomain()
+            httpClient.getApiData<MyReviewsSummaryResponse>("users/$sellerId/reviews/summary")
+                .toDomain()
         }
 
     override suspend fun createReview(orderId: String, rating: Int, comment: String?): Review =

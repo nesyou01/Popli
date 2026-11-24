@@ -20,6 +20,7 @@ interface ProfileRepository {
 
     suspend fun getProfile(): Profile
 
+
     suspend fun getListings(page: Int = 1, perPage: Int = 20): Page<ProfileListing>
 
     suspend fun getBids(

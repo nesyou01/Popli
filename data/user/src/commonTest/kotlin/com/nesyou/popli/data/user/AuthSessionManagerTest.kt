@@ -45,7 +45,7 @@ class AuthSessionManagerTest {
                 status = HttpStatusCode.Unauthorized,
             )
         }.use { client ->
-            assertNull(sessionManager.refresh(httpClient = client))
+            assertNull(sessionManager.refresh(httpClient = client, oldRefreshToken = session.refreshToken))
             assertEquals(UserSession(), sessionManager.current())
         }
     }
@@ -56,7 +56,7 @@ class AuthSessionManagerTest {
             throw IllegalStateException("Connection lost")
         }.use { client ->
             assertFailsWith<IllegalStateException> {
-                sessionManager.refresh(httpClient = client)
+                sessionManager.refresh(httpClient = client, oldRefreshToken = session.refreshToken)
             }
             assertEquals(session, sessionManager.current())
         }
@@ -66,7 +66,7 @@ class AuthSessionManagerTest {
                 headers = JsonHeaders,
             )
         }.use { client ->
-            assertEquals("updated", sessionManager.refresh(httpClient = client))
+            assertEquals("updated", sessionManager.refresh(httpClient = client, oldRefreshToken = session.refreshToken))
             assertEquals(session.copy(token = "updated", refreshToken = "rotated"), sessionManager.current())
         }
     }
@@ -90,7 +90,7 @@ class AuthSessionManagerTest {
                 )
             }
         }.use { client ->
-            val refresh = async { sessionManager.refresh(httpClient = client) }
+            val refresh = async { sessionManager.refresh(httpClient = client, oldRefreshToken = session.refreshToken) }
             refreshStarted.await()
             sessionManager.signOut(client)
             logoutSent.await()
