@@ -80,7 +80,7 @@ internal fun MyBidsUi(state: MyBidsState, modifier: Modifier = Modifier) {
                 content = { pagingItems ->
                     items(
                         count = pagingItems.itemCount,
-                        key = pagingItems.itemKey { it.id },
+                        key = pagingItems.itemKey { it.auctionId },
                         contentType = { "bid" },
                     ) { index ->
                         pagingItems[index]?.let { item ->

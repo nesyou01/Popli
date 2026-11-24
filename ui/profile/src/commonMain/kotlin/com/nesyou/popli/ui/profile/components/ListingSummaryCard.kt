@@ -27,9 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nesyou.popli.domain.favorites.models.Favorite
-import com.nesyou.popli.domain.favorites.models.FavoriteAuction
 import com.nesyou.popli.domain.favorites.models.FavoriteOffer
 import com.nesyou.popli.domain.favorites.models.FavoriteType
+import com.nesyou.popli.domain.user.models.MyBid
 import com.nesyou.popli.domain.user.models.ProfileListing
 import com.nesyou.popli.resources.Res
 import com.nesyou.popli.resources.ic_arrow_forward
@@ -81,7 +81,15 @@ internal fun ListingSummaryCard(
             isAuction = item.type == FavoriteType.Auction,
             isEndingSoon = item.isEndingSoon,
             canView = item.canView,
-            auction = item.auction,
+            auction = item.auction?.let {
+                ListingAuction(
+                    status = it.status,
+                    endsAt = it.endsAt,
+                    myBidMinor = it.myBidMinor,
+                    bidStatus = it.bidStatus,
+                    canBid = it.canBid,
+                )
+            },
             offer = item.offer,
         ),
         onRemove = onRemove,
@@ -108,13 +116,9 @@ internal fun ListingSummaryCard(
             isAuction = true,
             isEndingSoon = false,
             canView = true,
-            auction = FavoriteAuction(
-                id = item.id,
+            auction = ListingAuction(
                 status = item.status,
-                startsAt = item.startsAt,
                 endsAt = item.endsAt,
-                currentBidMinor = item.currentBidMinor,
-                bidCount = item.bidCount,
                 myBidMinor = item.myBidMinor,
                 bidStatus = item.bidStatus,
                 canBid = false,
@@ -128,6 +132,47 @@ internal fun ListingSummaryCard(
     )
 }
 
+@Composable
+internal fun ListingSummaryCard(
+    item: MyBid,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ListingSummaryCardContent(
+        item = ListingSummary(
+            title = item.title,
+            imageUrl = item.imageUrl,
+            attributes = emptyMap(),
+            conditionLabel = null,
+            priceMinor = item.currentBidMinor,
+            currency = item.currency,
+            isAuction = true,
+            isEndingSoon = false,
+            canView = true,
+            auction = ListingAuction(
+                status = item.auctionStatus,
+                endsAt = item.endsAt,
+                myBidMinor = item.myBidMinor,
+                bidStatus = item.bidStatus,
+                canBid = false,
+            ),
+            offer = null,
+        ),
+        onRemove = null,
+        onAction = onAction,
+        isRemoving = false,
+        modifier = modifier,
+    )
+}
+
+private data class ListingAuction(
+    val status: String,
+    val endsAt: String?,
+    val myBidMinor: Long?,
+    val bidStatus: String?,
+    val canBid: Boolean,
+)
+
 private data class ListingSummary(
     val title: String,
     val imageUrl: String?,
@@ -138,7 +183,7 @@ private data class ListingSummary(
     val isAuction: Boolean,
     val isEndingSoon: Boolean,
     val canView: Boolean,
-    val auction: FavoriteAuction?,
+    val auction: ListingAuction?,
     val offer: FavoriteOffer?,
 )
 

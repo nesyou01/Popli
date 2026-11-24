@@ -11,8 +11,8 @@ import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.user.models.BidCounts
 import com.nesyou.popli.domain.user.models.BidsFilter
 import com.nesyou.popli.domain.user.models.BidsPage
-import com.nesyou.popli.domain.user.models.ProfileListing
-import com.nesyou.popli.domain.user.models.PublicUser
+import com.nesyou.popli.domain.user.models.MyBid
+import com.nesyou.popli.domain.user.models.UserSummary
 import com.nesyou.popli.domain.user.repositories.ProfileRepository
 import com.nesyou.popli.ui.navigation.AuctionDetailsScreen
 import com.nesyou.popli.ui.navigation.MyBidsScreen
@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class MyBidsPresenterTest {
-    private lateinit var paging: PagingDataPresenter<ProfileListing>
+    private lateinit var paging: PagingDataPresenter<MyBid>
 
     @BeforeTest
     fun setUp() {
@@ -74,7 +74,7 @@ class MyBidsPresenterTest {
         presenter(repository = FakeBidsRepository(), navigator = navigator).test {
             val state = awaitItem()
             state.eventSink(MyBidsEvent.Action(activeBid))
-            assertEquals(AuctionDetailsScreen(auctionId = 51.toString()), navigator.awaitNextScreen())
+            assertEquals(AuctionDetailsScreen(auctionId = "01AUCTION"), navigator.awaitNextScreen())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -105,8 +105,8 @@ class MyBidsPresenterTest {
             navigator = navigator,
             myBidsPager = MyBidsPager(repository = repository),
         )
-        paging = object : PagingDataPresenter<ProfileListing>(mainContext = Dispatchers.Main) {
-            override suspend fun presentPagingDataEvent(event: PagingDataEvent<ProfileListing>) = Unit
+        paging = object : PagingDataPresenter<MyBid>(mainContext = Dispatchers.Main) {
+            override suspend fun presentPagingDataEvent(event: PagingDataEvent<MyBid>) = Unit
         }
         return object : Presenter<MyBidsState> {
             @Composable
@@ -172,22 +172,20 @@ private class FakeBidsRepository : ProfileRepository {
     override suspend fun getFollowing(page: Int, perPage: Int) = error("Unused")
 }
 
-private val activeBid = ProfileListing(
-    id = 51,
-    productId = 21,
+private val activeBid = MyBid(
+    auctionId = "01AUCTION",
+    productId = "01PRODUCT",
     title = "Shoes",
     imageUrl = null,
     currentBidMinor = 50000,
     currency = "MAD",
-    status = "active",
-    startsAt = null,
+    auctionStatus = "active",
+    startsAt = "2026-11-01T12:00:00Z",
     endsAt = "2026-11-08T12:00:00Z",
-    viewCount = 10,
-    favoriteCount = 2,
     bidCount = 3,
     isFavorited = false,
     myBidMinor = 45000,
     bidStatus = "outbid",
-    seller = PublicUser(id = 1),
+    seller = UserSummary(id = "01SELLER", name = null, username = null, avatarUrl = null),
 )
-private val endedBid = activeBid.copy(id = 52, status = "sold", bidStatus = "won")
+private val endedBid = activeBid.copy(auctionId = "01ENDED", auctionStatus = "sold", bidStatus = "won")

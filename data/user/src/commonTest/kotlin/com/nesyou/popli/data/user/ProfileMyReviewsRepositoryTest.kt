@@ -271,13 +271,16 @@ private suspend fun withRepository(
         block(ProfileRepositoryImpl(
             httpClient = client,
             appDispatchers = AppDispatchers(),
-            userSessionDataSource = object : DataStore<UserSession> {
-                override val data = flowOf(UserSession())
-                override suspend fun updateData(transform: suspend (UserSession) -> UserSession): UserSession =
-                    error("Reviews must not update the user session")
-            },
+            userSessionDataSource = reviewStore,
+            authSessionManager = com.nesyou.popli.data.user.session.AuthSessionManager(reviewStore),
         ))
     } finally { client.close() }
+}
+
+private val reviewStore = object : DataStore<UserSession> {
+    override val data = flowOf(UserSession())
+    override suspend fun updateData(transform: suspend (UserSession) -> UserSession): UserSession =
+        error("Reviews must not update the user session")
 }
 
 private val reviewJson = """{

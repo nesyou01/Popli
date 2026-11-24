@@ -48,6 +48,7 @@ class ProfileRepositoryTest {
                 httpClient = client,
                 appDispatchers = AppDispatchers(),
                 userSessionDataSource = store,
+                authSessionManager = com.nesyou.popli.data.user.session.AuthSessionManager(store),
             )
             repository.getProfile()
             val profile = repository.getStoredProfile()

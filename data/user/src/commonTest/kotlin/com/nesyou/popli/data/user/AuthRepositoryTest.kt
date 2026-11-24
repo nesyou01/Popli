@@ -88,6 +88,7 @@ class AuthRepositoryTest {
                 httpClient = client,
                 appDispatchers = AppDispatchers(),
                 userSessionDataSource = store,
+                authSessionManager = com.nesyou.popli.data.user.session.AuthSessionManager(store),
             )
             val storedProfile = profiles.getStoredProfile()
             assertEquals("Buyer", storedProfile?.name)

@@ -1,37 +1,44 @@
 package com.nesyou.popli.data.user.responses
 
-import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
-import kotlinx.serialization.SerialName
+import com.nesyou.popli.data.core.responses.UserSummaryResponse
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class BidsResponse(
-    @SerialName("data")
-    val data: List<AuctionSummaryResponse>,
-    @SerialName("meta")
+    val success: Boolean,
+    val data: List<MyBidResponse>,
     val meta: BidsMetaResponse,
 )
 
 @Serializable
 internal data class BidsMetaResponse(
-    @SerialName("current_page")
-    val currentPage: Int,
-    @SerialName("last_page")
-    val lastPage: Int,
-    @SerialName("per_page")
+    val page: Int,
     val perPage: Int,
-    @SerialName("total")
     val total: Long,
-    @SerialName("counts")
     val counts: BidCountsResponse,
 )
 
 @Serializable
 internal data class BidCountsResponse(
-    @SerialName("all")
     val all: Long,
-    @SerialName("active")
     val active: Long,
-    @SerialName("ended")
     val ended: Long,
+)
+
+@Serializable
+internal data class MyBidResponse(
+    val auctionId: String,
+    val productId: String,
+    val title: String,
+    val imageUrl: String?,
+    val auctionStatus: String,
+    val bidStatus: String,
+    val currentBidMinor: Long,
+    val myBidMinor: Long,
+    val bidCount: Long,
+    val currency: String,
+    val startsAt: String,
+    val endsAt: String,
+    val isFavorited: Boolean,
+    val seller: UserSummaryResponse,
 )

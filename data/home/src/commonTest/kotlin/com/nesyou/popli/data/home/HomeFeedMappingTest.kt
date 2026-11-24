@@ -1,5 +1,6 @@
 package com.nesyou.popli.data.home
 
+import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.core.mappers.toDomain
 import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.home.mappers.toDomain
@@ -11,6 +12,21 @@ import kotlin.test.assertNull
 
 class HomeFeedMappingTest {
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Test
+    fun mapsAuctionSellerToStringIdAndPreservesNullableIdentityFields() {
+        val response = json.decodeFromString<AuctionSummaryResponse>("""{
+            "id":51,"title":"Shoes","image_url":null,"current_bid_minor":12000,
+            "currency":"MAD","bid_count":3,"ends_at":"2026-11-24T12:00:00Z",
+            "is_favorited":false,
+            "seller":{"id":9,"name":"Seller name","username":null,"avatar_url":null,"item_count":7}
+        }""")
+        val seller = response.toDomain().seller
+        assertEquals<Any>("9", seller.id)
+        assertEquals("Seller name", seller.name)
+        assertNull(seller.username)
+        assertNull(seller.avatarUrl)
+    }
 
     @Test
     fun preservesUnknownSellingMethod() {

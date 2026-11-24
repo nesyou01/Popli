@@ -14,16 +14,13 @@ import kotlinx.coroutines.flow.Flow
 data class OrderSummary(
     val id: String,
     val title: String,
-    val variant: String,
     val seller: String,
     val imageUrl: String?,
-    val placedDate: String?,
     val deliveryDate: String?,
-    val totalMinor: Long,
-    val currency: String,
+    val totalMinor: Long?,
+    val currency: String?,
     val quantity: Int,
     val status: OrderStatus,
-    val statusLabel: String,
 )
 
 enum class OrderStatus { PendingPayment, Processing, Shipped, Delivered, Cancelled, Unknown }
