@@ -47,15 +47,13 @@ class AuthSessionManager(private val sessionDataSource: UserSessionDataSource) {
         }
     }
 
-    suspend fun refresh(httpClient: HttpClient): String? =
+    suspend fun refresh(httpClient: HttpClient, oldRefreshToken: String?): String? =
         refreshMutex.withLock {
             val storedSession = current()
-            val refreshToken = storedSession.refreshToken
-            if (refreshToken.isNullOrBlank()) {
-                updateCurrent { UserSession() }
+            val refreshToken = storedSession.refreshToken ?: return null
 
-                return null
-            }
+            if (refreshToken != oldRefreshToken)
+                return refreshToken
 
             val tokens = try {
                 val response = httpClient.post("auth/refresh") {

@@ -14,7 +14,7 @@ import io.ktor.http.Url
 
 internal fun HttpClientConfig<*>.installApiAuth(
     loadSession: suspend () -> UserSession,
-    refresh: suspend (HttpClient) -> String?,
+    refresh: suspend (HttpClient, String?) -> String?,
 ) {
     val apiUrl = Url(BASE_API_URL)
     val apiPath = apiUrl.encodedPath
@@ -43,7 +43,8 @@ internal fun HttpClientConfig<*>.installApiAuth(
             refreshTokens {
                 println("HTTP refreshTokens")
 
-                val accessToken = refresh(client) ?: return@refreshTokens null
+                val accessToken =
+                    refresh(client, oldTokens?.refreshToken) ?: return@refreshTokens null
 
                 println("HTTP refreshTokens accessToken")
 
