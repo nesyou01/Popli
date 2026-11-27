@@ -407,6 +407,9 @@ extraordinary.</string>
     <string name="sold_by">Sold by %1$s</string>
     <string name="quantity_count">Qty: %1$d</string>
     <string name="order_total">Order total</string>
+    <string name="status_pending_payment">Pending payment</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_unknown">Unknown</string>
     <string name="status_processing">Processing</string>
     <string name="status_shipped">Shipped</string>
     <string name="status_delivered">Delivered</string>

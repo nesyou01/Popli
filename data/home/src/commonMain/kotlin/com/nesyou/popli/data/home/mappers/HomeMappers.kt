@@ -3,12 +3,11 @@ package com.nesyou.popli.data.home.mappers
 import com.nesyou.popli.data.catalog.responses.AuctionSummaryResponse
 import com.nesyou.popli.data.home.responses.CategoryResponse
 import com.nesyou.popli.data.home.responses.HomeResponse
-import com.nesyou.popli.data.home.responses.SellerResponse
 import com.nesyou.popli.domain.home.models.Auction
 import com.nesyou.popli.domain.home.models.Category
 import com.nesyou.popli.domain.home.models.Home
-import com.nesyou.popli.domain.home.models.Seller
 import com.nesyou.popli.domain.models.ImmutableList
+import com.nesyou.popli.domain.user.models.UserSummary
 
 fun AuctionSummaryResponse.toDomain(): Auction = Auction(
     id = id,
@@ -19,11 +18,11 @@ fun AuctionSummaryResponse.toDomain(): Auction = Auction(
     bidCount = bidCount,
     endsAt = requireNotNull(endsAt),
     isFavorited = isFavorited,
-    seller = Seller(
-        id = seller.id,
-        username = seller.username.orEmpty(),
-        avatarUrl = seller.avatarUrl.orEmpty(),
-        itemCount = seller.itemCount,
+    seller = UserSummary(
+        id = seller.id.toString(),
+        name = seller.name,
+        username = seller.username,
+        avatarUrl = seller.avatarUrl,
     ),
 )
 
@@ -39,11 +38,4 @@ internal fun HomeResponse.toDomain(): Home = Home(
     popularAuctions = ImmutableList(popularAuctions.map { it.toDomain() }),
     endingSoon = ImmutableList(endingSoon.map { it.toDomain() }),
     serverTime = serverTime,
-)
-
-fun SellerResponse.toDomain(): Seller = Seller(
-    id = id,
-    username = username,
-    avatarUrl = avatarUrl,
-    itemCount = itemCount,
 )

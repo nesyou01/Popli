@@ -8,14 +8,17 @@ import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.orders.models.DeliveryEstimate
 import com.nesyou.popli.domain.orders.models.Order
 import com.nesyou.popli.domain.orders.models.OrderCounts
+import com.nesyou.popli.domain.orders.models.OrderProduct
 import com.nesyou.popli.domain.orders.models.OrdersPage
 
 internal fun OrdersResponse.toDomain(): OrdersPage {
+    check(success)
     return OrdersPage(
         page = Page(
             data = ImmutableList(data.map { it.toDomain() }),
-            currentPage = meta.currentPage,
-            lastPage = meta.lastPage,
+            currentPage = meta.page,
+            lastPage = ((meta.total + meta.perPage - 1) / meta.perPage)
+                .coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
             perPage = meta.perPage,
             total = meta.total,
         ),
@@ -29,25 +32,15 @@ internal fun OrdersResponse.toDomain(): OrdersPage {
 
 internal fun OrderResponse.toDomain(): Order = Order(
     id = id,
-    orderNumber = orderNumber,
-    auctionId = auctionId,
-    title = title,
-    imageUrl = imageUrl,
-    attributes = attributes.toMap(),
-    quantity = quantity,
+    status = status,
     amountMinor = amountMinor,
     currency = currency,
-    status = status,
-    statusLabel = statusLabel,
+    quantity = quantity,
     estimatedDelivery = estimatedDelivery?.toDomain(),
     deliveredAt = deliveredAt,
-    buyer = buyer.toDomain(),
+    product = OrderProduct(id = product.id, title = product.title, imageUrl = product.imageUrl),
     seller = seller.toDomain(),
     hasReview = hasReview,
-    createdAt = createdAt,
-    paidAt = paidAt,
-    shippedAt = shippedAt,
-    completedAt = completedAt,
 )
 
 internal fun DeliveryEstimateResponse.toDomain(): DeliveryEstimate = DeliveryEstimate(

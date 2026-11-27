@@ -7,6 +7,7 @@ import com.nesyou.popli.data.core.responses.Api
 import com.nesyou.popli.data.core.responses.PageResponse
 import com.nesyou.popli.data.core.responses.PublicUserResponse
 import com.nesyou.popli.data.core.utils.getApiData
+import com.nesyou.popli.data.core.utils.getBody
 import com.nesyou.popli.data.user.local.UserSessionDataSource
 import com.nesyou.popli.data.user.mappers.toDomain
 import com.nesyou.popli.data.user.requests.UpdateReviewRequest
@@ -83,10 +84,10 @@ class ProfileRepositoryImpl(
     override suspend fun getBids(page: Int, perPage: Int, filter: BidsFilter): BidsPage =
         withContext(appDispatchers.io) {
             require(page >= 1)
-            require(perPage in 1..50)
-            val response = httpClient.getApiData<BidsResponse>("profile/bids") {
+            require(perPage in 1..100)
+            val response = httpClient.getBody<BidsResponse>("bids/mine") {
                 parameter(key = "page", value = page)
-                parameter(key = "per_page", value = perPage)
+                parameter(key = "perPage", value = perPage)
                 parameter(key = "status", value = filter.value)
             }
             response.toDomain()

@@ -23,6 +23,7 @@ import com.nesyou.popli.resources.my_orders
 import com.nesyou.popli.resources.order_number
 import com.nesyou.popli.resources.order_total
 import com.nesyou.popli.resources.saved_all_count
+import com.nesyou.popli.resources.sold_by
 import com.nesyou.popli.ui.common.components.RefreshablePagerLazyColumn
 import com.nesyou.popli.ui.common.components.formatBid
 import com.nesyou.popli.ui.core.components.AppTab
@@ -110,11 +111,15 @@ internal fun MyOrdersUi(state: MyOrdersState, modifier: Modifier = Modifier) {
             title = { Text(stringResource(Res.string.order_number, summary.id)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OrderStatusBadge(status = summary.status, label = summary.statusLabel)
+                    OrderStatusBadge(status = summary.status, label = summary.status.label())
                     Text(summary.title)
-                    if (summary.variant.isNotBlank()) Text(summary.variant)
-                    Text(stringResource(Res.string.order_total))
-                    Text(formatBid(minor = summary.totalMinor, currency = summary.currency))
+                    if (summary.seller.isNotBlank()) {
+                        Text(stringResource(Res.string.sold_by, summary.seller))
+                    }
+                    if (summary.totalMinor != null && summary.currency != null) {
+                        Text(stringResource(Res.string.order_total))
+                        Text(formatBid(minor = summary.totalMinor, currency = summary.currency))
+                    }
                 }
             },
             confirmButton = {

@@ -10,10 +10,11 @@ import com.nesyou.popli.domain.models.ImmutableList
 import com.nesyou.popli.domain.models.Page
 import com.nesyou.popli.domain.orders.models.Order
 import com.nesyou.popli.domain.orders.models.OrderCounts
+import com.nesyou.popli.domain.orders.models.OrderProduct
 import com.nesyou.popli.domain.orders.models.OrdersFilter
 import com.nesyou.popli.domain.orders.models.OrdersPage
 import com.nesyou.popli.domain.orders.repositories.OrdersRepository
-import com.nesyou.popli.domain.user.models.PublicUser
+import com.nesyou.popli.domain.user.models.UserSummary
 import com.nesyou.popli.ui.navigation.MyOrdersScreen
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.test.CircuitReceiveTurbine
@@ -73,8 +74,8 @@ class MyOrdersPresenterTest {
             val state = awaitItem()
             state.eventSink(MyOrdersEvent.Details(activeOrder))
             val selected = awaitState { it.selectedOrder != null }
-            assertEquals(81L, selected.selectedOrder?.id)
-            assertEquals("PO10482", selected.selectedOrder?.orderNumber)
+            assertEquals("01ORDER", selected.selectedOrder?.id)
+            assertEquals("01PRODUCT", selected.selectedOrder?.product?.id)
             selected.eventSink(MyOrdersEvent.Details(null))
             awaitState { it.selectedOrder == null }
             cancelAndIgnoreRemainingEvents()
@@ -100,55 +101,53 @@ class MyOrdersPresenterTest {
     }
 
     @Test
-    fun mapsServerFieldsWithoutInventingMissingDatesOrImages() {
-        val summary = activeOrder.copy(createdAt = null).toSummary()
-        assertEquals("PO10482", summary.id)
-        assertEquals("EU 42 · Black / White", summary.variant)
-        assertEquals("Seller", summary.seller)
-        assertEquals(185000L, summary.totalMinor)
+    fun mapsProductAndPreservesMissingAmountsAndSellerName() {
+        val summary = activeOrder.copy(
+            amountMinor = null,
+            currency = null,
+            seller = activeOrder.seller.copy(name = null),
+        ).toSummary()
+        assertEquals("01ORDER", summary.id)
+        assertEquals("Shoes", summary.title)
+        assertEquals("seller", summary.seller)
+        assertEquals(null, summary.totalMinor)
+        assertEquals(null, summary.currency)
         assertEquals(OrderStatus.Shipped, summary.status)
         assertEquals(null, summary.imageUrl)
-        assertEquals(null, summary.placedDate)
         assertEquals(null, summary.deliveryDate)
     }
 
     @Test
-    fun emptyAttributesProduceNoVariantLabel() {
-        val summary = activeOrder.copy(attributes = emptyMap()).toSummary()
-        assertEquals("", summary.variant)
-    }
-
-    @Test
-    fun distinguishesAllServerStatusesAndPreservesUnknownLabels() {
-        for ((label, expected) in listOf(
-            "Pending payment" to OrderStatus.PendingPayment,
-            "Processing" to OrderStatus.Processing,
-            "Shipped" to OrderStatus.Shipped,
-            "Delivered" to OrderStatus.Delivered,
-            "Cancelled" to OrderStatus.Cancelled,
-            "Awaiting pickup" to OrderStatus.Unknown,
+    fun distinguishesServerStatusCodes() {
+        for ((code, expected) in listOf(
+            "pending" to OrderStatus.PendingPayment,
+            "paid" to OrderStatus.Processing,
+            "shipped" to OrderStatus.Shipped,
+            "completed" to OrderStatus.Delivered,
+            "cancelled" to OrderStatus.Cancelled,
+            "future_status" to OrderStatus.Unknown,
         )) {
-            val summary = activeOrder.copy(statusLabel = label).toSummary()
-            assertEquals(expected, summary.status)
-            assertEquals(label, summary.statusLabel)
+            assertEquals(expected, activeOrder.copy(status = code).toSummary().status)
         }
     }
 
     @Test
-    fun usesActualDeliveryDateForCompletedOrdersAndEstimateForActiveOrders() {
+    fun usesDeliveryDateForCompletedOrdersAndEstimateForActiveOrders() {
         val estimate = com.nesyou.popli.domain.orders.models.DeliveryEstimate(
             from = "2026-11-09",
             to = "2026-11-11",
         )
         val shipped = activeOrder.copy(estimatedDelivery = estimate).toSummary()
         assertEquals("2026-11-09 – 2026-11-11", shipped.deliveryDate)
-        assertEquals("2026-11-05", shipped.placedDate)
+        assertEquals(185000L, shipped.totalMinor)
+        assertEquals("MAD", shipped.currency)
+        assertEquals(2, shipped.quantity)
         val delivered = completedOrder.copy(
             estimatedDelivery = estimate,
             deliveredAt = "2026-11-07T12:00:00Z",
         ).toSummary()
         assertEquals("2026-11-07", delivered.deliveryDate)
-        val cancelled = activeOrder.copy(statusLabel = "Cancelled", estimatedDelivery = estimate).toSummary()
+        val cancelled = activeOrder.copy(status = "cancelled", estimatedDelivery = estimate).toSummary()
         assertEquals(null, cancelled.deliveryDate)
     }
 
@@ -212,25 +211,15 @@ private class FakeOrdersRepository : OrdersRepository {
 }
 
 private val activeOrder = Order(
-    id = 81,
-    orderNumber = "PO10482",
-    auctionId = 51,
-    title = "Shoes",
-    imageUrl = null,
-    attributes = mapOf("size" to "EU 42", "colorway" to "Black / White"),
-    quantity = 1,
+    id = "01ORDER",
+    product = OrderProduct(id = "01PRODUCT", title = "Shoes", imageUrl = null),
+    quantity = 2,
     amountMinor = 185000,
     currency = "MAD",
     status = "shipped",
-    statusLabel = "Shipped",
     estimatedDelivery = null,
     deliveredAt = null,
-    buyer = PublicUser(id = 7),
-    seller = PublicUser(id = 9, name = "Seller"),
+    seller = UserSummary(id = "01SELLER", name = "Seller", username = "seller", avatarUrl = null),
     hasReview = false,
-    createdAt = "2026-11-05T12:00:00Z",
-    paidAt = null,
-    shippedAt = null,
-    completedAt = null,
 )
-private val completedOrder = activeOrder.copy(id = 82, status = "completed", statusLabel = "Delivered")
+private val completedOrder = activeOrder.copy(id = "01COMPLETEDORDER", status = "completed")

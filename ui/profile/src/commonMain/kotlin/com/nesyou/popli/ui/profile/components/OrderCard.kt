@@ -37,7 +37,6 @@ import com.nesyou.popli.resources.ic_truck
 import com.nesyou.popli.resources.ic_x
 import com.nesyou.popli.resources.order_number
 import com.nesyou.popli.resources.order_total
-import com.nesyou.popli.resources.placed_on
 import com.nesyou.popli.resources.quantity_count
 import com.nesyou.popli.resources.sold_by
 import com.nesyou.popli.resources.view_details
@@ -47,6 +46,7 @@ import com.nesyou.popli.ui.core.theme.SuccessGreen
 import com.nesyou.popli.ui.core.theme.SuccessGreenContainer
 import com.nesyou.popli.ui.profile.orders.OrderStatus
 import com.nesyou.popli.ui.profile.orders.OrderSummary
+import com.nesyou.popli.ui.profile.orders.label
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,15 +96,8 @@ internal fun OrderCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (order.placedDate != null) {
-                        Text(
-                            text = stringResource(Res.string.placed_on, order.placedDate),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
                 }
-                OrderStatusBadge(status = order.status, label = order.statusLabel)
+                OrderStatusBadge(status = order.status, label = order.status.label())
             }
             HorizontalDivider(color = colors.primary.copy(alpha = 0.04f))
             Row(
@@ -132,15 +125,6 @@ internal fun OrderCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (order.variant.isNotBlank()) {
-                        Text(
-                            text = order.variant,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
                     if (order.seller.isNotBlank()) {
                         Text(
                             text = stringResource(Res.string.sold_by, order.seller),
@@ -163,24 +147,26 @@ internal fun OrderCard(
                             fontWeight = FontWeight.Medium
                         )
 
-                        VerticalDivider(
-                            modifier = Modifier.height(24.dp),
-                            color = colors.primary.copy(alpha = 0.12f),
-                        )
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = stringResource(Res.string.order_total),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant,
+                        if (order.totalMinor != null && order.currency != null) {
+                            VerticalDivider(
+                                modifier = Modifier.height(24.dp),
+                                color = colors.primary.copy(alpha = 0.12f),
                             )
-                            Text(
-                                text = formatBid(
-                                    minor = order.totalMinor,
-                                    currency = order.currency
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = stringResource(Res.string.order_total),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = formatBid(
+                                        minor = order.totalMinor,
+                                        currency = order.currency,
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
                     }
                 }
@@ -231,7 +217,7 @@ private fun OrderDeliveryFooter(
             Column(modifier = Modifier.weight(1f)) {
                 if (order.deliveryDate == null) {
                     Text(
-                        text = if (order.status == OrderStatus.Cancelled) order.statusLabel else stringResource(Res.string.delivery_updates_pending),
+                        text = if (order.status == OrderStatus.Cancelled) order.status.label() else stringResource(Res.string.delivery_updates_pending),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )

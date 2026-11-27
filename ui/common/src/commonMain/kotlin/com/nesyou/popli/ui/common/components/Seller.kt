@@ -12,10 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nesyou.popli.domain.home.models.Seller
+import com.nesyou.popli.domain.user.models.UserSummary
 
 @Composable
-fun Seller(seller: Seller, compact: Boolean = false) {
+fun Seller(seller: UserSummary, compact: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -26,7 +26,7 @@ fun Seller(seller: Seller, compact: Boolean = false) {
             color = MaterialTheme.colorScheme.surfaceContainerHighest
         ) { ListingMedia(url = seller.avatarUrl, modifier = Modifier.size(if (compact) 18.dp else 24.dp)) }
         Text(
-            seller.username,
+            seller.username ?: seller.name.orEmpty(),
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

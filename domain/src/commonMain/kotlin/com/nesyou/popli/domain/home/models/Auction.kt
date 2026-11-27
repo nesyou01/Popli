@@ -1,5 +1,7 @@
 package com.nesyou.popli.domain.home.models
 
+import com.nesyou.popli.domain.user.models.UserSummary
+
 data class Auction(
     val id: Long,
     val title: String,
@@ -9,5 +11,5 @@ data class Auction(
     val bidCount: Long,
     val endsAt: String,
     val isFavorited: Boolean,
-    val seller: Seller,
+    val seller: UserSummary,
 )

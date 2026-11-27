@@ -1,26 +1,22 @@
 package com.nesyou.popli.domain.orders.models
 
-import com.nesyou.popli.domain.user.models.PublicUser
+import com.nesyou.popli.domain.user.models.UserSummary
 
 data class Order(
-    val id: Long,
-    val orderNumber: String,
-    val auctionId: Long,
-    val title: String,
-    val imageUrl: String?,
-    val attributes: Map<String, String>,
-    val quantity: Int,
-    val amountMinor: Long,
-    val currency: String,
+    val id: String,
     val status: String,
-    val statusLabel: String,
+    val amountMinor: Long?,
+    val currency: String?,
+    val quantity: Int,
     val estimatedDelivery: DeliveryEstimate?,
     val deliveredAt: String?,
-    val buyer: PublicUser,
-    val seller: PublicUser,
+    val product: OrderProduct,
+    val seller: UserSummary,
     val hasReview: Boolean,
-    val createdAt: String?,
-    val paidAt: String?,
-    val shippedAt: String?,
-    val completedAt: String?,
+)
+
+data class OrderProduct(
+    val id: String,
+    val title: String,
+    val imageUrl: String?,
 )

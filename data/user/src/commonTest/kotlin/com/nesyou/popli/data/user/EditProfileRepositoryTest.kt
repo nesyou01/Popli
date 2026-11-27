@@ -135,11 +135,13 @@ class EditProfileRepositoryTest {
         EditProfileRepositoryImpl(
             httpClient = client,
             appDispatchers = AppDispatchers(),
-            userSessionDataSource = object : DataStore<UserSession> {
-                override val data = sessions
-                override suspend fun updateData(transform: suspend (UserSession) -> UserSession) =
-                    transform(sessions.value).also { sessions.value = it }
-            },
+            authSessionManager = com.nesyou.popli.data.user.session.AuthSessionManager(
+                object : DataStore<UserSession> {
+                    override val data = sessions
+                    override suspend fun updateData(transform: suspend (UserSession) -> UserSession) =
+                        transform(sessions.value).also { sessions.value = it }
+                }
+            ),
         )
 
     private fun client(onRequest: (String) -> Unit) = HttpClient(MockEngine { request ->
